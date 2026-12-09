@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from app.services.discogs_service import (
-    _auth_params,
+    _auth_headers,
     _fetch_price_stats,
     _parse_result,
     _safe,
@@ -39,7 +39,7 @@ class TestSafe:
         assert _safe("  SHVL 804  ") == "SHVL 804"
 
 
-# ── _auth_params ──────────────────────────────────────────────────────────────
+# ── _auth_headers ──────────────────────────────────────────────────────────────
 
 class TestAuthParams:
     def test_token_takes_priority_over_key_secret(self):
@@ -47,21 +47,21 @@ class TestAuthParams:
             s.discogs_token = "mytoken"
             s.discogs_consumer_key = "key"
             s.discogs_consumer_secret = "secret"
-            assert _auth_params() == {"token": "mytoken"}
+            assert _auth_headers() == {"Authorization": "Discogs token=mytoken"}
 
     def test_key_and_secret_used_when_no_token(self):
         with patch("app.services.discogs_service.settings") as s:
             s.discogs_token = None
             s.discogs_consumer_key = "key"
             s.discogs_consumer_secret = "secret"
-            assert _auth_params() == {"key": "key", "secret": "secret"}
+            assert _auth_headers() == {"Authorization": "Discogs key=key, secret=secret"}
 
     def test_empty_dict_when_no_credentials(self):
         with patch("app.services.discogs_service.settings") as s:
             s.discogs_token = None
             s.discogs_consumer_key = None
             s.discogs_consumer_secret = None
-            assert _auth_params() == {}
+            assert _auth_headers() == {}
 
 
 # ── _fetch_price_stats ────────────────────────────────────────────────────────
@@ -76,7 +76,7 @@ def _http_ok(json_data: dict):
 class TestFetchPriceStats:
     def test_lowest_price_as_dict_with_currency(self):
         payload = {"num_for_sale": 5, "lowest_price": {"value": 12.50, "currency": "EUR"}}
-        with patch("app.services.discogs_service.httpx.get", return_value=_http_ok(payload)):
+        with patch("app.services.discogs_service._client.get", return_value=_http_ok(payload)):
             stats = _fetch_price_stats(123)
 
         assert stats is not None
@@ -86,7 +86,7 @@ class TestFetchPriceStats:
 
     def test_lowest_price_as_bare_float(self):
         payload = {"num_for_sale": 3, "lowest_price": 8.99}
-        with patch("app.services.discogs_service.httpx.get", return_value=_http_ok(payload)):
+        with patch("app.services.discogs_service._client.get", return_value=_http_ok(payload)):
             stats = _fetch_price_stats(456)
 
         assert stats is not None
@@ -95,20 +95,20 @@ class TestFetchPriceStats:
 
     def test_null_fields_return_none(self):
         payload = {"num_for_sale": None, "lowest_price": None}
-        with patch("app.services.discogs_service.httpx.get", return_value=_http_ok(payload)):
+        with patch("app.services.discogs_service._client.get", return_value=_http_ok(payload)):
             stats = _fetch_price_stats(789)
 
         assert stats is None
 
     def test_http_error_returns_none_non_fatal(self):
-        with patch("app.services.discogs_service.httpx.get", side_effect=Exception("network error")):
+        with patch("app.services.discogs_service._client.get", side_effect=Exception("network error")):
             stats = _fetch_price_stats(999)
 
         assert stats is None
 
     def test_num_for_sale_only(self):
         payload = {"num_for_sale": 7, "lowest_price": None}
-        with patch("app.services.discogs_service.httpx.get", return_value=_http_ok(payload)):
+        with patch("app.services.discogs_service._client.get", return_value=_http_ok(payload)):
             stats = _fetch_price_stats(111)
 
         assert stats is not None

@@ -72,3 +72,30 @@ class TestExtractText:
         ):
             with pytest.raises(RuntimeError, match="Tesseract executable not found"):
                 extract_text(_jpeg_bytes())
+
+
+class TestImageHandling:
+    def test_undecodable_bytes_raise_invalid_image_error(self):
+        from app.services.ocr_service import InvalidImageError, extract_text
+
+        with pytest.raises(InvalidImageError):
+            extract_text(b"not an image")
+
+    def test_exif_orientation_is_applied_before_ocr(self):
+        """A landscape-stored photo tagged 'rotate 90°' reaches Tesseract upright."""
+        from app.services.ocr_service import extract_text
+
+        img = Image.new("RGB", (40, 10), (255, 255, 255))
+        exif = Image.Exif()
+        exif[0x0112] = 6  # Orientation: rotate 90° CW to display
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", exif=exif)
+
+        with patch(
+            "app.services.ocr_service.pytesseract.image_to_string", return_value="X"
+        ) as mocked:
+            extract_text(buf.getvalue())
+
+        sent = mocked.call_args.args[0]
+        assert sent.size == (10, 40)
+        assert sent.mode == "L"

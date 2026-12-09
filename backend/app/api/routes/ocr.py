@@ -5,7 +5,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.api.deps import require_auth
 from app.models.ocr import OCRResponse
-from app.services.ocr_service import extract_text
+from app.services.ocr_service import InvalidImageError, extract_text
 
 router = APIRouter(prefix="/ocr", tags=["ocr"], dependencies=[Depends(require_auth)])
 logger = logging.getLogger(__name__)
@@ -28,7 +28,9 @@ async def extract_text_from_image(file: UploadFile = File(...)):
     if file.size is not None and file.size > MAX_SIZE_BYTES:
         raise HTTPException(status_code=413, detail="Image too large (max 15 MB).")
 
-    image_bytes = await file.read()
+    # Read at most one byte past the limit: enough to detect an oversized upload
+    # (file.size is not always known) without buffering all of it.
+    image_bytes = await file.read(MAX_SIZE_BYTES + 1)
     size_kb = len(image_bytes) / 1024
     logger.info("[ocr/extract] image read | size=%.1f KB", size_kb)
 
@@ -39,6 +41,9 @@ async def extract_text_from_image(file: UploadFile = File(...)):
     try:
         # Tesseract is CPU-bound and blocking — keep it off the event loop.
         blocks = await run_in_threadpool(extract_text, image_bytes)
+    except InvalidImageError as exc:
+        logger.warning("[ocr/extract] rejected | %s", exc)
+        raise HTTPException(status_code=400, detail="The file is not a readable image.") from exc
     except Exception as exc:
         logger.error("[ocr/extract] OCR failed | %s", exc)
         raise HTTPException(status_code=500, detail=f"OCR failed: {exc}") from exc

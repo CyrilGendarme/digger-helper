@@ -96,6 +96,19 @@ async def test_expired_token_rejected(anon_client: AsyncClient):
     assert response.status_code == 401
 
 
+@pytest.mark.asyncio
+async def test_token_without_expiry_rejected(anon_client: AsyncClient):
+    import jwt
+
+    token = jwt.encode({"sub": "user"}, settings.secret_key, algorithm="HS256")
+    response = await anon_client.get(
+        "/api/v1/discogs/search",
+        params={"artist": "x"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 @pytest.mark.asyncio
@@ -150,6 +163,28 @@ async def test_ocr_extract_empty_image(client: AsyncClient):
             files={"file": ("sleeve.jpg", b"", "image/jpeg")},
         )
     assert response.status_code == 500
+
+
+@pytest.mark.asyncio
+async def test_ocr_extract_undecodable_image_is_400(client: AsyncClient):
+    """Bytes that are not an image are a client error, not a server error."""
+    response = await client.post(
+        "/api/v1/ocr/extract",
+        files={"file": ("sleeve.jpg", b"definitely not a jpeg", "image/jpeg")},
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_ocr_extract_oversized_upload_is_413(client: AsyncClient):
+    with patch("app.api.routes.ocr.MAX_SIZE_BYTES", 10), \
+         patch("app.api.routes.ocr.extract_text") as extract:
+        response = await client.post(
+            "/api/v1/ocr/extract",
+            files={"file": ("sleeve.jpg", b"x" * 11, "image/jpeg")},
+        )
+    assert response.status_code == 413
+    extract.assert_not_called()
 
 
 # ── Discogs route ─────────────────────────────────────────────────────────────
@@ -337,3 +372,28 @@ def _minimal_jpeg() -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (1, 1), color=(255, 255, 255)).save(buf, format="JPEG")
     return buf.getvalue()
+
+
+@pytest.mark.asyncio
+async def test_discogs_error_does_not_leak_token(client: AsyncClient):
+    """Upstream failures are reported without exposing the Discogs credentials."""
+    import httpx
+
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(429, json={"message": "rate limited"})
+
+    mock_client = httpx.Client(
+        base_url="https://api.discogs.com", transport=httpx.MockTransport(handler)
+    )
+    with patch("app.services.discogs_service._client", mock_client), \
+         patch("app.services.discogs_service.settings.discogs_token", "SECRET-TOKEN-123"):
+        response = await client.get("/api/v1/discogs/search", params={"catno": "ABC1"})
+
+    assert response.status_code == 500
+    assert "SECRET-TOKEN-123" not in response.text
+    assert seen, "the Discogs API should have been called"
+    assert seen[0].headers["Authorization"] == "Discogs token=SECRET-TOKEN-123"
+    assert "SECRET-TOKEN-123" not in str(seen[0].url)

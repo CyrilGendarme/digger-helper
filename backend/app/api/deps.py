@@ -16,6 +16,8 @@ def require_auth(
             credentials.credentials,
             settings.secret_key,
             algorithms=["HS256"],
+            # Tokens are always issued with an expiry; reject any without one.
+            options={"require": ["exp"]},
         )
     except jwt.InvalidTokenError:
         raise HTTPException(

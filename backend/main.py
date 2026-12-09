@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import router
-from app.config import DEFAULT_SECRET_KEY, settings
+from app.config import DEFAULT_APP_PASSCODE, DEFAULT_SECRET_KEY, settings
 
 # ── Logging setup ─────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -30,14 +30,18 @@ for _noisy in (
 
 if settings.secret_key == DEFAULT_SECRET_KEY:
     logger.warning("SECRET_KEY is the built-in default — set it in .env before exposing the API")
+if settings.app_passcode == DEFAULT_APP_PASSCODE:
+    logger.warning("APP_PASSCODE is the built-in default — set it in .env before exposing the API")
 
 # ── App ───────────────────────────────────────────────────────────────────────
 app = FastAPI(title=settings.app_title, debug=settings.debug)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.allowed_origins.split(","),
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in settings.allowed_origins.split(",") if o.strip()],
+    # Auth is a Bearer header, not cookies, so credentialed CORS is never needed;
+    # with the "*" default it would let any web origin send credentialed requests.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

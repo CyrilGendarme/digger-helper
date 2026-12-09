@@ -40,14 +40,14 @@ digger-helper/
 │   │   ├── api/      # Route handlers (/ocr, /discogs, /media)
 │   │   ├── services/ # OCR, Discogs, YouTube, SoundCloud, Bandcamp
 │   │   └── models/   # Pydantic response models
-│   └── tests/        # pytest unit tests (97 tests)
+│   └── tests/        # pytest unit tests (112 tests)
 │
 ├── mobile/           # Expo / React Native app (TypeScript)
 │   ├── src/
 │   │   ├── screens/  # Login, Capture, Label, Info, PlayerModal
 │   │   ├── store/    # Redux slices (capture, label, record)
 │   │   └── hooks/    # fetchAll — chains Discogs → media lookup
-│   └── __tests__/    # Jest slice + API client tests (42 tests)
+│   └── __tests__/    # Jest store, API client and util tests (91 tests)
 │
 ├── deploy/linux/     # install.sh + systemd services for 24/7 hosting
 └── docker-compose.yml
@@ -185,7 +185,7 @@ Settings live in `deploy/linux/config.env` (API mode, ports, `EXPO_HOST=tunnel|l
 
 ## Running the tests
 
-**Backend** (97 tests)
+**Backend** (112 tests)
 
 ```bash
 cd backend
@@ -194,7 +194,7 @@ cd backend
 pytest -v tests/                        # macOS / Linux
 ```
 
-**Mobile** (42 tests)
+**Mobile** (91 tests)
 
 ```bash
 cd mobile

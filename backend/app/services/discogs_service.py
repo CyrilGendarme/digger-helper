@@ -5,7 +5,8 @@ Matches the documented curl:
   GET https://api.discogs.com/database/search
       ?artist=Radiohead&release_title=OK+Computer&type=release&token=YOUR_TOKEN
 
-Authentication priority:
+Authentication priority (sent in the Authorization header, never in the URL,
+so credentials cannot leak through error messages or logs that quote the URL):
   1. DISCOGS_TOKEN  – personal access token (simplest, 60 req/min)
   2. DISCOGS_CONSUMER_KEY + DISCOGS_CONSUMER_SECRET  (25 req/min)
   3. No auth – 25 req/min
@@ -28,18 +29,39 @@ _BASE = "https://api.discogs.com"
 _HEADERS = {
     "User-Agent": "DiggerHelper/1.0 +https://github.com/CyrilGendarme/digger-helper"
 }
+# Max concurrent result lookups; each makes 2 requests (release detail + stats).
+_MAX_LOOKUP_WORKERS = 8
+
+# One pooled client for the process: a search makes 1 + 2×N requests to the same
+# host, so reusing keep-alive connections saves a TLS handshake per request.
+# httpx.Client is thread-safe; the pool is sized for the lookup workers.
+_client = httpx.Client(
+    base_url=_BASE,
+    headers=_HEADERS,
+    timeout=15,
+    limits=httpx.Limits(max_connections=2 * _MAX_LOOKUP_WORKERS),
+)
 
 
-def _auth_params() -> dict:
-    """Return the best available auth query params."""
+def _auth_headers() -> dict:
+    """Return the best available Discogs Authorization header."""
     if settings.discogs_token:
-        return {"token": settings.discogs_token}
+        return {"Authorization": f"Discogs token={settings.discogs_token}"}
     if settings.discogs_consumer_key and settings.discogs_consumer_secret:
         return {
-            "key": settings.discogs_consumer_key,
-            "secret": settings.discogs_consumer_secret,
+            "Authorization": (
+                f"Discogs key={settings.discogs_consumer_key}, "
+                f"secret={settings.discogs_consumer_secret}"
+            )
         }
     return {}
+
+
+def _get(path: str, params: Optional[dict] = None, timeout: float = 15) -> dict:
+    """Authenticated GET against the Discogs API; raises on non-2xx."""
+    resp = _client.get(path, params=params, headers=_auth_headers(), timeout=timeout)
+    resp.raise_for_status()
+    return resp.json()
 
 
 def _safe(val) -> Optional[str]:
@@ -51,43 +73,19 @@ def _safe(val) -> Optional[str]:
 
 def _search_raw(params: dict, limit: int) -> list:
     """Hit /database/search and return up to `limit` result dicts."""
-    query = {
-        "type": "release",
-        "per_page": limit,
-        "page": 1,
-        **_auth_params(),
-        **params,
-    }
-    resp = httpx.get(
-        f"{_BASE}/database/search", params=query, headers=_HEADERS, timeout=15
-    )
-    resp.raise_for_status()
-    return resp.json().get("results", [])[:limit]
+    query = {"type": "release", "per_page": limit, "page": 1, **params}
+    return _get("/database/search", params=query).get("results", [])[:limit]
 
 
 def _fetch_release(release_id: int) -> dict:
     """Fetch full release detail from /releases/{id}."""
-    resp = httpx.get(
-        f"{_BASE}/releases/{release_id}",
-        params=_auth_params(),
-        headers=_HEADERS,
-        timeout=15,
-    )
-    resp.raise_for_status()
-    return resp.json()
+    return _get(f"/releases/{release_id}")
 
 
 def _fetch_price_stats(release_id: int) -> Optional[PriceStats]:
     """Fetch num_for_sale and lowest_price from /marketplace/stats/{id}."""
     try:
-        resp = httpx.get(
-            f"{_BASE}/marketplace/stats/{release_id}",
-            params={**_auth_params(), "curr_abbr": "EUR"},
-            headers=_HEADERS,
-            timeout=10,
-        )
-        resp.raise_for_status()
-        data: dict = resp.json()
+        data = _get(f"/marketplace/stats/{release_id}", params={"curr_abbr": "EUR"}, timeout=10)
     except Exception as exc:
         logger.warning("Marketplace stats unavailable for %s: %s", release_id, exc)
         return None
@@ -230,7 +228,7 @@ def search_releases(
 
     # Each result needs 2 extra requests (release detail + marketplace stats);
     # fetch results concurrently instead of one after another. map() keeps order.
-    with ThreadPoolExecutor(max_workers=min(len(raw), 8)) as pool:
+    with ThreadPoolExecutor(max_workers=min(len(raw), _MAX_LOOKUP_WORKERS)) as pool:
         parsed = list(pool.map(_parse_result, raw))
 
     return [result for result in parsed if result]

@@ -4,6 +4,8 @@ import {
   apiRequest,
   buildApiUrl,
   devServerOrigin,
+  errorDetail,
+  fetchWithTimeout,
   getAuthHeaders,
   resolveApiBaseUrl,
   restoreSession,
@@ -68,6 +70,13 @@ describe('apiRequest', () => {
     await expect(apiRequest('/x', 'Thing')).rejects.toThrow('Thing failed (500): boom');
   });
 
+  it('shows FastAPI\'s detail message rather than the raw JSON body', async () => {
+    mockFetch.mockResolvedValue(response(500, { detail: 'Discogs error: rate limited' }));
+    await expect(apiRequest('/x', 'Thing')).rejects.toThrow(
+      new Error('Thing failed (500): Discogs error: rate limited'),
+    );
+  });
+
   it('logs out and clears the stored token on 401', async () => {
     await startSession('tok');
     mockFetch.mockResolvedValue(response(401, 'expired'));
@@ -83,6 +92,52 @@ describe('apiRequest', () => {
     abort.name = 'AbortError';
     mockFetch.mockRejectedValue(abort);
     await expect(apiRequest('/x', 'Thing')).rejects.toThrow('Thing timed out');
+  });
+});
+
+describe('errorDetail', () => {
+  it('extracts a string detail', () => {
+    expect(errorDetail('{"detail":"Invalid passcode."}')).toBe('Invalid passcode.');
+  });
+
+  it('joins validation error messages', () => {
+    const body = JSON.stringify({ detail: [{ msg: 'field required' }, { msg: 'too short' }] });
+    expect(errorDetail(body)).toBe('field required; too short');
+  });
+
+  it('falls back to the raw body', () => {
+    expect(errorDetail('Bad Gateway')).toBe('Bad Gateway');
+    expect(errorDetail('{"other":1}')).toBe('{"other":1}');
+    expect(errorDetail('')).toBe('');
+  });
+});
+
+describe('fetchWithTimeout', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('aborts the request once the timeout elapses', async () => {
+    jest.useFakeTimers();
+    mockFetch.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            const e = new Error('aborted');
+            e.name = 'AbortError';
+            reject(e);
+          });
+        }),
+    );
+
+    const pending = fetchWithTimeout('http://x', {}, 1000);
+    jest.advanceTimersByTime(1000);
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('passes the response through when it arrives in time', async () => {
+    mockFetch.mockResolvedValue(response(200, { ok: 1 }));
+    const res = await fetchWithTimeout('http://x', { method: 'POST' }, 1000);
+    expect(res.status).toBe(200);
+    expect(mockFetch.mock.calls[0][1]).toMatchObject({ method: 'POST' });
   });
 });
 

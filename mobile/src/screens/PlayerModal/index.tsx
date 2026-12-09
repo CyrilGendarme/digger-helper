@@ -12,43 +12,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../navigation/types';
 import { colors, PLATFORM_META } from '../../theme';
+import { buildEmbedUrl, isPlayerUrlAllowed } from '../../utils/player';
 import styles from './styles';
 
 type PlayerRoute = RouteProp<RootStackParamList, 'Player'>;
-
-// ── URL helpers ──────────────────────────────────────────────────────────────
-
-/** Extract YouTube video ID from any youtube.com or youtu.be URL. */
-function youtubeVideoId(url: string): string | null {
-  const patterns = [
-    /[?&]v=([A-Za-z0-9_-]{11})/,
-    /youtu\.be\/([A-Za-z0-9_-]{11})/,
-    /embed\/([A-Za-z0-9_-]{11})/,
-  ];
-  for (const p of patterns) {
-    const m = url.match(p);
-    if (m) return m[1];
-  }
-  return null;
-}
-
-/** Build an embed URL suitable for WebView. */
-function buildEmbedUrl(url: string, platform: string): string {
-  if (platform === 'youtube') {
-    const id = youtubeVideoId(url);
-    if (id) {
-      return `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=1`;
-    }
-  }
-  if (platform === 'soundcloud') {
-    const encoded = encodeURIComponent(url);
-    return (
-      `https://w.soundcloud.com/player/?url=${encoded}` +
-      `&color=%23ff5500&auto_play=true&show_artwork=true&visual=true`
-    );
-  }
-  return url;
-}
 
 /**
  * Injected into YouTube's embed page (loaded as URI, so origin = youtube.com).
@@ -182,13 +149,7 @@ const PlayerModal: React.FC = () => {
             }}
             onNavigationStateChange={(state: WebViewNavigation) => {
               // Prevent the WebView from navigating away from the embed
-              const allowed =
-                state.url.startsWith('about:') ||
-                state.url.includes('youtube.com') ||
-                state.url.includes('youtu.be') ||
-                state.url.includes('soundcloud.com') ||
-                state.url.includes('w.soundcloud.com');
-              if (!allowed && webViewRef.current) {
+              if (!isPlayerUrlAllowed(state.url) && webViewRef.current) {
                 webViewRef.current.stopLoading();
                 Linking.openURL(state.url);
               }

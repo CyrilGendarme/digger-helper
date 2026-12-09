@@ -8,7 +8,7 @@ from functools import lru_cache
 from typing import List
 
 import pytesseract
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
 
 from app.config import settings
 from app.models.ocr import TextBlock
@@ -20,6 +20,10 @@ _TESSERACT_CONFIG = (
     "--psm 7 --oem 3 -c tessedit_char_whitelist="
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_/ "
 )
+
+
+class InvalidImageError(ValueError):
+    """The uploaded bytes are not an image Pillow can decode."""
 
 
 def _clean_ocr_text(raw_text: str) -> str:
@@ -80,7 +84,10 @@ def _tesseract_runtime_info() -> dict:
 
 def _preprocess_for_ocr(image: Image.Image) -> Image.Image:
     """Prepare image for OCR while keeping processing lightweight."""
-    return ImageOps.grayscale(image).filter(ImageFilter.SHARPEN)
+    # Phone photos often store rotation as EXIF metadata instead of rotating pixels;
+    # single-line OCR (--psm 7) needs the text upright.
+    upright = ImageOps.exif_transpose(image)
+    return ImageOps.grayscale(upright).filter(ImageFilter.SHARPEN)
 
 
 def extract_text(image_bytes: bytes) -> List[TextBlock]:
@@ -94,7 +101,11 @@ def extract_text(image_bytes: bytes) -> List[TextBlock]:
         runtime_info["version"],
     )
 
-    image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    try:
+        image = Image.open(io.BytesIO(image_bytes))
+        image.load()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        raise InvalidImageError(f"Could not decode image: {exc}") from exc
     prepared = _preprocess_for_ocr(image)
 
     try:

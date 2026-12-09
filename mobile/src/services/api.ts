@@ -116,34 +116,67 @@ export async function restoreSession(): Promise<void> {
   }
 }
 
+/** `fetch` that aborts (rejecting with an AbortError) after `timeoutMs`. */
+export async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function isAbortError(e: unknown): boolean {
+  return e instanceof Error && e.name === 'AbortError';
+}
+
+/**
+ * Human-readable detail from an error body: FastAPI's `{"detail": "..."}` when
+ * present (validation errors carry a list of `{msg}`), otherwise the raw text.
+ */
+export function errorDetail(body: string): string {
+  try {
+    const detail = JSON.parse(body)?.detail;
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) {
+      const msgs = detail.map((d) => d?.msg).filter((m): m is string => typeof m === 'string');
+      if (msgs.length) return msgs.join('; ');
+    }
+  } catch {
+    // Not JSON — use the text as is.
+  }
+  return body;
+}
+
 /**
  * Authenticated JSON request with a timeout. Throws `${label} failed (status): detail`
  * on non-2xx responses; a 401 also ends the session so the user lands back on the
  * passcode screen instead of seeing repeated errors with an expired token.
  */
 export async function apiRequest<T>(path: string, label: string, init: RequestInit = {}): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let response: Response;
   try {
-    const response = await fetch(buildApiUrl(path), {
+    response = await fetchWithTimeout(buildApiUrl(path), {
       ...init,
       headers: { ...getAuthHeaders(), ...init.headers },
-      signal: controller.signal,
     });
-    if (!response.ok) {
-      if (response.status === 401) {
-        await endSession();
-      }
-      const detail = await response.text();
-      throw new Error(`${label} failed (${response.status}): ${detail}`);
-    }
-    return (await response.json()) as T;
   } catch (e: unknown) {
-    if (e instanceof Error && e.name === 'AbortError') {
+    if (isAbortError(e)) {
       throw new Error(`${label} timed out. Check the backend is reachable.`);
     }
     throw e;
-  } finally {
-    clearTimeout(timer);
   }
+  if (!response.ok) {
+    if (response.status === 401) {
+      await endSession();
+    }
+    const detail = errorDetail(await response.text());
+    throw new Error(`${label} failed (${response.status}): ${detail}`);
+  }
+  return (await response.json()) as T;
 }

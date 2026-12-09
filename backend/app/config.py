@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SECRET_KEY = "change-me-in-production"
+DEFAULT_APP_PASSCODE = "A1B2C3D4E5"
 
 
 class Settings(BaseSettings):
@@ -15,7 +16,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "*"
 
     # Authentication
-    app_passcode: str = "A1B2C3D4E5"  # override in .env: APP_PASSCODE=...
+    app_passcode: str = DEFAULT_APP_PASSCODE  # override in .env: APP_PASSCODE=...
     secret_key: str = DEFAULT_SECRET_KEY  # override in .env: SECRET_KEY=...
     token_expire_days: int = 30
 

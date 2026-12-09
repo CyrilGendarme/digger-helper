@@ -84,7 +84,7 @@ const InfoScreen: React.FC = () => {
   };
 
   // ── Section list data ────────────────────────────────────────────────────
-  const sections: Section[] = [
+  const sections = useMemo<Section[]>(() => [
     {
       key: 'discogs',
       title: 'Discogs',
@@ -115,7 +115,7 @@ const InfoScreen: React.FC = () => {
       emptyText: 'Not found on Bandcamp.',
       data: mediaLinks.filter((l) => l.platform === 'bandcamp'),
     },
-  ];
+  ], [discogsLoading, discogsError, discogsResults, mediaPending, mediaError, mediaLinks]);
 
   const query = (['artist_name', 'album_name', 'record_ref'] as const)
     .map((key) => ({ key, text: recordInfo[key] }))

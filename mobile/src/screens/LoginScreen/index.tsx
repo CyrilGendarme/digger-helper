@@ -3,12 +3,13 @@ import { View, Text, TextInput, Pressable, KeyboardAvoidingView, Platform } from
 import { Ionicons } from '@expo/vector-icons';
 
 import Button from '../../components/Button';
-import { API_BASE_URL, buildApiUrl, startSession } from '../../services/api';
+import { API_BASE_URL, buildApiUrl, fetchWithTimeout, isAbortError, startSession } from '../../services/api';
 import { colors } from '../../theme';
 import styles from './styles';
 
 const PASSCODE_LENGTH = 10;
 const PASSCODE_REGEX = /^[A-Za-z0-9]{10}$/;
+const LOGIN_TIMEOUT_MS = 15_000;
 
 const LoginScreen: React.FC = () => {
   const [input, setInput] = useState('');
@@ -24,11 +25,15 @@ const LoginScreen: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(buildApiUrl('/auth/login'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode: input }),
-      });
+      const response = await fetchWithTimeout(
+        buildApiUrl('/auth/login'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: input }),
+        },
+        LOGIN_TIMEOUT_MS,
+      );
 
       if (!response.ok) {
         setError(response.status === 401
@@ -44,8 +49,10 @@ const LoginScreen: React.FC = () => {
 
       const data = await response.json();
       await startSession(data.access_token);
-    } catch {
-      setError(`Can't reach the server at ${API_BASE_URL}. Check your connection.`);
+    } catch (e: unknown) {
+      setError(isAbortError(e)
+        ? `The server at ${API_BASE_URL} is not answering. Check your connection.`
+        : `Can't reach the server at ${API_BASE_URL}. Check your connection.`);
     } finally {
       setLoading(false);
     }

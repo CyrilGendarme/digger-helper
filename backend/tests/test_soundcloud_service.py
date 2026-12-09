@@ -4,7 +4,17 @@ SoundCloud client is mocked — no network calls.
 """
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from app.services import soundcloud_service
 from app.services.soundcloud_service import search_soundcloud
+
+
+@pytest.fixture(autouse=True)
+def _fresh_client_id_cache():
+    soundcloud_service._reset_client_id()
+    yield
+    soundcloud_service._reset_client_id()
 
 
 def _make_track(
@@ -115,3 +125,56 @@ class TestSearchSoundcloud:
             links = search_soundcloud("test")
 
         assert links == []
+
+
+class TestClientIdCache:
+    def test_client_id_scraped_once_across_searches(self):
+        with patch("app.services.soundcloud_service.SoundCloud") as MockSC:
+            MockSC.generate_client_id.return_value = "id-1"
+            MockSC.return_value.search_tracks.return_value = [_make_track()]
+            search_soundcloud("a")
+            search_soundcloud("b")
+
+        assert MockSC.generate_client_id.call_count == 1
+        assert all(c.kwargs == {"client_id": "id-1"} for c in MockSC.call_args_list)
+
+    def test_stale_cached_id_is_refreshed_and_search_retried(self):
+        with patch("app.services.soundcloud_service.SoundCloud") as MockSC:
+            MockSC.generate_client_id.side_effect = ["old-id", "new-id"]
+            MockSC.return_value.search_tracks.return_value = [_make_track()]
+            search_soundcloud("warm-up")  # caches old-id
+
+            MockSC.return_value.search_tracks.side_effect = [
+                Exception("401 Unauthorized"),
+                [_make_track(title="Fresh")],
+            ]
+            links = search_soundcloud("test", limit=1)
+
+        assert links[0].title == "Fresh"
+        assert MockSC.generate_client_id.call_count == 2
+        assert MockSC.call_args_list[-1].kwargs == {"client_id": "new-id"}
+
+    def test_failure_with_freshly_scraped_id_is_not_retried(self):
+        with patch("app.services.soundcloud_service.SoundCloud") as MockSC:
+            MockSC.generate_client_id.return_value = "id"
+            MockSC.return_value.search_tracks.side_effect = Exception("down")
+            with pytest.raises(Exception, match="down"):
+                search_soundcloud("test")
+
+        assert MockSC.generate_client_id.call_count == 1
+        assert MockSC.return_value.search_tracks.call_count == 1
+
+    def test_client_id_scrape_failure_propagates(self):
+        with patch("app.services.soundcloud_service.SoundCloud") as MockSC:
+            MockSC.generate_client_id.side_effect = Exception("no assets")
+            with pytest.raises(Exception, match="no assets"):
+                search_soundcloud("test")
+
+
+class TestFormatDuration:
+    @pytest.mark.parametrize(
+        "ms, expected",
+        [(None, None), (0, None), (999, "0:00"), (61_000, "1:01"), (3_725_000, "62:05")],
+    )
+    def test_format(self, ms, expected):
+        assert soundcloud_service._format_duration(ms) == expected
