@@ -15,6 +15,7 @@ Get a personal token at: https://www.discogs.com/settings/developers
 """
 
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import List, Optional
 
@@ -192,14 +193,29 @@ def _parse_result(item: dict) -> Optional[DiscogsResult]:
     )
 
 
+def catno_variants(catno: str) -> List[str]:
+    """Other common spellings of a catalog number: "TRU123" ↔ "TRU 123" ↔ "TRU-123".
+
+    OCR often loses or invents the separator between the letter prefix and the
+    number, and Discogs' catno search matches the separator literally.
+    """
+    m = re.fullmatch(r"\s*([A-Za-z]+)\s*[-\s]?\s*([0-9][A-Za-z0-9]*)\s*", catno)
+    if not m:
+        return []
+    prefix, number = m.groups()
+    spellings = [f"{prefix}{number}", f"{prefix} {number}", f"{prefix}-{number}"]
+    original = catno.strip()
+    return [v for v in spellings if v != original]
+
+
 def search_releases(
     artist: Optional[str] = None,
     track: Optional[str] = None,
     album: Optional[str] = None,
     catno: Optional[str] = None,
+    q: Optional[str] = None,
     limit: int = 5,
 ) -> List[DiscogsResult]:
-    # ── Primary: field-specific search ───────────────────────────────────────
     params: dict = {}
     if artist:
         params["artist"] = artist
@@ -210,17 +226,26 @@ def search_releases(
     if catno:
         params["catno"] = catno
 
-    raw = _search_raw(params, limit)
-    logger.info("Discogs field-search returned %d results", len(raw))
+    raw: list = []
+    # ── Field-specific search ────────────────────────────────────────────────
+    if params:
+        raw = _search_raw(params, limit)
+        logger.info("Discogs field-search returned %d results", len(raw))
 
-    # ── Fallback: free-text q= (tolerates OCR capitalisation noise) ──────────
+        # ── Same search with the catalog number spelled differently ─────────
+        if not raw and catno:
+            for variant in catno_variants(catno):
+                raw = _search_raw({**params, "catno": variant}, limit)
+                logger.info("Discogs catno=%r returned %d results", variant, len(raw))
+                if raw:
+                    break
+
+    # ── Free text: what the user typed, or the fields joined (tolerates OCR noise) ─
     if not raw:
-        q = " ".join(
-            p.strip() for p in [artist, album, track, catno] if p and p.strip()
-        )
-        if q:
-            logger.info("Retrying Discogs with q=%r", q)
-            raw = _search_raw({"q": q}, limit)
+        text = q or " ".join(p.strip() for p in [artist, album, track, catno] if p and p.strip())
+        if text:
+            logger.info("Discogs free-text search q=%r", text)
+            raw = _search_raw({"q": text}, limit)
             logger.info("Discogs q-search returned %d results", len(raw))
 
     if not raw:

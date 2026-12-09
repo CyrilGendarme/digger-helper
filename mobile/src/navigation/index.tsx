@@ -5,7 +5,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 
 import CaptureScreen from '../screens/CaptureScreen';
-import LabelScreen from '../screens/LabelScreen';
 import InfoScreen from '../screens/InfoScreen';
 import PlayerModal from '../screens/PlayerModal';
 import LoginScreen from '../screens/LoginScreen';
@@ -57,7 +56,6 @@ const AppNavigator: React.FC = () => {
           }}
         >
           <AppStack.Screen name="Capture" component={CaptureScreen} options={{ headerShown: false }} />
-          <AppStack.Screen name="Label" component={LabelScreen} options={{ title: 'Review fields' }} />
           <AppStack.Screen name="Info" component={InfoScreen} options={{ title: 'Results' }} />
           <AppStack.Screen
             name="Player"

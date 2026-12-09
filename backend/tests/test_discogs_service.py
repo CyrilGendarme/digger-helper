@@ -11,6 +11,7 @@ from app.services.discogs_service import (
     _fetch_price_stats,
     _parse_result,
     _safe,
+    catno_variants,
     search_releases,
 )
 
@@ -238,3 +239,54 @@ class TestSearchReleases:
         # First call must carry limit=3
         args, kwargs = mock_sr.call_args
         assert args[1] == 3 or kwargs.get("limit") == 3
+
+
+class TestCatnoVariants:
+    @pytest.mark.parametrize("catno, expected", [
+        ("TRU123", ["TRU 123", "TRU-123"]),
+        ("TRU 123", ["TRU123", "TRU-123"]),
+        ("TRU-123", ["TRU123", "TRU 123"]),
+        ("shvl 804", ["shvl804", "shvl-804"]),
+        ("BBE120CLP", ["BBE 120CLP", "BBE-120CLP"]),
+    ])
+    def test_spellings(self, catno, expected):
+        assert catno_variants(catno) == expected
+
+    @pytest.mark.parametrize("catno", ["123", "K7-001", "A B C", ""])
+    def test_no_variants_for_other_shapes(self, catno):
+        assert catno_variants(catno) == []
+
+
+class TestSearchStrategy:
+    def _run(self, responses, **kwargs):
+        calls = []
+
+        def fake_search(params, limit):
+            calls.append(params)
+            return responses.pop(0) if responses else []
+
+        with patch("app.services.discogs_service._search_raw", side_effect=fake_search), \
+             patch("app.services.discogs_service._parse_result", side_effect=lambda r: r):
+            results = search_releases(**kwargs)
+        return results, calls
+
+    def test_free_text_only_makes_one_request(self):
+        results, calls = self._run([[{"id": 1}]], q="quantic mango")
+        assert calls == [{"q": "quantic mango"}]
+        assert results == [{"id": 1}]
+
+    def test_catno_spelling_variants_tried_before_free_text(self):
+        results, calls = self._run([[], [{"id": 2}]], catno="TRU123")
+        assert calls == [{"catno": "TRU123"}, {"catno": "TRU 123"}]
+        assert results == [{"id": 2}]
+
+    def test_falls_back_to_free_text_after_all_variants(self):
+        results, calls = self._run([[], [], [], [{"id": 3}]], catno="TRU123", q="TRU123")
+        assert calls == [{"catno": "TRU123"}, {"catno": "TRU 123"}, {"catno": "TRU-123"},
+                         {"q": "TRU123"}]
+        assert results == [{"id": 3}]
+
+    def test_nothing_found_anywhere(self):
+        results, calls = self._run([], catno="K7-001")
+        assert results == []
+        assert calls == [{"catno": "K7-001"}, {"q": "K7-001"}]

@@ -13,6 +13,9 @@ pydantic-settings==2.16.2
 
 # Image processing & OCR
 Pillow==13.0.0
+# Main OCR engine: PaddleOCR models on ONNX runtime (CPU). Needs libGL/glib on slim images.
+rapidocr_onnxruntime==1.4.4
+# Fallback OCR engine (needs the tesseract-ocr system package)
 pytesseract==0.3.13
 
 # YouTube search (scraping fallback when no API key is set)

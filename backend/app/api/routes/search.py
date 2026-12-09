@@ -44,7 +44,7 @@ def _collect(name: str, future: Future, deadline: float, t0: float) -> list[Medi
 
 @router.get("/media", response_model=MediaSearchResponse)
 def media_search(
-    artist: str = Query(..., min_length=1, description="Artist name"),
+    artist: str = Query("", description="Artist name (optional)"),
     record: str = Query(..., min_length=1, description="Record name"),
     record_ref: str | None = Query(None, min_length=1, description="Record reference"),
     limit: int = Query(2, ge=1, le=20),
@@ -53,7 +53,8 @@ def media_search(
     Search YouTube, SoundCloud and Bandcamp concurrently and return merged results.
     Each service failure or timeout is non-fatal — partial results are returned.
     """
-    if artist.lower() == "various":
+    artist = artist.strip()
+    if artist.lower() in ("various", "various artists"):
         artist = ""
 
     query = " ".join(part for part in [artist, record, record_ref] if part).strip()

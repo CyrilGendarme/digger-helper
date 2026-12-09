@@ -1,7 +1,9 @@
 import { apiRequest } from './api';
 import { DiscogsSearchResponse } from '../types/record';
 
-interface DiscogsQuery {
+export interface DiscogsQuery {
+  /** Free text: the backend searches it as-is (or falls back to it). */
+  q?: string;
   artist?: string;
   album?: string;
   catno?: string;
@@ -10,6 +12,7 @@ interface DiscogsQuery {
 
 export async function searchDiscogs(query: DiscogsQuery): Promise<DiscogsSearchResponse> {
   const params = new URLSearchParams();
+  if (query.q) params.set('q', query.q);
   if (query.artist) params.set('artist', query.artist);
   if (query.album) params.set('album', query.album);
   if (query.catno) params.set('catno', query.catno);

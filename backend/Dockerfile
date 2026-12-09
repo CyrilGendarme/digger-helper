@@ -12,8 +12,11 @@ FROM python:3.11-slim AS runtime
 
 WORKDIR /app
 
-# tesseract → OCR; chromium + driver → Bandcamp scraping via Selenium
+# libgl1 + libglib2.0-0 → OpenCV (RapidOCR, the main OCR engine);
+# tesseract → fallback OCR; chromium + driver → Bandcamp scraping via Selenium
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
     tesseract-ocr \
     tesseract-ocr-eng \
     chromium \

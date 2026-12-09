@@ -9,5 +9,5 @@ class TextBlock(BaseModel):
 
 
 class OCRResponse(BaseModel):
-    blocks: List[TextBlock]
-    raw_text: str  # all blocks joined, for convenience
+    blocks: List[TextBlock]  # ranked candidates for the catalog number, best first
+    raw_text: str  # the best candidate ("" when nothing was read)

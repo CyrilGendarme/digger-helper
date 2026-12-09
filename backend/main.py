@@ -1,11 +1,14 @@
 import logging
+import threading
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import router
 from app.config import DEFAULT_APP_PASSCODE, DEFAULT_SECRET_KEY, settings
+from app.services.ocr_service import warm_up as warm_up_ocr
 
 # ── Logging setup ─────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -34,7 +37,14 @@ if settings.app_passcode == DEFAULT_APP_PASSCODE:
     logger.warning("APP_PASSCODE is the built-in default — set it in .env before exposing the API")
 
 # ── App ───────────────────────────────────────────────────────────────────────
-app = FastAPI(title=settings.app_title, debug=settings.debug)
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Model loading takes a few seconds: do it now, not during the first scan.
+    threading.Thread(target=warm_up_ocr, name="ocr-warm-up", daemon=True).start()
+    yield
+
+
+app = FastAPI(title=settings.app_title, debug=settings.debug, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

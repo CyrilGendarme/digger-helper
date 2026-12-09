@@ -10,11 +10,13 @@ import reducer, {
   mediaSuccess,
   mediaFailure,
   reset,
+  setQuery,
 } from '../src/store/slices/recordSlice';
 import type { DiscogsResult } from '../src/types/record';
 import type { MediaLink } from '../src/types/search';
 
 const initialState = {
+  query: '',
   discogsLoading: false,
   discogsError: null,
   discogsResults: [],
@@ -161,6 +163,7 @@ describe('recordSlice', () => {
 
   it('reset: returns to initial state', () => {
     const dirty = {
+      query: 'OK Computer',
       discogsLoading: true,
       discogsError: 'err',
       discogsResults: [mockDiscogsResult],
@@ -170,5 +173,16 @@ describe('recordSlice', () => {
     };
 
     expect(reducer(dirty, reset())).toEqual(initialState);
+  });
+});
+
+describe('recordSlice query', () => {
+  it('setQuery stores the search text', () => {
+    expect(reducer(undefined, setQuery('TRU 123')).query).toBe('TRU 123');
+  });
+
+  it('reset clears the query', () => {
+    const state = reducer(undefined, setQuery('TRU 123'));
+    expect(reducer(state, reset()).query).toBe('');
   });
 });

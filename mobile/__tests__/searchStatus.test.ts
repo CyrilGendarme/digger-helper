@@ -1,6 +1,7 @@
 import { searchStatus, type SearchState } from '../src/utils/searchStatus';
 
 const base: SearchState = {
+  query: 'TRU 123',
   discogsLoading: false,
   discogsError: null,
   discogsCount: 0,
@@ -10,6 +11,22 @@ const base: SearchState = {
 };
 
 describe('searchStatus', () => {
+  it('reports reading the label before anything else', () => {
+    expect(searchStatus({ ...base, reading: true, discogsLoading: true })).toEqual({
+      message: 'Reading the label…',
+      tone: 'busy',
+    });
+  });
+
+  it('asks for input when there is nothing to search', () => {
+    expect(searchStatus({ ...base, query: '  ' }).tone).toBe('normal');
+    expect(searchStatus({ ...base, query: '', nothingRead: true })).toEqual({
+      message: 'No text found. Type the catalog number above.',
+      tone: 'warning',
+    });
+    expect(searchStatus({ ...base, query: '', readError: 'timeout' }).tone).toBe('danger');
+  });
+
   it('reports the Discogs step first while it runs', () => {
     expect(searchStatus({ ...base, discogsLoading: true, mediaLoading: true })).toEqual({
       message: 'Looking up Discogs…',
@@ -41,6 +58,7 @@ describe('searchStatus', () => {
   });
 
   it('warns when nothing was found', () => {
-    expect(searchStatus(base)).toEqual({ message: 'Nothing found.', tone: 'warning' });
+    expect(searchStatus(base).tone).toBe('warning');
+    expect(searchStatus(base).message).toMatch(/^Nothing found/);
   });
 });

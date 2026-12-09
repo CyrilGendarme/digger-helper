@@ -56,6 +56,9 @@ command -v sudo >/dev/null || die "sudo is required"
 if command -v apt-get >/dev/null; then
   missing=()
   command -v tesseract >/dev/null || missing+=(tesseract-ocr tesseract-ocr-eng)
+  # OpenCV (used by RapidOCR, the main OCR engine) needs libGL and glib.
+  ldconfig -p | grep -q 'libGL\.so\.1' || missing+=(libgl1)
+  ldconfig -p | grep -q 'libgthread-2\.0\.so\.0' || missing+=(libglib2.0-0)
   python3 -c 'import ensurepip' 2>/dev/null || missing+=(python3-venv)
   command -v curl >/dev/null || missing+=(curl)
   command -v ss >/dev/null || missing+=(iproute2)

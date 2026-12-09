@@ -13,28 +13,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
 
-  // ── Query summary ───────────────────────────────────────
-  queryBar: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+  // ── Pinned search area ─────────────────────────────────
+  searchArea: {
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+    gap: spacing.sm,
+    backgroundColor: colors.bg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.separator,
   },
-  queryChip: {
-    flexDirection: 'row',
+  suggestions: {
     alignItems: 'center',
-    gap: 6,
-    maxWidth: '100%',
-    backgroundColor: colors.surfaceRaised,
+    gap: spacing.sm,
+  },
+  suggestionsLabel: {
+    ...type.overline,
+    fontSize: 13,
+  },
+  suggestion: {
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
   },
-  queryText: {
-    ...type.bodyBold,
-    fontSize: 13,
-    flexShrink: 1,
+  suggestionPressed: {
+    backgroundColor: colors.accentPressed,
+    borderColor: colors.accent,
+  },
+  suggestionText: {
+    ...type.mono,
+    fontSize: 14,
+    color: colors.textBright,
   },
 
   // ── Section headers (kit HeaderLabel + separator) ───────
@@ -94,8 +105,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  retry: {
-    alignSelf: 'center',
+  scanAgain: {
     marginTop: spacing.xl,
   },
 });

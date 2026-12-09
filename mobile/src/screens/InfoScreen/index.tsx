@@ -1,38 +1,38 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, SectionList, ActivityIndicator, Linking, RefreshControl } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Linking,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  SectionList,
+  Text,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { RootState } from '../../store';
-import { useDiscogs } from '../../hooks/useDiscogs';
+import type { AppDispatch, RootState } from '../../store';
+import { searchRecord } from '../../store/searchRecord';
 import Button from '../../components/Button';
 import RecordCard from '../../components/RecordCard';
 import LinkItem from '../../components/LinkItem';
+import SearchBar, { type SearchInputHandle } from '../../components/SearchBar';
 import StatusStrip from '../../components/StatusStrip';
 import { searchStatus } from '../../utils/searchStatus';
-import { LabelledField, RecordInfo, DiscogsResult } from '../../types/record';
+import { suggestionsFor } from '../../utils/suggestions';
+import { DiscogsResult } from '../../types/record';
 import { MediaLink } from '../../types/search';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, FIELD_META, spacing, type IconName } from '../../theme';
+import { colors, spacing, type IconName } from '../../theme';
 import styles from './styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Info'>;
-
-/** Collapse all labelled fields into a single RecordInfo object. */
-function buildRecordInfo(fields: LabelledField[], manualFields: LabelledField[]): RecordInfo {
-  const all = [...fields, ...manualFields];
-  const pick = (type: LabelledField['fieldType']) =>
-    all.find((f) => f.fieldType === type)?.text;
-
-  return {
-    artist_name: pick('artist_name'),
-    album_name: pick('album_name'),
-    record_ref: pick('record_ref'),
-  };
-}
+type InfoRoute = RouteProp<RootStackParamList, 'Info'>;
 
 interface Section {
   key: string;
@@ -45,37 +45,40 @@ interface Section {
   data: (DiscogsResult | MediaLink)[];
 }
 
+/**
+ * Results. Arrived at straight from the shutter: the label is read and searched
+ * here, with the reading in an editable search box and the engine's other
+ * readings as one-tap suggestions. Also the manual-search screen ("Type it").
+ */
 const InfoScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
+  const { params } = useRoute<InfoRoute>();
   const insets = useSafeAreaInsets();
-  const { fields, manualFields } = useSelector((state: RootState) => state.label);
+  const dispatch = useDispatch<AppDispatch>();
+  const inputRef = useRef<SearchInputHandle>(null);
+
+  const capture = useSelector((state: RootState) => state.capture);
   const {
-    discogsLoading, discogsError, discogsResults,
-    mediaLoading, mediaError, mediaLinks,
-    fetchAll,
-  } = useDiscogs();
+    query, discogsLoading, discogsError, discogsResults, mediaLoading, mediaError, mediaLinks,
+  } = useSelector((state: RootState) => state.record);
 
-  const recordInfo = useMemo(
-    () => buildRecordInfo(fields, manualFields),
-    [fields, manualFields],
-  );
+  const reading = capture.loading;
+  const nothingRead = !!capture.imageUri && !reading && !capture.error && capture.blocks.length === 0;
 
-  // Kick off the chained fetch (Discogs first, then media with first-result metadata).
-  // hasFetched ref prevents React StrictMode's double-invoke from firing twice.
-  const hasFetched = useRef(false);
+  // The box shows the current query; editing it does not search until submitted.
+  const [draft, setDraft] = useState(query);
+  useEffect(() => setDraft(query), [query]);
+
+  // Nothing to search yet (manual entry, or the label could not be read): type.
   useEffect(() => {
-    if (hasFetched.current) return;
-    hasFetched.current = true;
-    fetchAll(recordInfo);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!reading && !query && (nothingRead || capture.error)) inputRef.current?.focus();
+  }, [reading, query, nothingRead, capture.error]);
 
-  const isBusy = discogsLoading || mediaLoading;
-  // The media search starts once Discogs has answered, so it is pending meanwhile.
-  const mediaPending = discogsLoading || mediaLoading;
-  const refresh = () => {
-    if (!isBusy) fetchAll(recordInfo);
-  };
+  const search = useCallback((text: string) => {
+    if (!text.trim()) return;
+    Keyboard.dismiss();
+    dispatch(searchRecord(text));
+  }, [dispatch]);
 
   const handleLinkPress = (link: MediaLink) => {
     if (link.platform === 'bandcamp') {
@@ -85,14 +88,23 @@ const InfoScreen: React.FC = () => {
     navigation.navigate('Player', { url: link.url, title: link.title, platform: link.platform });
   };
 
+  const suggestions = useMemo(
+    () => suggestionsFor(capture.blocks.map((b) => b.text), query),
+    [capture.blocks, query],
+  );
+
   // ── Section list data ────────────────────────────────────────────────────
-  const sections = useMemo<Section[]>(() => [
+  const hasSearch = reading || !!query;
+  const discogsPending = reading || discogsLoading;
+  // The media search starts once Discogs has answered, so it is pending meanwhile.
+  const mediaPending = discogsPending || mediaLoading;
+  const sections = useMemo<Section[]>(() => (!hasSearch ? [] : [
     {
       key: 'discogs',
       title: 'Discogs',
       icon: 'disc',
-      loading: discogsLoading,
-      loadingText: 'Looking up the release…',
+      loading: discogsPending,
+      loadingText: reading ? 'Reading the label…' : 'Looking up the release…',
       error: discogsError,
       emptyText: 'No matching release on Discogs.',
       data: discogsResults,
@@ -117,13 +129,13 @@ const InfoScreen: React.FC = () => {
       emptyText: 'Not found on Bandcamp.',
       data: mediaLinks.filter((l) => l.platform === 'bandcamp'),
     },
-  ], [discogsLoading, discogsError, discogsResults, mediaPending, mediaError, mediaLinks]);
-
-  const query = (['artist_name', 'album_name', 'record_ref'] as const)
-    .map((key) => ({ key, text: recordInfo[key] }))
-    .filter((q): q is { key: typeof q.key; text: string } => !!q.text);
+  ]), [hasSearch, reading, discogsPending, discogsError, discogsResults, mediaPending, mediaError, mediaLinks]);
 
   const status = searchStatus({
+    reading,
+    readError: capture.error,
+    nothingRead,
+    query,
     discogsLoading,
     discogsError,
     discogsCount: discogsResults.length,
@@ -134,10 +146,46 @@ const InfoScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <View style={styles.searchArea}>
+        <SearchBar
+          ref={inputRef}
+          value={draft}
+          onChangeText={setDraft}
+          onSubmit={() => search(draft)}
+          imageUri={capture.imageUri}
+          busy={reading}
+          placeholder={reading ? 'Reading the label…' : 'Catalog number, artist, title…'}
+          autoFocus={params?.manual}
+        />
+        {suggestions.length > 0 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.suggestions}
+          >
+            <Text style={styles.suggestionsLabel}>Also read as</Text>
+            {suggestions.map((text) => (
+              <Pressable
+                key={text}
+                onPress={() => search(text)}
+                style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed]}
+                accessibilityRole="button"
+                accessibilityLabel={`Search ${text}`}
+              >
+                <Text style={styles.suggestionText}>{text}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+
       <SectionList<DiscogsResult | MediaLink, Section>
         style={styles.list}
         contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl }]}
         sections={sections}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         keyExtractor={(item, index) => {
           const { id, url } = item as { id?: number; url?: string };
           return `${id ?? url ?? index}`;
@@ -146,7 +194,7 @@ const InfoScreen: React.FC = () => {
         refreshControl={
           <RefreshControl
             refreshing={false}
-            onRefresh={refresh}
+            onRefresh={() => search(query)}
             tintColor={colors.textMuted}
             colors={[colors.accent]}
             progressBackgroundColor={colors.surfaceRaised}
@@ -198,28 +246,17 @@ const InfoScreen: React.FC = () => {
             <LinkItem item={item as MediaLink} onPress={() => handleLinkPress(item as MediaLink)} />
           )
         }
-        ListHeaderComponent={
-          <View style={styles.queryBar}>
-            {query.map(({ key, text }) => (
-              <View key={key} style={styles.queryChip}>
-                <Ionicons name={FIELD_META[key].icon} size={13} color={FIELD_META[key].color} />
-                <Text style={styles.queryText} numberOfLines={1}>{text}</Text>
-              </View>
-            ))}
-          </View>
-        }
         ListFooterComponent={
           <Button
-            label="Search again"
-            icon="refresh"
-            variant="ghost"
-            onPress={refresh}
-            disabled={isBusy}
-            style={styles.retry}
+            label="Scan another"
+            icon="scan"
+            variant={hasSearch ? 'secondary' : 'primary'}
+            onPress={() => navigation.goBack()}
+            style={styles.scanAgain}
           />
         }
       />
-    <StatusStrip message={status.message} tone={status.tone} bottomInset={insets.bottom} />
+      <StatusStrip message={status.message} tone={status.tone} bottomInset={insets.bottom} />
     </View>
   );
 };

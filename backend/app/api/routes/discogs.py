@@ -19,24 +19,24 @@ def discogs_search(
     track: Optional[str] = Query(None),
     album: Optional[str] = Query(None),
     catno: Optional[str] = Query(None),
+    q: Optional[str] = Query(None, description="Free text: catalog number, artist, title..."),
     limit: int = Query(5, ge=1, le=20),
 ):
-    if not any([artist, track, album, catno]):
+    artist, track, album, catno, q = (
+        v.strip() if v and v.strip() else None for v in (artist, track, album, catno, q)
+    )
+    if not any([artist, track, album, catno, q]):
         raise HTTPException(
             status_code=422,
-            detail="Provide at least one of: artist, track, album, catno.",
+            detail="Provide at least one of: q, artist, track, album, catno.",
         )
     logger.info(
-        "[discogs/search] artist=%r track=%r album=%r catno=%r limit=%d",
-        artist,
-        track,
-        album,
-        catno,
-        limit,
+        "[discogs/search] q=%r artist=%r track=%r album=%r catno=%r limit=%d",
+        q, artist, track, album, catno, limit,
     )
     try:
         results = search_releases(
-            artist=artist, track=track, album=album, catno=catno, limit=limit
+            artist=artist, track=track, album=album, catno=catno, q=q, limit=limit
         )
     except Exception as exc:
         logger.error("[discogs/search] failed | %s", exc)

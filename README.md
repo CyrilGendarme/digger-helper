@@ -7,12 +7,11 @@ A mobile app for vinyl record diggers. Point your phone at a record sleeve or la
 ## How it works
 
 ```
-📷 Scan  →  ✏️ Review  →  🔍 Look up  →  🎵 Listen
+📷 Scan  →  🔍 Results  →  🎵 Listen
 ```
 
-1. **Scan** — photograph the record sleeve or label. Tesseract OCR extracts the text automatically.
-2. **Review** — confirm or edit the detected catalog reference and fields.
-3. **Look up** — the backend queries Discogs for release details (tracklist, label, format, market price).
+1. **Scan** — photograph the catalog number on the sleeve or label. The app goes straight to the results.
+2. **Look up** — the backend reads the text (OCR) and searches Discogs right away (tracklist, label, format, market price). The reading sits in an editable search box; the OCR's other readings are one-tap suggestions. "Type it" on the camera screen searches by hand.
 4. **Listen** — results from YouTube, SoundCloud, and Bandcamp appear below. Tap any link to open a built-in player.
 
 ---
@@ -21,7 +20,7 @@ A mobile app for vinyl record diggers. Point your phone at a record sleeve or la
 
 | Feature | Detail |
 |---|---|
-| Camera OCR | Powered by [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) — no cloud subscription needed |
+| Camera OCR | [RapidOCR](https://github.com/RapidAI/RapidOCR) (PaddleOCR models, CPU) reading several image variants that vote; built for stylised type on busy backgrounds. Tesseract is the fallback. Runs on the backend, no cloud service |
 | Discogs lookup | Catalog data, tracklist, label, format, and lowest market price |
 | YouTube | Video results via the Data API or web scraping fallback |
 | SoundCloud | Track search via the public API |
@@ -40,14 +39,13 @@ digger-helper/
 │   │   ├── api/      # Route handlers (/ocr, /discogs, /media)
 │   │   ├── services/ # OCR, Discogs, YouTube, SoundCloud, Bandcamp
 │   │   └── models/   # Pydantic response models
-│   └── tests/        # pytest unit tests (112 tests)
+│   └── tests/        # pytest unit tests (160 tests)
 │
 ├── mobile/           # Expo / React Native app (TypeScript)
 │   ├── src/
-│   │   ├── screens/  # Login, Capture, Label, Info, PlayerModal
-│   │   ├── store/    # Redux slices (capture, label, record)
-│   │   └── hooks/    # fetchAll — chains Discogs → media lookup
-│   └── __tests__/    # Jest store, API client and util tests (101 tests)
+│   │   ├── screens/  # Login, Capture, Info (results), PlayerModal
+│   │   └── store/    # Redux slices (auth, capture, record) + scan/search thunks
+│   └── __tests__/    # Jest store, API client and util tests (116 tests)
 │
 ├── deploy/linux/     # install.sh + systemd services for 24/7 hosting
 └── docker-compose.yml
@@ -72,7 +70,7 @@ The API is available at `http://localhost:8000`.
 **Without Docker**
 
 ```bash
-sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0 tesseract-ocr tesseract-ocr-eng
 
 cd backend
 python -m venv .venv
@@ -172,6 +170,8 @@ Settings live in `deploy/linux/config.env` (API mode, ports, `EXPO_HOST=tunnel|l
 | `DISCOGS_CONSUMER_SECRET` | No | OAuth secret (fallback if no token) |
 | `YOUTUBE_API_KEY` | No | [YouTube Data API v3](https://console.cloud.google.com/) key — the app falls back to web scraping without it |
 | `ALLOWED_ORIGINS` | No | CORS origins (default: `http://localhost:8081,exp://localhost:8081`) |
+| `OCR_ENGINE` | No | `auto` (default: RapidOCR, else Tesseract), `rapidocr`, `tesseract`, or `both` |
+| `OCR_THREADS` | No | CPU threads per OCR inference; `0` (default) = all cores |
 | `TESSERACT_CMD` | No | Path to the `tesseract` binary if it is not on `PATH` |
 
 ### Mobile — `mobile/.env`
@@ -185,7 +185,7 @@ Settings live in `deploy/linux/config.env` (API mode, ports, `EXPO_HOST=tunnel|l
 
 ## Running the tests
 
-**Backend** (112 tests)
+**Backend** (160 tests)
 
 ```bash
 cd backend
@@ -194,7 +194,7 @@ cd backend
 pytest -v tests/                        # macOS / Linux
 ```
 
-**Mobile** (101 tests)
+**Mobile** (116 tests)
 
 ```bash
 cd mobile
@@ -210,7 +210,7 @@ npm test
 | Mobile | [Expo](https://expo.dev) ~58 · React Native · TypeScript · Redux Toolkit |
 | UI design | Palette, spacing and fonts ported from [tk-ui-kit](https://github.com/CyrilGendarme/tk-ui-kit-popuri) (`mobile/src/theme.ts`) · Staatliches + DM Sans, SIL OFL (`mobile/assets/fonts/`) |
 | Backend | [FastAPI](https://fastapi.tiangolo.com) · Python 3.11+ · Uvicorn |
-| OCR | [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) |
+| OCR | [RapidOCR](https://github.com/RapidAI/RapidOCR) on ONNX runtime · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) fallback |
 | Bandcamp scraping | Selenium + Chrome/Chromium (bundled in the Docker image) |
 | Containerisation | Docker + Docker Compose |
 | Backend tests | pytest + pytest-asyncio · httpx |

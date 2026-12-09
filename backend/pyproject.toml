@@ -7,10 +7,13 @@ select = ["E", "F", "W", "I"]
 ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.11"
+# 3.12: numpy's stubs (read via Pillow's type hints) use 3.12 syntax. Ruff's
+# target-version (py311) still keeps the code itself 3.11-compatible.
+python_version = "3.12"
 ignore_missing_imports = true
 exclude = ["tests/"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+

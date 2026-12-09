@@ -4,7 +4,6 @@ import {
   Text,
   Pressable,
   ActivityIndicator,
-  Alert,
   Linking,
   Platform,
   type LayoutRectangle,
@@ -18,8 +17,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Button from '../../components/Button';
 import CameraOverlay from '../../components/CameraOverlay';
-import { useOcr } from '../../hooks/useOcr';
-import { setImageUri } from '../../store/slices/captureSlice';
+import type { AppDispatch } from '../../store';
+import { scanAndSearch, startManualSearch } from '../../store/scan';
 import type { RootStackParamList } from '../../navigation/types';
 import { cropToOverlayFrame } from '../../utils/cropToOverlayFrame';
 import { colors, spacing } from '../../theme';
@@ -33,17 +32,18 @@ const CaptureScreen: React.FC = () => {
   const [capturing, setCapturing] = useState(false);
   const [torch, setTorch] = useState(false);
   const [previewLayout, setPreviewLayout] = useState<LayoutRectangle | null>(null);
-  const dispatch = useDispatch();
+  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
-  const { runOcr, loading, error } = useOcr();
-  const busy = capturing || loading;
+  const busy = capturing;
 
   // ── All callbacks MUST be declared before any early return (Rules of Hooks) ──
 
   const handleCapture = useCallback(async () => {
-    if (!cameraRef.current || capturing || loading) return;
+    if (!cameraRef.current || capturing) return;
     setCapturing(true);
+    setError(null);
     try {
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.85,
@@ -60,19 +60,20 @@ const CaptureScreen: React.FC = () => {
             )
           : photo.uri;
 
-      dispatch(setImageUri(finalUri));
-      await runOcr(finalUri);
-      navigation.navigate('Label', { prefillFromOcr: true });
+      // Straight to the results: the label is read and searched there.
+      dispatch(scanAndSearch(finalUri));
+      navigation.navigate('Info');
     } catch (e: unknown) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'Capture failed.');
+      setError(e instanceof Error ? e.message : 'Could not take the photo. Try again.');
     } finally {
       setCapturing(false);
     }
-  }, [capturing, loading, dispatch, runOcr, navigation, previewLayout]);
+  }, [capturing, dispatch, navigation, previewLayout]);
 
   const handleManual = useCallback(() => {
-    navigation.navigate('Label', { prefillFromOcr: false });
-  }, [navigation]);
+    dispatch(startManualSearch());
+    navigation.navigate('Info', { manual: true });
+  }, [dispatch, navigation]);
 
   const handleOpenSettings = useCallback(() => {
     // On iOS: opens the app's Settings page so the user can re-enable camera.

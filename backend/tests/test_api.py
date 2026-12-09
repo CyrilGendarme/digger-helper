@@ -142,7 +142,19 @@ async def test_ocr_extract_success(client: AsyncClient):
     data = response.json()
     assert len(data["blocks"]) == 2
     assert data["blocks"][0]["text"] == "Pink Floyd"
-    assert "raw_text" in data
+    # raw_text is the best candidate, not every candidate joined.
+    assert data["raw_text"] == "Pink Floyd"
+
+
+@pytest.mark.asyncio
+async def test_ocr_extract_nothing_read_gives_empty_raw_text(client: AsyncClient):
+    with patch("app.api.routes.ocr.extract_text", return_value=[]):
+        response = await client.post(
+            "/api/v1/ocr/extract",
+            files={"file": ("sleeve.jpg", _minimal_jpeg(), "image/jpeg")},
+        )
+    assert response.status_code == 200
+    assert response.json() == {"blocks": [], "raw_text": ""}
 
 
 @pytest.mark.asyncio
@@ -257,8 +269,34 @@ async def test_media_search_mocked(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_media_search_requires_query(client: AsyncClient):
+async def test_media_search_requires_record(client: AsyncClient):
     response = await client.get("/api/v1/search/media")
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_media_search_without_artist_uses_record_alone(client: AsyncClient):
+    """A free-text search with no Discogs match still looks for listening links."""
+    with patch("app.api.routes.search.search_youtube", return_value=[]) as yt, \
+         patch("app.api.routes.search.search_soundcloud", return_value=[]), \
+         patch("app.api.routes.search.search_bandcamp", return_value=[]) as bc:
+        response = await client.get("/api/v1/search/media", params={"record": "TRU 123"})
+    assert response.status_code == 200
+    assert yt.call_args.args[0] == "TRU 123"
+    assert bc.call_args.args[:2] == ("TRU 123", "")
+
+
+@pytest.mark.asyncio
+async def test_discogs_search_free_text(client: AsyncClient):
+    with patch("app.api.routes.discogs.search_releases", return_value=[]) as sr:
+        response = await client.get("/api/v1/discogs/search", params={"q": "  TRU 123 "})
+    assert response.status_code == 200
+    assert sr.call_args.kwargs["q"] == "TRU 123"
+
+
+@pytest.mark.asyncio
+async def test_discogs_search_blank_params_are_rejected(client: AsyncClient):
+    response = await client.get("/api/v1/discogs/search", params={"q": "  ", "catno": ""})
     assert response.status_code == 422
 
 

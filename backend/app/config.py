@@ -30,7 +30,12 @@ class Settings(BaseSettings):
     # Google / YouTube Data API v3 (optional — scraping fallback is used without it)
     youtube_api_key: str = ""
 
-    # OCR runtime override, e.g. /usr/bin/tesseract
+    # OCR engine: "auto" (RapidOCR when installed, else Tesseract), "rapidocr",
+    # "tesseract", or "both" (all readings vote; slower).
+    ocr_engine: str = "auto"
+    # CPU threads per RapidOCR inference; 0 = all cores.
+    ocr_threads: int = 0
+    # Tesseract binary override, e.g. /usr/bin/tesseract
     tesseract_cmd: str = "tesseract"
 
 

@@ -1,20 +1,3 @@
-export type FieldType =
-  | 'artist_name'
-  | 'album_name'
-  | 'record_ref'
-  | 'unknown';
-
-export interface LabelledField {
-  text: string;
-  fieldType: FieldType;
-}
-
-export interface RecordInfo {
-  artist_name?: string;
-  album_name?: string;
-  record_ref?: string;
-}
-
 // ── Discogs ──────────────────────────────────────────────────────────────
 export interface DiscogsTrack {
   position?: string;

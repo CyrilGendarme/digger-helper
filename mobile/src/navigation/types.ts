@@ -6,7 +6,7 @@ export type AuthStackParamList = {
 
 export type RootStackParamList = {
   Capture: undefined;
-  Label: { prefillFromOcr?: boolean } | undefined;
-  Info: undefined;
+  /** Results; `manual` focuses the search box (no scan to wait for). */
+  Info: { manual?: boolean } | undefined;
   Player: { url: string; title: string; platform: Platform };
 };

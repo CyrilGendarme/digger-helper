@@ -48,6 +48,7 @@ async def extract_text_from_image(file: UploadFile = File(...)):
         logger.error("[ocr/extract] OCR failed | %s", exc)
         raise HTTPException(status_code=500, detail=f"OCR failed: {exc}") from exc
 
-    raw_text = " ".join(b.text for b in blocks)
-    logger.info("[ocr/extract] done | blocks=%d raw_text=%r", len(blocks), raw_text)
+    # Blocks are ranked candidates for the catalog number, best first.
+    raw_text = blocks[0].text if blocks else ""
+    logger.info("[ocr/extract] done | candidates=%r", [b.text for b in blocks])
     return OCRResponse(blocks=blocks, raw_text=raw_text)

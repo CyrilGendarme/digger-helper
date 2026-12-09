@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
-import type { FieldType } from './types/record';
 import type { Platform as MediaPlatform } from './types/search';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -84,14 +83,6 @@ export const type = {
   /** Kit Mono.TLabel: catalog numbers, durations, prices, URLs. */
   mono: { fontFamily: fonts.mono, fontSize: 13, color: colors.textMuted },
 } as const;
-
-/** Label field types: display name, icon and color used across the Label flow. */
-export const FIELD_META: Record<FieldType, { label: string; icon: IconName; color: string }> = {
-  artist_name: { label: 'Artist', icon: 'person', color: colors.accentText },
-  album_name: { label: 'Album', icon: 'disc', color: colors.warning },
-  record_ref: { label: 'Catalog ref', icon: 'barcode', color: colors.success },
-  unknown: { label: 'Skip', icon: 'remove-circle-outline', color: colors.textFaint },
-};
 
 /** Platform brand colours stay as the platforms' own, so links are recognisable. */
 export const PLATFORM_META: Record<MediaPlatform, { label: string; icon: IconName; color: string }> = {

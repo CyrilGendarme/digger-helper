@@ -18,8 +18,8 @@ const LoginScreen: React.FC = () => {
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
 
-  const handleSubmit = useCallback(async () => {
-    if (!PASSCODE_REGEX.test(input)) {
+  const submit = useCallback(async (passcode: string) => {
+    if (!PASSCODE_REGEX.test(passcode)) {
       setError(`The passcode is ${PASSCODE_LENGTH} letters or numbers.`);
       return;
     }
@@ -31,7 +31,7 @@ const LoginScreen: React.FC = () => {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ passcode: input }),
+          body: JSON.stringify({ passcode }),
         },
         LOGIN_TIMEOUT_MS,
       );
@@ -57,7 +57,9 @@ const LoginScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [input]);
+  }, []);
+
+  const handleSubmit = useCallback(() => submit(input), [submit, input]);
 
   return (
     <KeyboardAvoidingView
@@ -78,8 +80,11 @@ const LoginScreen: React.FC = () => {
             style={[styles.input, input.length > 0 && styles.inputFilled]}
             value={input}
             onChangeText={(v) => {
+              const passcode = v.replace(/[^A-Za-z0-9]/g, '').slice(0, PASSCODE_LENGTH);
               setError(null);
-              setInput(v.replace(/[^A-Za-z0-9]/g, ''));
+              setInput(passcode);
+              // Unlock as soon as the passcode is complete: no button to press.
+              if (passcode.length === PASSCODE_LENGTH && !loading) submit(passcode);
             }}
             secureTextEntry={!revealed}
             keyboardType="default"

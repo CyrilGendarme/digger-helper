@@ -1,4 +1,4 @@
-import { colors, FIELD_META, tint } from '../src/theme';
+import { colors, PLATFORM_META, tint } from '../src/theme';
 
 describe('tint', () => {
   it('appends the alpha channel as two hex digits', () => {
@@ -20,8 +20,8 @@ describe('kit palette', () => {
     expect(colors.textBright).toBe('#FFFFFF');
   });
 
-  it('gives every field type a distinct colour', () => {
-    const used = Object.values(FIELD_META).map((m) => m.color);
+  it('gives every platform a distinct colour', () => {
+    const used = Object.values(PLATFORM_META).map((m) => m.color);
     expect(new Set(used).size).toBe(used.length);
   });
 });

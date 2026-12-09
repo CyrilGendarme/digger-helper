@@ -3,6 +3,9 @@ import { DiscogsResult } from '../../types/record';
 import { MediaLink } from '../../types/search';
 
 interface RecordState {
+  /** The text the current results are for (shown in the search box). */
+  query: string;
+
   discogsLoading: boolean;
   discogsError: string | null;
   discogsResults: DiscogsResult[];
@@ -13,6 +16,7 @@ interface RecordState {
 }
 
 const initialState: RecordState = {
+  query: '',
   discogsLoading: false,
   discogsError: null,
   discogsResults: [],
@@ -25,6 +29,9 @@ const recordSlice = createSlice({
   name: 'record',
   initialState,
   reducers: {
+    setQuery(state, action: PayloadAction<string>) {
+      state.query = action.payload;
+    },
     discogsStart(state) {
       state.discogsLoading = true;
       state.discogsError = null;
@@ -54,6 +61,7 @@ const recordSlice = createSlice({
 });
 
 export const {
+  setQuery,
   discogsStart,
   discogsSuccess,
   discogsFailure,
