@@ -312,6 +312,9 @@ def _get_rapid() -> Any:
                 det_limit_side_len=960,
                 det_limit_type="max",  # default "min" would upscale wide crops
                 text_score=0.2,  # keep weak readings: ranking decides, not a cut-off
+                # Crops are upright (horizontal frame + EXIF): the 180° classifier
+                # can only flip correct lines upside down.
+                use_cls=False,
                 intra_op_num_threads=threads,
                 inter_op_num_threads=threads,
             )
