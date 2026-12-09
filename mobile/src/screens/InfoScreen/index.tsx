@@ -11,6 +11,8 @@ import { useDiscogs } from '../../hooks/useDiscogs';
 import Button from '../../components/Button';
 import RecordCard from '../../components/RecordCard';
 import LinkItem from '../../components/LinkItem';
+import StatusStrip from '../../components/StatusStrip';
+import { searchStatus } from '../../utils/searchStatus';
 import { LabelledField, RecordInfo, DiscogsResult } from '../../types/record';
 import { MediaLink } from '../../types/search';
 import type { RootStackParamList } from '../../navigation/types';
@@ -121,91 +123,104 @@ const InfoScreen: React.FC = () => {
     .map((key) => ({ key, text: recordInfo[key] }))
     .filter((q): q is { key: typeof q.key; text: string } => !!q.text);
 
+  const status = searchStatus({
+    discogsLoading,
+    discogsError,
+    discogsCount: discogsResults.length,
+    mediaLoading,
+    mediaError,
+    mediaCount: mediaLinks.length,
+  });
+
   return (
-    <SectionList<DiscogsResult | MediaLink, Section>
-      style={styles.container}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
-      sections={sections}
-      keyExtractor={(item, index) => {
-        const { id, url } = item as { id?: number; url?: string };
-        return `${id ?? url ?? index}`;
-      }}
-      stickySectionHeadersEnabled={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={false}
-          onRefresh={refresh}
-          tintColor={colors.textMuted}
-          colors={[colors.accent]}
-          progressBackgroundColor={colors.surfaceRaised}
-        />
-      }
-      renderSectionHeader={({ section }) => (
-        <View style={styles.sectionHeader}>
-          <Ionicons name={section.icon} size={18} color={colors.accent} />
-          <Text style={styles.sectionTitle}>{section.title}</Text>
-          {!section.loading && section.data.length > 0 && (
-            <View style={styles.countPill}>
-              <Text style={styles.countText}>{section.data.length}</Text>
-            </View>
-          )}
-        </View>
-      )}
-      renderSectionFooter={({ section }) => {
-        if (section.loading) {
-          return (
-            <View style={styles.statusCard}>
-              <ActivityIndicator size="small" color={colors.accent} />
-              <Text style={styles.statusText}>{section.loadingText}</Text>
-            </View>
-          );
+    <View style={styles.container}>
+      <SectionList<DiscogsResult | MediaLink, Section>
+        style={styles.list}
+        contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl }]}
+        sections={sections}
+        keyExtractor={(item, index) => {
+          const { id, url } = item as { id?: number; url?: string };
+          return `${id ?? url ?? index}`;
+        }}
+        stickySectionHeadersEnabled={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={false}
+            onRefresh={refresh}
+            tintColor={colors.textMuted}
+            colors={[colors.accent]}
+            progressBackgroundColor={colors.surfaceRaised}
+          />
         }
-        if (section.error) {
-          return (
-            <View style={[styles.statusCard, styles.errorCard]}>
-              <Ionicons name="alert-circle" size={18} color={colors.danger} />
-              <Text style={styles.errorText} numberOfLines={4}>{section.error}</Text>
-            </View>
-          );
+        renderSectionHeader={({ section }) => (
+          <View style={styles.sectionHeader}>
+            <Ionicons name={section.icon} size={18} color={colors.accentText} />
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+            {!section.loading && section.data.length > 0 && (
+              <View style={styles.countPill}>
+                <Text style={styles.countText}>{section.data.length}</Text>
+              </View>
+            )}
+            <View style={styles.sectionRule} />
+          </View>
+        )}
+        renderSectionFooter={({ section }) => {
+          if (section.loading) {
+            return (
+              <View style={styles.statusCard}>
+                <ActivityIndicator size="small" color={colors.accent} />
+                <Text style={styles.statusText}>{section.loadingText}</Text>
+              </View>
+            );
+          }
+          if (section.error) {
+            return (
+              <View style={[styles.statusCard, styles.errorCard]}>
+                <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                <Text style={styles.errorText} numberOfLines={4}>{section.error}</Text>
+              </View>
+            );
+          }
+          if (section.data.length === 0) {
+            return (
+              <View style={styles.statusCard}>
+                <Ionicons name="search-outline" size={16} color={colors.textMuted} />
+                <Text style={styles.statusText}>{section.emptyText}</Text>
+              </View>
+            );
+          }
+          return null;
+        }}
+        renderItem={({ item, section }) =>
+          section.key === 'discogs' ? (
+            <RecordCard result={item as DiscogsResult} />
+          ) : (
+            <LinkItem item={item as MediaLink} onPress={() => handleLinkPress(item as MediaLink)} />
+          )
         }
-        if (section.data.length === 0) {
-          return (
-            <View style={styles.statusCard}>
-              <Ionicons name="search-outline" size={16} color={colors.textFaint} />
-              <Text style={styles.statusText}>{section.emptyText}</Text>
-            </View>
-          );
+        ListHeaderComponent={
+          <View style={styles.queryBar}>
+            {query.map(({ key, text }) => (
+              <View key={key} style={styles.queryChip}>
+                <Ionicons name={FIELD_META[key].icon} size={13} color={FIELD_META[key].color} />
+                <Text style={styles.queryText} numberOfLines={1}>{text}</Text>
+              </View>
+            ))}
+          </View>
         }
-        return null;
-      }}
-      renderItem={({ item, section }) =>
-        section.key === 'discogs' ? (
-          <RecordCard result={item as DiscogsResult} />
-        ) : (
-          <LinkItem item={item as MediaLink} onPress={() => handleLinkPress(item as MediaLink)} />
-        )
-      }
-      ListHeaderComponent={
-        <View style={styles.queryBar}>
-          {query.map(({ key, text }) => (
-            <View key={key} style={styles.queryChip}>
-              <Ionicons name={FIELD_META[key].icon} size={13} color={FIELD_META[key].color} />
-              <Text style={styles.queryText} numberOfLines={1}>{text}</Text>
-            </View>
-          ))}
-        </View>
-      }
-      ListFooterComponent={
-        <Button
-          label="Search again"
-          icon="refresh"
-          variant="ghost"
-          onPress={refresh}
-          disabled={isBusy}
-          style={styles.retry}
-        />
-      }
-    />
+        ListFooterComponent={
+          <Button
+            label="Search again"
+            icon="refresh"
+            variant="ghost"
+            onPress={refresh}
+            disabled={isBusy}
+            style={styles.retry}
+          />
+        }
+      />
+    <StatusStrip message={status.message} tone={status.tone} bottomInset={insets.bottom} />
+    </View>
   );
 };
 

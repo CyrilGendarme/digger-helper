@@ -16,6 +16,7 @@ const LoginScreen: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   const handleSubmit = useCallback(async () => {
     if (!PASSCODE_REGEX.test(input)) {
@@ -67,11 +68,12 @@ const LoginScreen: React.FC = () => {
         <View style={styles.logo}>
           <Ionicons name="disc" size={44} color={colors.accent} />
         </View>
-        <Text style={styles.title}>Digger Helper</Text>
+        <Text style={styles.title} accessibilityRole="header">Digger Helper</Text>
+        <View style={styles.titleRule} />
         <Text style={styles.subtitle}>Scan a record. Hear it instantly.</Text>
 
-        <View style={[styles.inputWrap, error && styles.inputWrapError]}>
-          <Ionicons name="lock-closed" size={18} color={colors.textFaint} />
+        <View style={[styles.inputWrap, focused && styles.inputWrapFocused, error && styles.inputWrapError]}>
+          <Ionicons name="lock-closed" size={18} color={colors.textMuted} />
           <TextInput
             style={[styles.input, input.length > 0 && styles.inputFilled]}
             value={input}
@@ -85,7 +87,9 @@ const LoginScreen: React.FC = () => {
             autoCorrect={false}
             maxLength={PASSCODE_LENGTH}
             placeholder="Passcode"
-            placeholderTextColor={colors.textFaint}
+            placeholderTextColor={colors.textMuted}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             autoFocus
             onSubmitEditing={handleSubmit}
             returnKeyType="go"

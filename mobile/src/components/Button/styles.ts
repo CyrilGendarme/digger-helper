@@ -1,46 +1,66 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { colors, fonts, spacing } from '../../theme';
 
+/** Square, 1px-bordered buttons with the kit's pressed / disabled states. */
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: radius.pill,
+    minHeight: 50,
     paddingHorizontal: spacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+    borderWidth: 1,
   },
   primary: {
     backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   primaryPressed: {
     backgroundColor: colors.accentPressed,
+    borderColor: colors.accentPressed,
+  },
+  primaryDisabled: {
+    backgroundColor: colors.accentPressed,
+    borderColor: colors.accentPressed,
   },
   secondary: {
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
     borderColor: colors.border,
   },
   secondaryPressed: {
     backgroundColor: colors.surfacePressed,
+    borderColor: colors.textMuted,
   },
   ghost: {
     backgroundColor: 'transparent',
+    borderColor: 'transparent',
   },
   ghostPressed: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfacePressed,
   },
-  primaryDisabled: {
-    backgroundColor: colors.surfaceRaised,
+  danger: {
+    backgroundColor: colors.bg,
+    borderColor: colors.accentPressed,
+  },
+  dangerPressed: {
+    backgroundColor: colors.dangerSoft,
+    borderColor: colors.accent,
+  },
+  success: {
+    backgroundColor: colors.bg,
+    borderColor: colors.successBorder,
+  },
+  successPressed: {
+    backgroundColor: colors.successSoft,
   },
   disabled: {
-    opacity: 0.45,
+    backgroundColor: colors.panel,
+    borderColor: colors.border,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.1,
+    fontFamily: fonts.textBold,
+    fontSize: 15,
   },
 });
 

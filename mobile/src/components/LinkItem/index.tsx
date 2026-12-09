@@ -3,7 +3,7 @@ import { View, Text, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { MediaLink } from '../../types/search';
-import { colors, PLATFORM_META } from '../../theme';
+import { colors, PLATFORM_META, tint } from '../../theme';
 import styles from './styles';
 
 interface Props {
@@ -26,7 +26,7 @@ const LinkItem: React.FC<Props> = ({ item, onPress }) => {
       {item.thumbnail ? (
         <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
       ) : (
-        <View style={[styles.thumb, styles.thumbPlaceholder, { backgroundColor: `${platform.color}1F` }]}>
+        <View style={[styles.thumb, styles.thumbPlaceholder, { backgroundColor: tint(platform.color, 0.12) }]}>
           <Ionicons name={platform.icon} size={24} color={platform.color} />
         </View>
       )}
@@ -35,9 +35,8 @@ const LinkItem: React.FC<Props> = ({ item, onPress }) => {
         <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
         <View style={styles.meta}>
           <Ionicons name={platform.icon} size={13} color={platform.color} />
-          <Text style={styles.metaText} numberOfLines={1}>
-            {[item.channel || platform.label, item.duration].filter(Boolean).join(' · ')}
-          </Text>
+          <Text style={styles.metaText} numberOfLines={1}>{item.channel || platform.label}</Text>
+          {item.duration && <Text style={styles.duration}>{item.duration}</Text>}
           {item.price && (
             <View style={styles.price}>
               <Text style={styles.priceText}>{item.price}</Text>
@@ -46,11 +45,11 @@ const LinkItem: React.FC<Props> = ({ item, onPress }) => {
         </View>
       </View>
 
-      <View style={styles.action}>
+      <View style={[styles.action, !external && styles.actionPlay]}>
         <Ionicons
           name={external ? 'open-outline' : 'play'}
           size={external ? 16 : 15}
-          color={colors.text}
+          color={external ? colors.text : colors.textBright}
           style={external ? undefined : styles.playIcon}
         />
       </View>

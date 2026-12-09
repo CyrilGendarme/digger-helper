@@ -1,10 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { colors, spacing, type } from '../../theme';
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
@@ -17,10 +16,11 @@ const styles = StyleSheet.create({
   cover: {
     width: 96,
     height: 96,
-    borderRadius: radius.md,
   },
   coverPlaceholder: {
     backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -31,12 +31,11 @@ const styles = StyleSheet.create({
   title: {
     ...type.heading,
     fontSize: 17,
-    letterSpacing: -0.2,
   },
   artist: {
-    color: colors.textMuted,
+    ...type.bodyBold,
     fontSize: 14,
-    fontWeight: '600',
+    color: colors.textMuted,
   },
   labelRow: {
     flexDirection: 'row',
@@ -44,7 +43,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    color: colors.textFaint,
+    ...type.caption,
     fontSize: 12,
     flexShrink: 1,
   },
@@ -56,14 +55,22 @@ const styles = StyleSheet.create({
   },
   tag: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
+    paddingVertical: 2,
   },
   tagText: {
-    color: colors.textMuted,
+    ...type.caption,
     fontSize: 11,
-    fontWeight: '600',
+  },
+  tagCatno: {
+    borderColor: colors.accentPressed,
+  },
+  tagCatnoText: {
+    ...type.mono,
+    fontSize: 11,
+    color: colors.textBright,
   },
 
   // ── Marketplace prices ────────────────────────────────────
@@ -73,16 +80,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.successBorder,
     backgroundColor: colors.successSoft,
   },
   priceValue: {
+    ...type.mono,
     color: colors.success,
     fontSize: 18,
-    fontWeight: '800',
   },
   priceCaption: {
-    color: colors.textMuted,
+    ...type.caption,
     fontSize: 11,
   },
   forSale: {
@@ -91,39 +99,60 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   forSaleText: {
-    color: colors.textMuted,
+    ...type.caption,
     fontSize: 12,
-    fontWeight: '600',
   },
 
-  // ── Tracklist ─────────────────────────────────────────────
+  // ── Tracklist (kit table) ─────────────────────────────────
   tracklist: {
     marginTop: spacing.md,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-    gap: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  trackHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.panel,
+    paddingVertical: 6,
+    paddingHorizontal: spacing.sm,
+    gap: spacing.sm,
+  },
+  trackHeadText: {
+    ...type.overline,
+    fontSize: 13,
   },
   trackRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: colors.surface,
+    paddingVertical: 7,
+    paddingHorizontal: spacing.sm,
     gap: spacing.sm,
   },
-  trackPos: {
-    color: colors.textFaint,
-    fontSize: 12,
-    fontWeight: '600',
-    width: 28,
+  trackRowAlt: {
+    backgroundColor: colors.panel,
   },
-  trackTitle: {
-    color: colors.text,
-    fontSize: 14,
+  trackPosCol: {
+    width: 30,
+  },
+  trackTitleCol: {
     flex: 1,
   },
-  trackDuration: {
-    color: colors.textFaint,
+  trackTimeCol: {
+    width: 44,
+    textAlign: 'right',
+  },
+  trackPos: {
+    ...type.mono,
     fontSize: 12,
-    fontVariant: ['tabular-nums'],
+  },
+  trackTitle: {
+    ...type.body,
+    fontSize: 14,
+  },
+  trackDuration: {
+    ...type.mono,
+    fontSize: 12,
   },
 
   // ── Footer actions ────────────────────────────────────────
@@ -140,12 +169,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   actionText: {
-    color: colors.textMuted,
+    ...type.bodyBold,
     fontSize: 13,
-    fontWeight: '600',
+    color: colors.textMuted,
   },
   actionTextAccent: {
-    color: colors.accent,
+    color: colors.accentText,
   },
 });
 

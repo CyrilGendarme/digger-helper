@@ -40,7 +40,7 @@ const PriceRow: React.FC<{ stats: PriceStats }> = ({ stats }) => (
 
 const RecordCard: React.FC<Props> = ({ result }) => {
   const [expanded, setExpanded] = useState(false);
-  const tags = [result.year, result.format, result.catno].filter(Boolean) as string[];
+  const tags = [result.year, result.format].filter(Boolean) as string[];
 
   return (
     <View style={styles.card}>
@@ -49,7 +49,7 @@ const RecordCard: React.FC<Props> = ({ result }) => {
           <Image source={{ uri: result.cover_image }} style={styles.cover} />
         ) : (
           <View style={[styles.cover, styles.coverPlaceholder]}>
-            <Ionicons name="disc-outline" size={34} color={colors.textFaint} />
+            <Ionicons name="disc-outline" size={34} color={colors.textMuted} />
           </View>
         )}
 
@@ -60,12 +60,17 @@ const RecordCard: React.FC<Props> = ({ result }) => {
           )}
           {result.label && (
             <View style={styles.labelRow}>
-              <Ionicons name="pricetag-outline" size={12} color={colors.textFaint} />
+              <Ionicons name="pricetag-outline" size={12} color={colors.textMuted} />
               <Text style={styles.label} numberOfLines={1}>{result.label}</Text>
             </View>
           )}
-          {tags.length > 0 && (
+          {(tags.length > 0 || result.catno) && (
             <View style={styles.tags}>
+              {result.catno && (
+                <View style={[styles.tag, styles.tagCatno]}>
+                  <Text style={styles.tagCatnoText}>{result.catno}</Text>
+                </View>
+              )}
               {tags.map((t) => (
                 <View key={t} style={styles.tag}>
                   <Text style={styles.tagText}>{t}</Text>
@@ -79,12 +84,18 @@ const RecordCard: React.FC<Props> = ({ result }) => {
       {result.price_stats && <PriceRow stats={result.price_stats} />}
 
       {expanded && result.tracklist.length > 0 && (
+        // Kit table: Staatliches heading row, alternating row shades.
         <View style={styles.tracklist}>
+          <View style={styles.trackHead}>
+            <Text style={[styles.trackHeadText, styles.trackPosCol]}>#</Text>
+            <Text style={[styles.trackHeadText, styles.trackTitleCol]}>Title</Text>
+            <Text style={[styles.trackHeadText, styles.trackTimeCol]}>Time</Text>
+          </View>
           {result.tracklist.map((t, i) => (
-            <View key={i} style={styles.trackRow}>
-              <Text style={styles.trackPos}>{t.position ?? ''}</Text>
-              <Text style={styles.trackTitle} numberOfLines={1}>{t.title}</Text>
-              {t.duration && <Text style={styles.trackDuration}>{t.duration}</Text>}
+            <View key={i} style={[styles.trackRow, i % 2 === 1 && styles.trackRowAlt]}>
+              <Text style={[styles.trackPos, styles.trackPosCol]}>{t.position ?? ''}</Text>
+              <Text style={[styles.trackTitle, styles.trackTitleCol]} numberOfLines={1}>{t.title}</Text>
+              <Text style={[styles.trackDuration, styles.trackTimeCol]}>{t.duration ?? ''}</Text>
             </View>
           ))}
         </View>
@@ -113,7 +124,7 @@ const RecordCard: React.FC<Props> = ({ result }) => {
           accessibilityRole="link"
         >
           <Text style={[styles.actionText, styles.actionTextAccent]}>View on Discogs</Text>
-          <Ionicons name="open-outline" size={15} color={colors.accent} />
+          <Ionicons name="open-outline" size={15} color={colors.accentText} />
         </Pressable>
       </View>
     </View>

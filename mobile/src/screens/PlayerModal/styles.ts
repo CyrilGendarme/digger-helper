@@ -1,5 +1,5 @@
 import { StyleSheet, Dimensions } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { colors, spacing, type } from '../../theme';
 
 const { width } = Dimensions.get('window');
 // 16:9 ratio for the video area
@@ -11,18 +11,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
 
-  // ── Header ────────────────────────────────────────────────
+  // ── Header (kit AppShell: panel + red underline) ──────────
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     gap: spacing.md,
+    backgroundColor: colors.panel,
+  },
+  headerRule: {
+    height: 2,
+    backgroundColor: colors.accent,
   },
   iconBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
@@ -61,7 +67,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   errorTitle: {
-    ...type.heading,
+    ...type.title,
+    fontSize: 20,
     textAlign: 'center',
   },
   errorText: {
@@ -69,33 +76,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
   },
-  watchOnYouTubeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: '#FF0000',
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-  },
-  watchOnYouTubeBtnText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 15,
-  },
-  openExternalBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.accent,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-  },
-  openExternalBtnText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 15,
+  errorButton: {
+    minHeight: 44,
   },
 
   // ── Footer ────────────────────────────────────────────────
@@ -110,18 +92,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    borderRadius: radius.pill,
+    borderWidth: 1,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 4,
   },
   platformBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
+    ...type.overline,
+    fontSize: 13,
   },
   footerUrl: {
+    ...type.mono,
     flex: 1,
-    color: colors.textFaint,
-    fontSize: 12,
+    fontSize: 11,
   },
 });
 

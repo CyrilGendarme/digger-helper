@@ -9,6 +9,7 @@ import LabelScreen from '../screens/LabelScreen';
 import InfoScreen from '../screens/InfoScreen';
 import PlayerModal from '../screens/PlayerModal';
 import LoginScreen from '../screens/LoginScreen';
+import AppHeader from '../components/AppHeader';
 import type { RootStackParamList, AuthStackParamList } from './types';
 import type { RootState } from '../store';
 import { restoreSession } from '../services/api';
@@ -20,8 +21,8 @@ const navTheme: Theme = {
     ...DarkTheme.colors,
     primary: colors.accent,
     background: colors.bg,
-    card: colors.bg,
-    text: colors.text,
+    card: colors.panel,
+    text: colors.textBright,
     border: colors.border,
   },
 };
@@ -51,11 +52,7 @@ const AppNavigator: React.FC = () => {
         <AppStack.Navigator
           initialRouteName="Capture"
           screenOptions={{
-            headerStyle: { backgroundColor: colors.bg },
-            headerTintColor: colors.text,
-            headerTitleStyle: { fontWeight: '700' },
-            headerShadowVisible: false,
-            headerBackTitleVisible: false,
+            header: (props) => <AppHeader {...props} />,
             contentStyle: { backgroundColor: colors.bg },
           }}
         >

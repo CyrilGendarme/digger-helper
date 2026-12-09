@@ -12,13 +12,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  // ── Bottom controls ───────────────────────────────────────
+  // ── Bottom controls (kit panel with the red rule on top) ──
   controls: {
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    marginTop: -radius.xl,
-    paddingTop: spacing.xl,
+    backgroundColor: colors.panel,
+    borderTopWidth: 2,
+    borderTopColor: colors.accent,
+    paddingTop: spacing.lg,
     paddingHorizontal: spacing.xl,
     gap: spacing.lg,
   },
@@ -27,12 +26,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  // The shutter keeps its round camera form: the one non-square control.
   shutter: {
     width: SHUTTER,
     height: SHUTTER,
-    borderRadius: SHUTTER / 2,
+    borderRadius: radius.round,
     borderWidth: 4,
-    borderColor: colors.text,
+    borderColor: colors.textBright,
     padding: 5,
   },
   shutterPressed: {
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   },
   shutterInner: {
     flex: 1,
-    borderRadius: SHUTTER / 2,
+    borderRadius: radius.round,
     backgroundColor: colors.accent,
     justifyContent: 'center',
     alignItems: 'center',
@@ -56,31 +56,34 @@ const styles = StyleSheet.create({
   sideIcon: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sideIconActive: {
-    backgroundColor: colors.text,
+    backgroundColor: colors.accentPressed,
+    borderColor: colors.accent,
   },
   sideLabel: {
-    ...type.caption,
-    fontSize: 12,
+    ...type.overline,
+    fontSize: 13,
   },
   errorCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     backgroundColor: colors.dangerSoft,
-    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.accentPressed,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
   },
   errorText: {
+    ...type.caption,
     flex: 1,
     color: colors.danger,
-    fontSize: 13,
   },
 
   // ── Permission states ─────────────────────────────────────
@@ -95,7 +98,8 @@ const styles = StyleSheet.create({
   permissionIcon: {
     width: 76,
     height: 76,
-    borderRadius: 38,
+    borderWidth: 1,
+    borderColor: colors.accent,
     backgroundColor: colors.accentSoft,
     justifyContent: 'center',
     alignItems: 'center',

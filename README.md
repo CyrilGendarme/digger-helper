@@ -47,7 +47,7 @@ digger-helper/
 │   │   ├── screens/  # Login, Capture, Label, Info, PlayerModal
 │   │   ├── store/    # Redux slices (capture, label, record)
 │   │   └── hooks/    # fetchAll — chains Discogs → media lookup
-│   └── __tests__/    # Jest store, API client and util tests (91 tests)
+│   └── __tests__/    # Jest store, API client and util tests (101 tests)
 │
 ├── deploy/linux/     # install.sh + systemd services for 24/7 hosting
 └── docker-compose.yml
@@ -194,7 +194,7 @@ cd backend
 pytest -v tests/                        # macOS / Linux
 ```
 
-**Mobile** (91 tests)
+**Mobile** (101 tests)
 
 ```bash
 cd mobile
@@ -208,6 +208,7 @@ npm test
 | Layer | Technology |
 |---|---|
 | Mobile | [Expo](https://expo.dev) ~58 · React Native · TypeScript · Redux Toolkit |
+| UI design | Palette, spacing and fonts ported from [tk-ui-kit](https://github.com/CyrilGendarme/tk-ui-kit-popuri) (`mobile/src/theme.ts`) · Staatliches + DM Sans, SIL OFL (`mobile/assets/fonts/`) |
 | Backend | [FastAPI](https://fastapi.tiangolo.com) · Python 3.11+ · Uvicorn |
 | OCR | [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) |
 | Bandcamp scraping | Selenium + Chrome/Chromium (bundled in the Docker image) |

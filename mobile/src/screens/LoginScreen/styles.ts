@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { colors, fonts, spacing, type } from '../../theme';
 
 export default StyleSheet.create({
   container: {
@@ -13,9 +13,10 @@ export default StyleSheet.create({
     paddingHorizontal: spacing.xl + 4,
   },
   logo: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
+    width: 84,
+    height: 84,
+    borderWidth: 1,
+    borderColor: colors.accent,
     backgroundColor: colors.accentSoft,
     justifyContent: 'center',
     alignItems: 'center',
@@ -23,7 +24,14 @@ export default StyleSheet.create({
   },
   title: {
     ...type.display,
-    marginBottom: spacing.xs + 2,
+  },
+  // AppShell's 2px brand underline, under the app name.
+  titleRule: {
+    width: 64,
+    height: 2,
+    backgroundColor: colors.accent,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
   },
   subtitle: {
     ...type.caption,
@@ -37,41 +45,47 @@ export default StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceRaised,
+  },
+  inputWrapFocused: {
+    borderColor: colors.accent,
   },
   inputWrapError: {
     borderColor: colors.danger,
   },
   input: {
+    ...type.body,
     flex: 1,
     height: '100%',
     fontSize: 18,
-    color: colors.text,
   },
   inputFilled: {
-    fontWeight: '600',
+    fontFamily: fonts.mono,
     letterSpacing: 2,
+    color: colors.textBright,
   },
+  // Square indicators, like the kit's check boxes.
   dots: {
     flexDirection: 'row',
     gap: 6,
     marginTop: spacing.lg,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 10,
+    height: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
   },
   dotFilled: {
     backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   errorText: {
+    ...type.caption,
     color: colors.danger,
-    fontSize: 13,
     minHeight: 18,
     marginTop: spacing.md,
     textAlign: 'center',

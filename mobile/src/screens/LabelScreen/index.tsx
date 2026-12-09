@@ -12,7 +12,7 @@ import BottomSheet from '../../components/BottomSheet';
 import Button from '../../components/Button';
 import { FieldType, LabelledField } from '../../types/record';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, FIELD_META, spacing } from '../../theme';
+import { colors, FIELD_META, spacing, tint } from '../../theme';
 import styles from './styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Label'>;
@@ -29,7 +29,7 @@ const TypeBadge: React.FC<{ fieldType: FieldType; size?: number }> = ({ fieldTyp
     <View
       style={[
         styles.typeBadge,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}22` },
+        { width: size, height: size, borderColor: tint(color, 0.45), backgroundColor: tint(color, 0.13) },
       ]}
     >
       <Ionicons name={icon} size={size * 0.48} color={color} />
@@ -52,7 +52,7 @@ const TypeOptions: React.FC<TypeOptionsProps> = ({ types, selected, onSelect }) 
           key={value}
           style={({ pressed }) => [
             styles.option,
-            active && { borderColor: FIELD_META[value].color },
+            active && { borderColor: FIELD_META[value].color, backgroundColor: tint(FIELD_META[value].color, 0.1) },
             pressed && styles.optionPressed,
           ]}
           onPress={() => onSelect(value)}
@@ -78,6 +78,7 @@ interface AddManualSheetProps {
 const AddManualSheet: React.FC<AddManualSheetProps> = ({ visible, onAdd, onClose }) => {
   const [text, setText] = useState('');
   const [fieldType, setFieldType] = useState<FieldType>('record_ref');
+  const [focused, setFocused] = useState(false);
 
   const handleAdd = () => {
     if (!text.trim()) {
@@ -93,9 +94,11 @@ const AddManualSheet: React.FC<AddManualSheetProps> = ({ visible, onAdd, onClose
   return (
     <BottomSheet visible={visible} title="Add a field" onClose={onClose}>
       <TextInput
-        style={styles.textInput}
+        style={[styles.textInput, focused && styles.textInputFocused]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder="e.g. Quantic, Mango, TRU123…"
-        placeholderTextColor={colors.textFaint}
+        placeholderTextColor={colors.textMuted}
         value={text}
         onChangeText={setText}
         onSubmitEditing={handleAdd}
@@ -180,7 +183,14 @@ const LabelScreen: React.FC = () => {
         <TypeBadge fieldType={item.fieldType} />
         <View style={styles.rowBody}>
           <Text style={[styles.rowType, { color: meta.color }]}>{meta.label}</Text>
-          <Text style={[styles.rowText, skipped && styles.rowTextSkipped]} numberOfLines={2}>
+          <Text
+            style={[
+              styles.rowText,
+              item.fieldType === 'record_ref' && styles.rowTextMono,
+              skipped && styles.rowTextSkipped,
+            ]}
+            numberOfLines={2}
+          >
             {item.text}
           </Text>
         </View>
@@ -191,7 +201,7 @@ const LabelScreen: React.FC = () => {
           accessibilityRole="button"
           accessibilityLabel={`Remove ${item.text}`}
         >
-          <Ionicons name="close" size={18} color={colors.textFaint} />
+          <Ionicons name="close" size={18} color={colors.textMuted} />
         </Pressable>
       </Pressable>
     );

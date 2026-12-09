@@ -11,7 +11,8 @@ import { WebView, WebViewNavigation } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../navigation/types';
-import { colors, PLATFORM_META } from '../../theme';
+import Button from '../../components/Button';
+import { colors, PLATFORM_META, tint } from '../../theme';
 import { buildEmbedUrl, isPlayerUrlAllowed } from '../../utils/player';
 import styles from './styles';
 
@@ -80,6 +81,7 @@ const PlayerModal: React.FC = () => {
           <Ionicons name="open-outline" size={19} color={colors.text} />
         </TouchableOpacity>
       </View>
+      <View style={styles.headerRule} />
 
       {/* ── Player ── */}
       <View style={styles.playerWrapper}>
@@ -98,25 +100,23 @@ const PlayerModal: React.FC = () => {
                 <Text style={styles.errorText}>
                   The owner has turned off playback outside YouTube.
                 </Text>
-                <TouchableOpacity
-                  style={styles.watchOnYouTubeBtn}
+                <Button
+                  label="Watch on YouTube"
+                  icon="logo-youtube"
                   onPress={() => Linking.openURL(url)}
-                >
-                  <Ionicons name="logo-youtube" size={18} color="#fff" />
-                  <Text style={styles.watchOnYouTubeBtnText}>Watch on YouTube</Text>
-                </TouchableOpacity>
+                  style={styles.errorButton}
+                />
               </>
             ) : (
               <>
                 <Ionicons name="cloud-offline-outline" size={32} color={colors.textMuted} />
                 <Text style={styles.errorText}>{error}</Text>
-                <TouchableOpacity
-                  style={styles.openExternalBtn}
+                <Button
+                  label="Open in browser"
+                  icon="open-outline"
                   onPress={() => Linking.openURL(url)}
-                >
-                  <Ionicons name="open-outline" size={17} color="#fff" />
-                  <Text style={styles.openExternalBtnText}>Open in browser</Text>
-                </TouchableOpacity>
+                  style={styles.errorButton}
+                />
               </>
             )}
           </View>
@@ -160,7 +160,7 @@ const PlayerModal: React.FC = () => {
 
       {/* ── Platform badge ── */}
       <View style={styles.footer}>
-        <View style={[styles.platformBadge, { backgroundColor: `${platformMeta.color}22` }]}>
+        <View style={[styles.platformBadge, { backgroundColor: tint(platformMeta.color, 0.13), borderColor: tint(platformMeta.color, 0.45) }]}>
           <Ionicons name={platformMeta.icon} size={14} color={platformMeta.color} />
           <Text style={[styles.platformBadgeText, { color: platformMeta.color }]}>
             {platformMeta.label}

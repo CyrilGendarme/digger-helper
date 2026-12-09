@@ -1,25 +1,24 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { colors, spacing, type } from '../../theme';
 
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.sm + 2,
+    padding: spacing.sm,
     marginBottom: spacing.sm,
     gap: spacing.md,
   },
   rowPressed: {
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surfacePressed,
+    borderColor: colors.textMuted,
   },
   thumb: {
     width: 88,
     height: 56,
-    borderRadius: radius.sm + 2,
   },
   thumbPlaceholder: {
     justifyContent: 'center',
@@ -30,9 +29,8 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   title: {
-    color: colors.text,
+    ...type.bodyBold,
     fontSize: 14,
-    fontWeight: '600',
     lineHeight: 19,
   },
   meta: {
@@ -41,29 +39,40 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   metaText: {
-    color: colors.textMuted,
+    ...type.caption,
     fontSize: 12,
     flexShrink: 1,
   },
+  duration: {
+    ...type.mono,
+    fontSize: 12,
+  },
+  // Kit "success" outlined style for the Bandcamp buy price.
   price: {
     marginLeft: 'auto',
+    borderWidth: 1,
+    borderColor: colors.successBorder,
     backgroundColor: colors.successSoft,
-    borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
   },
   priceText: {
-    color: colors.success,
+    ...type.mono,
     fontSize: 12,
-    fontWeight: '700',
+    color: colors.success,
   },
   action: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  actionPlay: {
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   playIcon: {
     marginLeft: 2, // optical centering of the triangle

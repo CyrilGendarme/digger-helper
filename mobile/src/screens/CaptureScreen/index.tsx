@@ -162,7 +162,7 @@ const CaptureScreen: React.FC = () => {
             style={({ pressed }) => [styles.shutter, pressed && styles.shutterPressed]}
           >
             <View style={[styles.shutterInner, busy && styles.shutterInnerBusy]}>
-              {busy && <ActivityIndicator color="#fff" />}
+              {busy && <ActivityIndicator color={colors.textBright} />}
             </View>
           </Pressable>
 
@@ -174,7 +174,7 @@ const CaptureScreen: React.FC = () => {
             accessibilityLabel="Torch"
           >
             <View style={[styles.sideIcon, torch && styles.sideIconActive]}>
-              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={torch ? colors.bg : colors.text} />
+              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={torch ? colors.textBright : colors.text} />
             </View>
             <Text style={styles.sideLabel}>Torch</Text>
           </Pressable>

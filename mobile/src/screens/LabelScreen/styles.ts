@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { colors, fonts, spacing, type } from '../../theme';
 
 const styles = StyleSheet.create({
   container: {
@@ -15,10 +15,10 @@ const styles = StyleSheet.create({
   intro: {
     ...type.caption,
     fontSize: 14,
-    marginTop: spacing.xs,
+    marginTop: spacing.md,
   },
   sectionHeader: {
-    ...type.overline,
+    ...type.subhead,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
   },
@@ -26,7 +26,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
@@ -35,33 +34,40 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   rowPressed: {
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surfacePressed,
+    borderColor: colors.textMuted,
   },
   rowBody: {
     flex: 1,
     gap: 2,
   },
   rowType: {
-    fontSize: 12,
-    fontWeight: '700',
+    ...type.overline,
+    fontSize: 13,
   },
   rowText: {
-    ...type.body,
+    ...type.bodyBold,
     fontSize: 17,
-    fontWeight: '600',
+    color: colors.textBright,
+  },
+  rowTextMono: {
+    fontFamily: fonts.mono,
+    letterSpacing: 0.5,
   },
   rowTextSkipped: {
     color: colors.textFaint,
     textDecorationLine: 'line-through',
   },
   typeBadge: {
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   deleteBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
@@ -78,8 +84,9 @@ const styles = StyleSheet.create({
   emptyIcon: {
     width: 68,
     height: 68,
-    borderRadius: 34,
-    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.sm,
@@ -96,15 +103,15 @@ const styles = StyleSheet.create({
     maxWidth: 300,
   },
 
-  // ── Footer ────────────────────────────────────────────
+  // ── Footer (kit panel) ────────────────────────────────
   footer: {
     flexDirection: 'row',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     borderTopColor: colors.border,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.panel,
   },
   footerButton: {
     flex: 1,
@@ -119,30 +126,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
   },
   optionPressed: {
     backgroundColor: colors.surfacePressed,
   },
   optionText: {
-    ...type.body,
-    fontWeight: '600',
+    ...type.bodyBold,
     flex: 1,
   },
   textInput: {
+    ...type.body,
+    fontSize: 16,
     backgroundColor: colors.surfaceRaised,
-    color: colors.text,
-    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md + 2,
-    fontSize: 16,
     marginBottom: spacing.sm,
+  },
+  textInputFocused: {
+    borderColor: colors.accent,
   },
   sheetButton: {
     marginTop: spacing.md,
