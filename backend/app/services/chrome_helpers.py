@@ -1,13 +1,167 @@
+import logging
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Literal, Optional, overload
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+
+logger = logging.getLogger(__name__)
+
+
+# ── Headless sessions that always clean up after themselves ──────────────────
+#
+# Each session gets its own profile folder. That folder is how its browser is
+# found again: chromedriver only knows the process it started, and some Chrome
+# builds (Ubuntu's snap Chromium) run the real browser as a separate process
+# that outlives it. Without an explicit folder, chromedriver also uses one in
+# /tmp, which snap Chromium cannot see: start-up then times out and leaves the
+# browser running.
+
+
+def browser_pids_using(user_data_dir: str) -> list[int]:
+    """PIDs of this user's processes started with --user-data-dir=<user_data_dir> (Linux)."""
+    flag = f"--user-data-dir={user_data_dir}".encode()
+    uid = os.getuid() if hasattr(os, "getuid") else None
+    pids = []
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return []  # not Linux: nothing to find
+    for entry in entries:
+        if not entry.isdigit() or int(entry) == os.getpid():
+            continue
+        try:
+            if uid is not None and os.stat(f"/proc/{entry}").st_uid != uid:
+                continue
+            with open(f"/proc/{entry}/cmdline", "rb") as f:
+                cmdline = f.read()
+        except OSError:
+            continue  # exited meanwhile, or not ours
+        # Chrome rewrites its command line as one space-separated string, so the
+        # flag can end at a NUL, a space or the end (not at "/": run-a vs run-ab).
+        start = cmdline.find(flag)
+        while start != -1:
+            end = start + len(flag)
+            if (start == 0 or cmdline[start - 1:start] in (b"\0", b" ")) and cmdline[end:end + 1] in (b"", b"\0", b" "):
+                pids.append(int(entry))
+                break
+            start = cmdline.find(flag, end)
+    return pids
+
+
+def _snap_scope(pid: int) -> Optional[str]:
+    """The systemd scope a snap app process runs in ("snap.chromium.chromium-<id>.scope")."""
+    try:
+        with open(f"/proc/{pid}/cgroup") as f:
+            for line in f:
+                unit = line.rstrip().rsplit("/", 1)[-1]
+                if unit.startswith("snap.") and unit.endswith(".scope"):
+                    return unit
+    except OSError:
+        pass
+    return None
+
+
+def _stop_scopes(scopes: set[str]) -> None:
+    """Ask the user's systemd to stop these scopes (it may signal confined snaps)."""
+    if not scopes or not shutil.which("systemctl"):
+        return
+    try:
+        subprocess.run(
+            ["systemctl", "--user", "stop", *sorted(scopes)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def kill_browsers_using(user_data_dir: str, grace_seconds: float = 3.0) -> int:
+    """Stop every browser process using this profile folder. Returns how many were found.
+
+    Snap Chromium (Ubuntu) runs under an AppArmor profile that refuses signals
+    from confined senders, such as a backend started from VS Code. Each snap
+    browser has its own systemd scope, so those are stopped through systemd.
+    """
+    pids = browser_pids_using(user_data_dir)
+    for sig in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
+        refused: set[str] = set()
+        for pid in browser_pids_using(user_data_dir):
+            try:
+                os.kill(pid, sig)
+            except PermissionError:
+                scope = _snap_scope(pid)
+                if scope:
+                    refused.add(scope)
+            except OSError:
+                pass
+        _stop_scopes(refused)
+        deadline = time.monotonic() + grace_seconds
+        while time.monotonic() < deadline and browser_pids_using(user_data_dir):
+            time.sleep(0.1)
+        if not browser_pids_using(user_data_dir):
+            break
+    if pids:
+        logger.info("Stopped %d leftover browser process(es) | profile=%s", len(pids), user_data_dir)
+    return len(pids)
+
+
+def start_headless_chrome(width: int, height: int, runs_dir: str) -> tuple[webdriver.Chrome, str]:
+    """Start headless Chrome with a fresh profile folder in `runs_dir`.
+
+    Returns the driver and its folder; pass both to stop_headless_chrome. If
+    Chrome cannot start, whatever it left running is stopped before raising.
+    """
+    os.makedirs(runs_dir, exist_ok=True)
+    run_dir = tempfile.mkdtemp(prefix="run-", dir=runs_dir)
+    try:
+        for flag in ("--headless=new", "--headless"):
+            try:
+                return webdriver.Chrome(options=_headless_options(flag, width, height, run_dir)), run_dir
+            except Exception:
+                # A failed start can leave the browser running: stop it before
+                # retrying (some Linux builds need the legacy headless flag).
+                kill_browsers_using(run_dir)
+                if flag == "--headless":
+                    raise
+        raise AssertionError("unreachable")
+    except BaseException:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise
+
+
+def stop_headless_chrome(driver: Optional[webdriver.Chrome], run_dir: str) -> None:
+    """Quit the driver, stop anything still using its profile, delete the folder."""
+    if driver is not None:
+        try:
+            driver.quit()
+        except Exception:
+            pass
+    kill_browsers_using(run_dir)
+    shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def reap_stale_runs(runs_dir: str, older_than_seconds: float) -> None:
+    """Clean up sessions a stopped backend never closed (folders older than the limit)."""
+    try:
+        names = os.listdir(runs_dir)
+    except OSError:
+        return
+    cutoff = time.time() - older_than_seconds
+    for name in names:
+        path = os.path.join(runs_dir, name)
+        try:
+            if not name.startswith("run-") or os.path.getmtime(path) > cutoff:
+                continue
+        except OSError:
+            continue
+        stop_headless_chrome(None, path)
 
 
 def is_port_open(port: int) -> bool:

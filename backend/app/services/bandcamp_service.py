@@ -10,7 +10,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from app.models.record import MediaLink, Platform
 
-from .chrome_helpers import get_or_attach_driver
+from .chrome_helpers import reap_stale_runs, start_headless_chrome, stop_headless_chrome
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +19,10 @@ PRICE_LOOKUP_DELAY_SECONDS = 2
 # Don't start another album-page load with less time than this left in the budget.
 PRICE_LOOKUP_MIN_SECONDS = 4
 PROFILE_DIR = os.path.join(os.path.dirname(__file__), "selenium_chrome_profile")
+# One fresh profile folder per search (git-ignored with the profile dir).
+RUNS_DIR = os.path.join(PROFILE_DIR, "runs")
+# A search never runs this long: older folders belong to a backend that stopped mid-search.
+STALE_RUN_SECONDS = 300
 
 
 def get_bandcamp_info(driver, name="", artist="", record_ref="") -> list[dict[str, str]]:
@@ -160,25 +164,11 @@ def add_bandcamp_record_price(
 
 
 def _start_driver():
-    """Start headless Chrome, falling back to a throwaway profile if the shared one is locked."""
-    for use_profile in (True, False):
-        try:
-            driver, _ = get_or_attach_driver(
-                width=1280,
-                height=800,
-                DEBUG_PORT=9223,  # use a different port from any interactive session
-                CHROME_PROFILE_DIR=PROFILE_DIR,
-                CHROME_DEV_CONSOLE=False,
-                HEADLESS_MODE=True,
-                HEADLESS_USE_PROFILE=use_profile,
-                shall_include_process=True,
-            )
-            logger.debug("Bandcamp browser ready | use_profile=%s", use_profile)
-            return driver
-        except Exception:
-            if not use_profile:
-                raise
-            logger.warning("Bandcamp browser startup failed with profile; retrying without profile")
+    """Start headless Chrome in a fresh profile folder; returns (driver, folder)."""
+    reap_stale_runs(RUNS_DIR, STALE_RUN_SECONDS)
+    driver, run_dir = start_headless_chrome(width=1280, height=800, runs_dir=RUNS_DIR)
+    logger.debug("Bandcamp browser ready | profile=%s", run_dir)
+    return driver, run_dir
 
 
 def search_bandcamp(
@@ -197,8 +187,9 @@ def search_bandcamp(
         "Bandcamp search | name=%r artist=%r record_ref=%r limit=%d", name, artist, record_ref, limit
     )
     driver = None
+    run_dir = None
     try:
-        driver = _start_driver()
+        driver, run_dir = _start_driver()
 
         raw = get_bandcamp_info(driver, name=name, artist=artist, record_ref=record_ref)
         logger.info("Bandcamp scrape completed | raw_count=%d", len(raw))
@@ -245,8 +236,7 @@ def search_bandcamp(
         return []
 
     finally:
-        if driver:
-            try:
-                driver.quit()
-            except Exception:
-                pass
+        # Quit and stop anything still running from this search: a browser left
+        # behind holds memory and file watchers until the machine restarts.
+        if run_dir:
+            stop_headless_chrome(driver, run_dir)
