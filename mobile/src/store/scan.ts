@@ -11,7 +11,7 @@ import {
   setImageUri,
 } from './slices/captureSlice';
 import { reset as resetRecord } from './slices/recordSlice';
-import { searchGeneration, searchRecord, searchTitleArtist } from './searchRecord';
+import { invalidateSearches, searchGeneration, searchRecord, searchTitleArtist } from './searchRecord';
 import { extractTextFromImage } from '../services/ocrApi';
 
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Could not read the label.');
@@ -26,6 +26,7 @@ const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Could no
  */
 export function scanAndSearch(imageUri: string) {
   return async (dispatch: Dispatch): Promise<void> => {
+    invalidateSearches();
     dispatch(resetRecord());
     dispatch(setImageUri(imageUri));
     dispatch(ocrStart());
@@ -54,6 +55,7 @@ let pendingTitle: Promise<string> = Promise.resolve('');
  */
 export function scanTitle(imageUri: string) {
   return (dispatch: Dispatch): void => {
+    invalidateSearches();
     dispatch(resetRecord());
     dispatch(setImageUri(imageUri));
     dispatch(ocrStart());
@@ -102,6 +104,7 @@ export function scanArtistAndSearch(imageUri: string | null) {
 /** Start over without a scan: empty search box, no results. */
 export function startManualSearch() {
   return (dispatch: Dispatch): void => {
+    invalidateSearches();
     pendingTitle = Promise.resolve('');
     dispatch(resetCapture());
     dispatch(resetRecord());

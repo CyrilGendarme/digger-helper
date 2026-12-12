@@ -220,6 +220,30 @@ describe('searchRecord', () => {
 });
 
 describe('scanAndSearch', () => {
+  it('ignores a pending Discogs response from before a new scan', async () => {
+    const store = makeStore();
+    const previousDiscogs = deferred<DiscogsSearchResponse>();
+    mockDiscogs.mockReturnValueOnce(previousDiscogs.promise);
+    mockMedia.mockResolvedValue(mediaRes([]));
+    const previousSearch = store.dispatch(searchRecord('OLD123'));
+
+    const reading = deferred<OCRResponse>();
+    mockOcr.mockReturnValueOnce(reading.promise);
+    const scan = store.dispatch(scanAndSearch('file:///new.jpg'));
+    previousDiscogs.resolve(discogsRes([release({ id: 8, title: 'Unrelated old result' })]));
+    await previousSearch;
+    expect(store.getState().record.discogsResults).toEqual([]);
+
+    mockDiscogs.mockResolvedValueOnce(discogsRes([release({ id: 9, title: 'New scan result' })]));
+    reading.resolve(ocrRes('NEW 123'));
+    await scan;
+
+    expect(store.getState().record.query).toBe('NEW 123');
+    expect(store.getState().record.discogsResults.map((item) => item.title)).toEqual([
+      'New scan result',
+    ]);
+  });
+
   it('reads the label and searches the best reading straight away', async () => {
     const store = makeStore();
     mockOcr.mockResolvedValue(ocrRes('TRU 123', 'TRU 128'));

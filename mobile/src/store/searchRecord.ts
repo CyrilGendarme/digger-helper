@@ -29,6 +29,12 @@ export function searchGeneration(): number {
   return latestSearchId;
 }
 
+/** Prevents pending results from a previous screen/search from being applied. */
+export function invalidateSearches(): void {
+  latestSearchId += 1;
+  cancelActiveMediaSearch();
+}
+
 const errorMessage = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 function cancelActiveMediaSearch() {
