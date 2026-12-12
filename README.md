@@ -11,8 +11,11 @@ A mobile app for vinyl record diggers. Point your phone at a record sleeve or la
 ```
 
 1. **Scan** — photograph the catalog number on the sleeve or label. The app goes straight to the results.
+   No catalog number? Switch the camera screen to **Title + artist**: shoot the album title, then the
+   artist name (or skip it).
 2. **Look up** — the backend reads the text (OCR) and searches Discogs right away (tracklist, label, format, market price). The reading sits in an editable search box; the OCR's other readings are one-tap suggestions. "Type it" on the camera screen searches by hand.
-4. **Listen** — results from YouTube, SoundCloud, and Bandcamp appear below. Tap any link to open a built-in player.
+   A title + artist that is not on Discogs is searched on YouTube only.
+3. **Listen** — results from YouTube, SoundCloud, and Bandcamp appear below. Tap any link to open a built-in player.
 
 ---
 
@@ -20,7 +23,7 @@ A mobile app for vinyl record diggers. Point your phone at a record sleeve or la
 
 | Feature | Detail |
 |---|---|
-| Camera OCR | [RapidOCR](https://github.com/RapidAI/RapidOCR) (PaddleOCR models, CPU) reading several image variants that vote; built for stylised type on busy backgrounds. Tesseract is the fallback. Runs on the backend, no cloud service |
+| Camera OCR | [RapidOCR](https://github.com/RapidAI/RapidOCR) (PaddleOCR models, CPU) reading several image variants that vote; built for stylised type on busy backgrounds, tilted or sideways photos, and titles over several lines. Tesseract is the fallback. Runs on the backend, no cloud service |
 | Discogs lookup | Catalog data, tracklist, label, format, and lowest market price |
 | YouTube | Video results via the Data API or web scraping fallback |
 | SoundCloud | Track search via the public API |
@@ -39,13 +42,13 @@ digger-helper/
 │   │   ├── api/      # Route handlers (/ocr, /discogs, /media)
 │   │   ├── services/ # OCR, Discogs, YouTube, SoundCloud, Bandcamp
 │   │   └── models/   # Pydantic response models
-│   └── tests/        # pytest unit tests (160 tests)
+│   └── tests/        # pytest unit tests (183 tests)
 │
 ├── mobile/           # Expo / React Native app (TypeScript)
 │   ├── src/
 │   │   ├── screens/  # Login, Capture, Info (results), PlayerModal
 │   │   └── store/    # Redux slices (auth, capture, record) + scan/search thunks
-│   └── __tests__/    # Jest store, API client and util tests (116 tests)
+│   └── __tests__/    # Jest store, API client and util tests (133 tests)
 │
 ├── deploy/linux/     # install.sh + systemd services for 24/7 hosting
 └── docker-compose.yml
@@ -109,6 +112,18 @@ scripts/dev.sh lan    # phone on the same network
 
 It creates the virtualenv and `backend/.env` when missing, picks free ports if 8000 / 8081
 are taken, and stops the backend when you press Ctrl-C.
+
+### From VS Code
+
+Open the repo folder, install the recommended extensions, then in **Run and Debug** pick
+**Run: backend + app (tunnel)** (or **(LAN)**) and press F5. The first run installs
+everything (`scripts/setup.sh`) and creates `backend/.env`. The backend runs under the
+Python debugger on port 18765 (an uncommon port, so it doesn't clash with other local
+servers), and the Expo QR code appears in its own terminal.
+
+The launch list also has the backend and app tests. **Terminal → Run Task** has
+**Test: all**, the deploy commands (**Deploy: install as Linux services**,
+**status and Expo Go link**, **update**, **logs**) and **Deploy: backend in Docker**.
 
 ---
 
@@ -185,7 +200,7 @@ Settings live in `deploy/linux/config.env` (API mode, ports, `EXPO_HOST=tunnel|l
 
 ## Running the tests
 
-**Backend** (160 tests)
+**Backend** (183 tests)
 
 ```bash
 cd backend
@@ -194,7 +209,7 @@ cd backend
 pytest -v tests/                        # macOS / Linux
 ```
 
-**Mobile** (116 tests)
+**Mobile** (133 tests)
 
 ```bash
 cd mobile

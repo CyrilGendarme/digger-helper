@@ -3,7 +3,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import require_auth
 from app.models.record import MediaLink, MediaSearchResponse
@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 SERVICE_TIMEOUT_SECONDS = 20
 # Bandcamp trims its optional price lookups to finish this far ahead of the deadline.
 BANDCAMP_BUDGET_MARGIN_SECONDS = 2
+
+PLATFORMS = ("youtube", "soundcloud", "bandcamp")
 
 # Shared across requests so a slow service never blocks the response: on timeout we
 # return without waiting for the straggler thread, which finishes in the background.
@@ -48,11 +50,21 @@ def media_search(
     record: str = Query(..., min_length=1, description="Record name"),
     record_ref: str | None = Query(None, min_length=1, description="Record reference"),
     limit: int = Query(2, ge=1, le=20),
+    platforms: str = Query(
+        ",".join(PLATFORMS), description="Comma-separated subset of: youtube, soundcloud, bandcamp"
+    ),
 ):
     """
     Search YouTube, SoundCloud and Bandcamp concurrently and return merged results.
     Each service failure or timeout is non-fatal — partial results are returned.
     """
+    wanted = {p.strip().lower() for p in platforms.split(",") if p.strip()}
+    unknown = wanted - set(PLATFORMS)
+    if unknown or not wanted:
+        raise HTTPException(
+            status_code=422,
+            detail=f"platforms must be a comma-separated subset of: {', '.join(PLATFORMS)}",
+        )
     artist = artist.strip()
     if artist.lower() in ("various", "various artists"):
         artist = ""
@@ -62,26 +74,27 @@ def media_search(
 
     t0 = time.perf_counter()
     deadline = t0 + SERVICE_TIMEOUT_SECONDS
-    futures = {
-        "YouTube": _pool.submit(search_youtube, query, limit),
-        "SoundCloud": _pool.submit(search_soundcloud, query, limit),
-        "Bandcamp": _pool.submit(
+    futures: dict[str, Future] = {}
+    if "youtube" in wanted:
+        futures["YouTube"] = _pool.submit(search_youtube, query, limit)
+    if "soundcloud" in wanted:
+        futures["SoundCloud"] = _pool.submit(search_soundcloud, query, limit)
+    if "bandcamp" in wanted:
+        futures["Bandcamp"] = _pool.submit(
             search_bandcamp,
             record,
             artist,
             record_ref or "",
             limit,
             budget_seconds=SERVICE_TIMEOUT_SECONDS - BANDCAMP_BUDGET_MARGIN_SECONDS,
-        ),
-    }
+        )
     results = {name: _collect(name, fut, deadline, t0) for name, fut in futures.items()}
 
-    links = results["YouTube"] + results["SoundCloud"] + results["Bandcamp"]
+    # Dict order: YouTube, SoundCloud, Bandcamp.
+    links = [link for found in results.values() for link in found]
     logger.info(
-        "[search/media] returning %d links (yt=%d sc=%d bc=%d)",
+        "[search/media] returning %d links (%s)",
         len(links),
-        len(results["YouTube"]),
-        len(results["SoundCloud"]),
-        len(results["Bandcamp"]),
+        " ".join(f"{name}={len(found)}" for name, found in results.items()),
     )
     return MediaSearchResponse(links=links)

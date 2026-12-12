@@ -8,6 +8,8 @@ import styles from './styles';
 
 interface Props {
   result: DiscogsResult;
+  selected?: boolean;
+  onSelect?: () => void;
 }
 
 function formatPrice(value: number, currency?: string): string {
@@ -38,13 +40,22 @@ const PriceRow: React.FC<{ stats: PriceStats }> = ({ stats }) => (
   </View>
 );
 
-const RecordCard: React.FC<Props> = ({ result }) => {
+const RecordCard: React.FC<Props> = ({ result, selected = false, onSelect }) => {
   const [expanded, setExpanded] = useState(false);
   const tags = [result.year, result.format].filter(Boolean) as string[];
 
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
+    <View style={[styles.card, selected && onSelect && styles.cardSelected]}>
+      <Pressable
+        style={({ pressed }) => [styles.header, pressed && onSelect && styles.headerPressed]}
+        onPress={onSelect}
+        disabled={!onSelect}
+        accessibilityRole={onSelect ? 'radio' : undefined}
+        accessibilityState={onSelect ? { checked: selected } : undefined}
+        accessibilityLabel={onSelect
+          ? `${selected ? 'Selected' : 'Select'} ${result.artist ? `${result.artist} - ` : ''}${result.title} for music search`
+          : undefined}
+      >
         {result.cover_image ? (
           <Image source={{ uri: result.cover_image }} style={styles.cover} />
         ) : (
@@ -79,7 +90,15 @@ const RecordCard: React.FC<Props> = ({ result }) => {
             </View>
           )}
         </View>
-      </View>
+        {onSelect && (
+          <Ionicons
+            name={selected ? 'radio-button-on' : 'radio-button-off'}
+            size={20}
+            color={selected ? colors.accent : colors.textMuted}
+            style={styles.selectionIcon}
+          />
+        )}
+      </Pressable>
 
       {result.price_stats && <PriceRow stats={result.price_stats} />}
 

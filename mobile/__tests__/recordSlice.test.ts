@@ -7,22 +7,31 @@ import reducer, {
   discogsSuccess,
   discogsFailure,
   mediaStart,
+  mediaStartForDiscogsResult,
   mediaSuccess,
   mediaFailure,
   reset,
+  setSelectedDiscogsResult,
   setQuery,
+  setTitleArtist,
+  setYoutubeOnly,
 } from '../src/store/slices/recordSlice';
 import type { DiscogsResult } from '../src/types/record';
 import type { MediaLink } from '../src/types/search';
 
 const initialState = {
   query: '',
+  title: '',
+  artist: '',
+  youtubeOnly: false,
   discogsLoading: false,
   discogsError: null,
   discogsResults: [],
+  selectedDiscogsId: null,
   mediaLoading: false,
   mediaError: null,
   mediaLinks: [],
+  mediaDiscogsId: null,
 };
 
 // ── fixtures ──────────────────────────────────────────────────────────────────
@@ -78,6 +87,7 @@ describe('recordSlice', () => {
     expect(next.discogsLoading).toBe(false);
     expect(next.discogsResults).toHaveLength(1);
     expect(next.discogsResults[0].title).toBe('OK Computer');
+    expect(next.selectedDiscogsId).toBe(mockDiscogsResult.id);
   });
 
   it('discogsSuccess: replaces previous results', () => {
@@ -95,6 +105,10 @@ describe('recordSlice', () => {
     expect(next.discogsError).toBe('Discogs 503');
   });
 
+  it('setSelectedDiscogsResult highlights the picked release', () => {
+    expect(reducer(undefined, setSelectedDiscogsResult(2)).selectedDiscogsId).toBe(2);
+  });
+
   // ── Media ────────────────────────────────────────────────────────────────────
 
   it('mediaStart: sets mediaLoading=true and clears error', () => {
@@ -103,6 +117,16 @@ describe('recordSlice', () => {
 
     expect(next.mediaLoading).toBe(true);
     expect(next.mediaError).toBeNull();
+    expect(next.mediaDiscogsId).toBeNull();
+  });
+
+  it('mediaStartForDiscogsResult tracks the release and clears old links', () => {
+    const state = { ...initialState, mediaLinks: [mockYouTubeLink] };
+    const next = reducer(state, mediaStartForDiscogsResult(2));
+
+    expect(next.mediaLoading).toBe(true);
+    expect(next.mediaDiscogsId).toBe(2);
+    expect(next.mediaLinks).toEqual([]);
   });
 
   it('mediaSuccess: stores links (YouTube + Bandcamp) and clears loading', () => {
@@ -163,7 +187,9 @@ describe('recordSlice', () => {
 
   it('reset: returns to initial state', () => {
     const dirty = {
+      ...initialState,
       query: 'OK Computer',
+      youtubeOnly: true,
       discogsLoading: true,
       discogsError: 'err',
       discogsResults: [mockDiscogsResult],
@@ -184,5 +210,24 @@ describe('recordSlice query', () => {
   it('reset clears the query', () => {
     const state = reducer(undefined, setQuery('TRU 123'));
     expect(reducer(state, reset()).query).toBe('');
+  });
+});
+
+describe('recordSlice title + artist', () => {
+  it('setTitleArtist stores both fields and joins them into the query', () => {
+    const s = reducer(undefined, setTitleArtist({ title: 'Silent Introduction', artist: 'Moodymann' }));
+    expect(s.title).toBe('Silent Introduction');
+    expect(s.artist).toBe('Moodymann');
+    expect(s.query).toBe('Moodymann Silent Introduction');
+  });
+
+  it('the query is the title alone when there is no artist', () => {
+    expect(reducer(undefined, setTitleArtist({ title: 'Mango', artist: '' })).query).toBe('Mango');
+  });
+
+  it('reset clears the fields and the YouTube-only flag', () => {
+    let s = reducer(undefined, setTitleArtist({ title: 'Mango', artist: 'Quantic' }));
+    s = reducer(s, setYoutubeOnly(true));
+    expect(reducer(s, reset())).toEqual(initialState);
   });
 });

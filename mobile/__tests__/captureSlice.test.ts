@@ -7,10 +7,18 @@ import reducer, {
   ocrStart,
   ocrSuccess,
   ocrFailure,
+  artistOcrStart,
+  artistOcrSuccess,
+  artistOcrFailure,
+  setMode,
   reset,
 } from '../src/store/slices/captureSlice';
 
+const emptyRead = { imageUri: null, blocks: [], loading: false, error: null };
+
 const initialState = {
+  mode: 'catno' as const,
+  artist: emptyRead,
   imageUri: null,
   blocks: [],
   raw_text: '',
@@ -29,6 +37,8 @@ describe('captureSlice', () => {
 
   it('setImageUri: stores the URI and resets OCR state', () => {
     const dirtyState = {
+      ...initialState,
+      artist: { ...emptyRead, imageUri: 'file://artist.jpg' },
       imageUri: 'file://old.jpg',
       blocks: [{ text: 'OLD', confidence: 0.9 }],
       raw_text: 'OLD',
@@ -42,6 +52,7 @@ describe('captureSlice', () => {
     expect(next.blocks).toEqual([]);
     expect(next.raw_text).toBe('');
     expect(next.error).toBeNull();
+    expect(next.artist).toEqual(emptyRead);
   });
 
   // ── ocrStart ───────────────────────────────────────────────────────────────
@@ -99,6 +110,7 @@ describe('captureSlice', () => {
 
   it('reset: returns to initial state', () => {
     const dirty = {
+      ...initialState,
       imageUri: 'file://img.jpg',
       blocks: [{ text: 'X', confidence: 0.8 }],
       raw_text: 'X',
@@ -107,5 +119,24 @@ describe('captureSlice', () => {
     };
 
     expect(reducer(dirty, reset())).toEqual(initialState);
+  });
+
+  // ── mode and the artist scan ───────────────────────────────────────────────
+
+  it('setMode switches the scan mode, and reset keeps it', () => {
+    const state = reducer(undefined, setMode('titleArtist'));
+    expect(state.mode).toBe('titleArtist');
+    expect(reducer(state, reset()).mode).toBe('titleArtist');
+  });
+
+  it('artist scan: start, success and failure', () => {
+    let state = reducer(undefined, artistOcrStart('file://artist.jpg'));
+    expect(state.artist).toEqual({ ...emptyRead, imageUri: 'file://artist.jpg', loading: true });
+    const ok = reducer(state, artistOcrSuccess([{ text: 'MOODYMANN', confidence: 0.9 }]));
+    expect(ok.artist.loading).toBe(false);
+    expect(ok.artist.blocks[0].text).toBe('MOODYMANN');
+    state = reducer(state, artistOcrFailure('timeout'));
+    expect(state.artist.error).toBe('timeout');
+    expect(state.artist.loading).toBe(false);
   });
 });

@@ -18,11 +18,13 @@ interface Props {
   busy?: boolean;
   placeholder?: string;
   autoFocus?: boolean;
+  /** Screen-reader name of the field (default "Search"). */
+  label?: string;
 }
 
 /** Kit-style search field: square, bordered, red focus border, red search button. */
 const SearchBar = forwardRef<SearchInputHandle, Props>(
-  ({ value, onChangeText, onSubmit, imageUri, busy = false, placeholder, autoFocus }, ref) => {
+  ({ value, onChangeText, onSubmit, imageUri, busy = false, placeholder, autoFocus, label = 'Search' }, ref) => {
     const [focused, setFocused] = useState(false);
 
     return (
@@ -47,7 +49,7 @@ const SearchBar = forwardRef<SearchInputHandle, Props>(
           autoCorrect={false}
           autoFocus={autoFocus}
           selectTextOnFocus
-          accessibilityLabel="Search"
+          accessibilityLabel={label}
         />
         {value.length > 0 && !busy && (
           <Pressable
@@ -55,7 +57,7 @@ const SearchBar = forwardRef<SearchInputHandle, Props>(
             hitSlop={8}
             style={styles.clear}
             accessibilityRole="button"
-            accessibilityLabel="Clear search"
+            accessibilityLabel={`Clear ${label.toLowerCase()}`}
           >
             <Ionicons name="close" size={18} color={colors.textMuted} />
           </Pressable>

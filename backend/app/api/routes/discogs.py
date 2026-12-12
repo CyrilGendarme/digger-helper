@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.deps import require_auth
 from app.models.record import DiscogsSearchResponse
-from app.services.discogs_service import search_releases
+from app.services.discogs_service import has_credentials, search_releases
 
 router = APIRouter(
     prefix="/discogs", tags=["discogs"], dependencies=[Depends(require_auth)]
@@ -29,6 +29,12 @@ def discogs_search(
         raise HTTPException(
             status_code=422,
             detail="Provide at least one of: q, artist, track, album, catno.",
+        )
+    if not has_credentials():
+        logger.error("[discogs/search] DISCOGS_TOKEN is not set in backend/.env")
+        raise HTTPException(
+            status_code=503,
+            detail="Discogs is not configured on the server: set DISCOGS_TOKEN in backend/.env.",
         )
     logger.info(
         "[discogs/search] q=%r artist=%r track=%r album=%r catno=%r limit=%d",

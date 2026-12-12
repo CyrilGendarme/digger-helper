@@ -1,7 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { LayoutRectangle } from 'react-native';
 
-import { FRAME_H, FRAME_W } from '../components/CameraOverlay/styles';
+import type { FrameSize } from '../components/CameraOverlay/styles';
 import { computeCropRect } from './cropRect';
 
 type CapturedPhoto = {
@@ -10,12 +10,22 @@ type CapturedPhoto = {
   height: number;
 };
 
-/** Crop a captured photo to the on-screen overlay frame; returns the new URI. */
+/**
+ * The crop is a bit larger than the drawn frame, so text that pokes slightly
+ * out of it is still read whole (the OCR demotes text cut by the crop's edge).
+ */
+export const CROP_MARGIN = { width: 1.1, height: 1.35 };
+
+/** Crop a captured photo to the on-screen overlay frame (plus margin); returns the new URI. */
 export async function cropToOverlayFrame(
   photo: CapturedPhoto,
   previewLayout: LayoutRectangle,
+  frame: FrameSize,
 ): Promise<string> {
-  const rect = computeCropRect(photo, previewLayout, { width: FRAME_W, height: FRAME_H });
+  const rect = computeCropRect(photo, previewLayout, {
+    width: frame.width * CROP_MARGIN.width,
+    height: frame.height * CROP_MARGIN.height,
+  });
   if (!rect) {
     return photo.uri;
   }

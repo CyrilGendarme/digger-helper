@@ -20,6 +20,14 @@ def anyio_backend():
     return "asyncio"
 
 
+@pytest.fixture(autouse=True)
+def valid_passcode(monkeypatch):
+    """Tests use their own passcode, whatever backend/.env sets."""
+    monkeypatch.setattr(settings, "app_passcode", "TEST123456")
+    # Route tests mock Discogs itself; they only need the server to look configured.
+    monkeypatch.setattr(settings, "discogs_token", "test-token")
+
+
 @pytest.fixture
 async def anon_client():
     async with AsyncClient(
@@ -178,6 +186,52 @@ async def test_ocr_extract_empty_image(client: AsyncClient):
 
 
 @pytest.mark.asyncio
+async def test_ocr_extract_kind_defaults_to_catno_and_accepts_text(client: AsyncClient):
+    with patch("app.api.routes.ocr.extract_text", return_value=[]) as extract:
+        for params in ({}, {"kind": "text"}):
+            response = await client.post(
+                "/api/v1/ocr/extract",
+                params=params,
+                files={"file": ("sleeve.jpg", _minimal_jpeg(), "image/jpeg")},
+            )
+            assert response.status_code == 200
+    assert [c.args[1] for c in extract.call_args_list] == ["catno", "text"]
+
+
+@pytest.mark.asyncio
+async def test_ocr_extract_unknown_kind_is_422(client: AsyncClient):
+    response = await client.post(
+        "/api/v1/ocr/extract",
+        params={"kind": "poem"},
+        files={"file": ("sleeve.jpg", _minimal_jpeg(), "image/jpeg")},
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_media_search_platforms_filter(client: AsyncClient):
+    with patch("app.api.routes.search.search_youtube", return_value=[]) as yt, \
+         patch("app.api.routes.search.search_soundcloud", return_value=[]) as sc, \
+         patch("app.api.routes.search.search_bandcamp", return_value=[]) as bc:
+        response = await client.get(
+            "/api/v1/search/media",
+            params={"artist": "Moodymann", "record": "Silent Introduction", "platforms": "youtube"},
+        )
+    assert response.status_code == 200
+    assert yt.call_args.args[0] == "Moodymann Silent Introduction"
+    sc.assert_not_called()
+    bc.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_media_search_unknown_platform_is_422(client: AsyncClient):
+    response = await client.get(
+        "/api/v1/search/media", params={"record": "x", "platforms": "youtube,myspace"}
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
 async def test_ocr_extract_undecodable_image_is_400(client: AsyncClient):
     """Bytes that are not an image are a client error, not a server error."""
     response = await client.post(
@@ -284,6 +338,17 @@ async def test_media_search_without_artist_uses_record_alone(client: AsyncClient
     assert response.status_code == 200
     assert yt.call_args.args[0] == "TRU 123"
     assert bc.call_args.args[:2] == ("TRU 123", "")
+
+
+@pytest.mark.asyncio
+async def test_discogs_search_without_token_says_so(client: AsyncClient, monkeypatch):
+    monkeypatch.setattr(settings, "discogs_token", "")
+    monkeypatch.setattr(settings, "discogs_consumer_key", "")
+    with patch("app.api.routes.discogs.search_releases") as sr:
+        response = await client.get("/api/v1/discogs/search", params={"q": "TRU 123"})
+    assert response.status_code == 503
+    assert "DISCOGS_TOKEN" in response.json()["detail"]
+    sr.assert_not_called()
 
 
 @pytest.mark.asyncio

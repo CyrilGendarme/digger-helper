@@ -1,8 +1,16 @@
 import { StyleSheet } from 'react-native';
 import { colors, spacing, type } from '../../theme';
 
-export const FRAME_W = 310; // wide rectangle for record-ref labels
-export const FRAME_H = 90;
+export interface FrameSize {
+  width: number;
+  height: number;
+}
+
+/** Scan frames: a wide strip for a catalog number, taller for a title or name. */
+export const FRAMES = {
+  catno: { width: 310, height: 90 },
+  text: { width: 310, height: 140 },
+} satisfies Record<string, FrameSize>;
 
 const CORNER = 22;
 const CORNER_WIDTH = 3;
@@ -21,6 +29,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     gap: spacing.xs,
   },
+  step: {
+    ...type.overline,
+    fontSize: 13,
+    color: colors.accentText,
+  },
   title: {
     ...type.title,
     textAlign: 'center',
@@ -32,16 +45,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   middle: {
-    height: FRAME_H,
     flexDirection: 'row',
   },
   sideMask: {
     flex: 1,
     backgroundColor: colors.overlay,
-  },
-  frame: {
-    width: FRAME_W,
-    height: FRAME_H,
   },
   corner: {
     position: 'absolute',

@@ -1,4 +1,4 @@
-import { buildEmbedUrl, isPlayerUrlAllowed, youtubeVideoId } from '../src/utils/player';
+import { PLAYER_REFERRER, buildEmbedUrl, isPlayerUrlAllowed, playerSource, youtubeVideoId } from '../src/utils/player';
 
 describe('youtubeVideoId', () => {
   it.each([
@@ -18,7 +18,8 @@ describe('youtubeVideoId', () => {
 describe('buildEmbedUrl', () => {
   it('builds a YouTube embed URL', () => {
     expect(buildEmbedUrl('https://youtu.be/dQw4w9WgXcQ', 'youtube')).toBe(
-      'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0&fs=1',
+      'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0&fs=1' +
+        '&origin=https%3A%2F%2Fcom.diggerhelper.app',
     );
   });
 
@@ -64,5 +65,17 @@ describe('isPlayerUrlAllowed', () => {
     '',
   ])('blocks %s', (url) => {
     expect(isPlayerUrlAllowed(url)).toBe(false);
+  });
+});
+
+describe('playerSource', () => {
+  it('identifies the app to YouTube (else: "Error 153")', () => {
+    const source = playerSource('https://youtu.be/dQw4w9WgXcQ', 'youtube');
+    expect(source.uri).toContain('/embed/dQw4w9WgXcQ');
+    expect(source.headers).toEqual({ Referer: PLAYER_REFERRER });
+  });
+
+  it('sends no extra header to other platforms', () => {
+    expect(playerSource('https://soundcloud.com/a/b', 'soundcloud').headers).toBeUndefined();
   });
 });

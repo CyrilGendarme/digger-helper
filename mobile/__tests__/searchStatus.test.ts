@@ -24,7 +24,10 @@ describe('searchStatus', () => {
       message: 'No text found. Type the catalog number above.',
       tone: 'warning',
     });
-    expect(searchStatus({ ...base, query: '', readError: 'timeout' }).tone).toBe('danger');
+    expect(searchStatus({ ...base, query: '', readError: 'OCR request failed (502): Backend unreachable' })).toEqual({
+      message: 'OCR failed: OCR request failed (502): Backend unreachable · Type the catalog number above.',
+      tone: 'danger',
+    });
   });
 
   it('reports the Discogs step first while it runs', () => {
@@ -60,5 +63,25 @@ describe('searchStatus', () => {
   it('warns when nothing was found', () => {
     expect(searchStatus(base).tone).toBe('warning');
     expect(searchStatus(base).message).toMatch(/^Nothing found/);
+  });
+
+  it('title + artist: prompts name both fields', () => {
+    const ta = { ...base, titleArtist: true };
+    expect(searchStatus({ ...ta, reading: true }).message).toBe('Reading the sleeve…');
+    expect(searchStatus({ ...ta, query: '' }).message).toBe('Type the album title and artist.');
+    expect(searchStatus({ ...ta, query: '', nothingRead: true }).message).toBe(
+      'No text found. Type the title and artist above.',
+    );
+  });
+
+  it('YouTube only: says the record is not on Discogs', () => {
+    const yt = { ...base, titleArtist: true, youtubeOnly: true };
+    expect(searchStatus({ ...yt, mediaLoading: true })).toEqual({
+      message: 'Not on Discogs. Searching YouTube…',
+      tone: 'busy',
+    });
+    expect(searchStatus({ ...yt, mediaCount: 1 }).message).toBe('Not on Discogs. 1 YouTube link.');
+    expect(searchStatus(yt).tone).toBe('warning');
+    expect(searchStatus({ ...yt, mediaError: 'x' }).tone).toBe('danger');
   });
 });

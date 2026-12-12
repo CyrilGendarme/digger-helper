@@ -42,6 +42,18 @@ class TestCleanText:
         assert ocr.clean_text(" - ") == ""
 
 
+class TestAccents:
+    def test_accented_letters_keep_their_base_letter(self):
+        assert ocr.clean_text("Björk") == "BJORK"
+        assert ocr.clean_text("Róisín Murphy", "text") == "ROISIN MURPHY"
+        assert ocr.clean_text("Straße") == "STRASSE"
+
+    def test_titles_keep_apostrophes_and_ampersands(self):
+        assert ocr.clean_text("Don’t Stop", "text") == "DON'T STOP"
+        assert ocr.clean_text("Simon & Garfunkel", "text") == "SIMON & GARFUNKEL"
+        assert ocr.clean_text("Simon & Garfunkel") == "SIMON GARFUNKEL"
+
+
 class TestFixLookalikes:
     @pytest.mark.parametrize("raw, fixed", [
         ("AUS1O7", "AUS107"),     # O between digits
@@ -87,6 +99,24 @@ class TestLines:
     def test_separate_lines_stay_separate(self):
         boxes = [Box("SIDE A", 0.9, 0, 0, 100, 20), Box("TRU123", 0.9, 0, 40, 200, 90)]
         assert len(ocr.assemble_lines(boxes)) == 2
+
+    def test_a_tilted_line_stays_one_line(self):
+        # Two words on a line rising 10% left to right: their upright boxes barely
+        # overlap vertically, but they sit on the same sloped midline.
+        boxes = [Box("SILENT", 0.9, 0, 100, 300, 160, slope=-0.1, glyph_height=40),
+                 Box("INTRODUCTION", 0.9, 320, 50, 900, 130, slope=-0.1, glyph_height=40)]
+        assert len(ocr.assemble_lines(boxes)) == 1
+
+    def test_tilted_lines_do_not_merge(self):
+        # A long tilted line's upright box overlaps the next line's.
+        boxes = [Box("ENDLESS ELECTRIQUE", 0.9, 0, 0, 900, 140, slope=0.1, glyph_height=50),
+                 Box("VOL 1", 0.9, 300, 120, 500, 200, slope=0.1, glyph_height=50)]
+        assert len(ocr.assemble_lines(boxes)) == 2
+
+    def test_small_print_is_not_part_of_a_title_line(self):
+        boxes = [Box("THEO PARRISH", 0.9, 0, 20, 500, 100), Box("REMASTERED", 0.9, 520, 55, 700, 85)]
+        assert len(ocr.assemble_lines(boxes, "text")) == 2
+        assert len(ocr.assemble_lines(boxes, "catno")) == 1
 
     def test_readings_include_the_line_and_its_parts(self):
         boxes = [Box("FL5-", 0.8, 0, 20, 100, 60), Box("5163", 0.9, 110, 20, 200, 60)]
@@ -135,6 +165,50 @@ class TestRankReadings:
         assert len(blocks) == 3
         assert all(0 <= b.confidence <= 1 for b in blocks)
         assert blocks[0].confidence >= blocks[1].confidence >= blocks[2].confidence
+
+
+# ── Text kind (album titles, artist names) ───────────────────────────────────
+
+class TestTextKind:
+    def test_text_shape_score_ignores_catalog_shape(self):
+        assert ocr.text_shape_score("THE DARK SIDE") == ocr.text_shape_score("TRU123") == 1.0
+        assert ocr.text_shape_score("A") < 0.5
+
+    def test_title_beats_a_catalog_number_of_the_same_size(self):
+        per_variant = [[_reading("TRU123", 0.85), _reading("MOODYMANN", 0.9)]]
+        assert ocr.rank_readings(per_variant)[0].text == "TRU123"
+        assert ocr.rank_readings(per_variant, kind="text")[0].text == "MOODYMANN"
+
+    def test_title_on_two_lines_is_also_read_joined(self):
+        boxes = [Box("THE DARK SIDE", 0.9, 0, 10, 300, 50), Box("OF THE MOON", 0.9, 0, 60, 260, 100)]
+        catno = {r.text for r in ocr.readings_from_boxes(boxes, image_height=120)}
+        text = {r.text for r in ocr.readings_from_boxes(boxes, image_height=120, kind="text")}
+        assert "THE DARK SIDE OF THE MOON" not in catno
+        assert text - catno == {"THE DARK SIDE OF THE MOON"}
+
+    def test_small_print_is_not_joined_to_the_title(self):
+        boxes = [Box("MOODYMANN", 0.9, 0, 10, 300, 60), Box("ALL RIGHTS RESERVED", 0.9, 0, 80, 200, 95)]
+        texts = {r.text for r in ocr.readings_from_boxes(boxes, image_height=120, kind="text")}
+        assert texts == {"MOODYMANN", "ALL RIGHTS RESERVED"}
+
+    def test_joined_title_wins_the_ranking(self):
+        boxes = [Box("THE DARK SIDE", 0.9, 0, 10, 300, 50), Box("OF THE MOON", 0.9, 0, 60, 260, 100)]
+        readings = ocr.readings_from_boxes(boxes, image_height=120, kind="text")
+        blocks = ocr.rank_readings([readings, readings], kind="text")
+        assert blocks[0].text == "THE DARK SIDE OF THE MOON"
+
+    def test_joined_title_is_not_clutter_when_one_line_touches_the_edge(self):
+        boxes = [Box("BROKEN", 0.9, 0, 0, 300, 50), Box("DEL MAR", 0.9, 0, 60, 300, 110)]
+        readings = ocr.readings_from_boxes(boxes, image_height=200, kind="text")
+        joined = next(r for r in readings if r.text == "BROKEN DEL MAR")
+        assert joined.touches_edge is False
+
+    def test_extract_text_passes_the_kind_through(self):
+        with patch.object(ocr, "_engines", return_value=["rapidocr"]), \
+             patch.object(ocr, "read_with_rapidocr", return_value=[[_reading("MOODYMANN")]]) as read:
+            blocks = ocr.extract_text(_jpeg_bytes(), kind="text")
+        assert read.call_args.args[1] == "text"
+        assert blocks[0].text == "MOODYMANN"
 
 
 # ── Image loading ─────────────────────────────────────────────────────────────
@@ -242,6 +316,20 @@ def test_rapidocr_reads_a_rendered_catalog_number():
     assert ocr.normalize_key(blocks[0].text) == "TRU123"
 
 
+@pytest.mark.skipif(not ocr.rapidocr_available(), reason="rapidocr_onnxruntime not installed")
+def test_rapidocr_preserves_spaces_in_plain_text_after_resize():
+    img = Image.new("RGB", (2400, 1200), "white")
+    draw = ImageDraw.Draw(img)
+    draw.text((140, 450), "ABC 1234", font=ImageFont.load_default(size=56), fill="black")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+
+    with patch.object(ocr.settings, "ocr_engine", "rapidocr"):
+        blocks = ocr.extract_text(buf.getvalue(), kind="text")
+    assert blocks
+    assert blocks[0].text == "ABC 1234"
+
+
 class TestWarmUp:
     def test_loads_rapidocr_when_it_is_the_engine(self):
         with patch.object(ocr, "_engines", return_value=["rapidocr"]), \
@@ -259,3 +347,41 @@ class TestWarmUp:
         with patch.object(ocr, "_engines", return_value=["rapidocr"]), \
              patch.object(ocr, "rapid_boxes", side_effect=RuntimeError("no model")):
             ocr.warm_up()  # must not raise
+
+
+# ── Sideways images ───────────────────────────────────────────────────────────
+
+class TestSideways:
+    def test_a_tall_image_is_read_in_the_orientation_that_reads_best(self):
+        def fake_read(image, kind="catno", variants=None):
+            # Only the image turned by 90° holds readable text.
+            ok = image.width > image.height
+            n = 1 if variants is not None and len(variants) == 1 else len(variants or ocr.RAPID_VARIANTS)
+            return [[_reading("MOODYMANN", 0.95 if ok else 0.3)] for _ in range(n)]
+
+        with patch.object(ocr, "_engines", return_value=["rapidocr"]), \
+             patch.object(ocr, "read_with_rapidocr", side_effect=fake_read) as read:
+            blocks = ocr.extract_text(_jpeg_bytes(size=(120, 400)), kind="text")
+        assert blocks[0].text == "MOODYMANN"
+        # One quick probe per orientation, then the other variants of the winner.
+        assert read.call_count == 4
+        assert read.call_args.args[0].width > read.call_args.args[0].height
+
+    def test_a_wide_image_is_read_once(self):
+        with patch.object(ocr, "_engines", return_value=["rapidocr"]), \
+             patch.object(ocr, "read_with_rapidocr", return_value=[[_reading("TRU123")]]) as read:
+            ocr.extract_text(_jpeg_bytes(size=(400, 120)))
+        assert read.call_count == 1
+
+    def test_vertical_text_boxes_are_dropped(self):
+        class FakeEngine:
+            def __call__(self, _array):
+                return [
+                    ([[0, 0], [300, 0], [300, 60], [0, 60]], "Moodymann", 0.99),
+                    ([[400, 0], [440, 0], [440, 200], [400, 200]], "Stereo", 0.99),
+                ], None
+
+        with patch.object(ocr, "_get_rapid", return_value=FakeEngine()):
+            boxes = ocr.rapid_boxes(Image.new("RGB", (500, 220), "white"))
+        assert [b.text for b in boxes] == ["Moodymann"]
+        assert boxes[0].glyph_height == 60

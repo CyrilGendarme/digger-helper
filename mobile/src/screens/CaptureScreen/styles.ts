@@ -11,6 +11,9 @@ const styles = StyleSheet.create({
   camera: {
     flex: 1,
   },
+  preview: {
+    ...StyleSheet.absoluteFill,
+  },
 
   // ── Bottom controls (kit panel with the red rule on top) ──
   controls: {
@@ -20,6 +23,28 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingHorizontal: spacing.xl,
     gap: spacing.lg,
+  },
+  // Kit segmented control: square, 1px border, red when selected.
+  modeSwitch: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  modeOption: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surfaceRaised,
+  },
+  modeOptionActive: {
+    backgroundColor: colors.accent,
+  },
+  modeLabel: {
+    ...type.overline,
+    fontSize: 14,
+  },
+  modeLabelActive: {
+    color: colors.textBright,
   },
   controlRow: {
     flexDirection: 'row',

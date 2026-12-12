@@ -9,9 +9,21 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
+  cardSelected: {
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.accent,
+    borderWidth: 2,
+  },
   header: {
     flexDirection: 'row',
     gap: spacing.md,
+  },
+  headerPressed: {
+    opacity: 0.75,
+  },
+  selectionIcon: {
+    alignSelf: 'flex-start',
+    marginTop: 2,
   },
   cover: {
     width: 96,

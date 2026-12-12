@@ -1,11 +1,11 @@
 import logging
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
 from app.api.deps import require_auth
 from app.models.ocr import OCRResponse
-from app.services.ocr_service import InvalidImageError, extract_text
+from app.services.ocr_service import InvalidImageError, Kind, extract_text
 
 router = APIRouter(prefix="/ocr", tags=["ocr"], dependencies=[Depends(require_auth)])
 logger = logging.getLogger(__name__)
@@ -15,8 +15,11 @@ MAX_SIZE_BYTES = 15 * 1024 * 1024  # 15 MB
 
 
 @router.post("/extract", response_model=OCRResponse)
-async def extract_text_from_image(file: UploadFile = File(...)):
-    logger.info("[ocr/extract] received | content_type=%s", file.content_type)
+async def extract_text_from_image(
+    file: UploadFile = File(...),
+    kind: Kind = Query("catno", description="catno: a catalog number; text: an album title or artist name"),
+):
+    logger.info("[ocr/extract] received | content_type=%s kind=%s", file.content_type, kind)
 
     if file.content_type not in ALLOWED_MIME:
         logger.warning("[ocr/extract] rejected | unsupported type=%s", file.content_type)
@@ -40,7 +43,7 @@ async def extract_text_from_image(file: UploadFile = File(...)):
 
     try:
         # Tesseract is CPU-bound and blocking — keep it off the event loop.
-        blocks = await run_in_threadpool(extract_text, image_bytes)
+        blocks = await run_in_threadpool(extract_text, image_bytes, kind)
     except InvalidImageError as exc:
         logger.warning("[ocr/extract] rejected | %s", exc)
         raise HTTPException(status_code=400, detail="The file is not a readable image.") from exc
@@ -48,7 +51,7 @@ async def extract_text_from_image(file: UploadFile = File(...)):
         logger.error("[ocr/extract] OCR failed | %s", exc)
         raise HTTPException(status_code=500, detail=f"OCR failed: {exc}") from exc
 
-    # Blocks are ranked candidates for the catalog number, best first.
+    # Blocks are ranked candidates (catalog number, or title / name), best first.
     raw_text = blocks[0].text if blocks else ""
     logger.info("[ocr/extract] done | candidates=%r", [b.text for b in blocks])
     return OCRResponse(blocks=blocks, raw_text=raw_text)

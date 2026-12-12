@@ -13,7 +13,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../navigation/types';
 import Button from '../../components/Button';
 import { colors, PLATFORM_META, tint } from '../../theme';
-import { buildEmbedUrl, isPlayerUrlAllowed } from '../../utils/player';
+import { isPlayerUrlAllowed, playerSource } from '../../utils/player';
 import styles from './styles';
 
 type PlayerRoute = RouteProp<RootStackParamList, 'Player'>;
@@ -56,7 +56,7 @@ const PlayerModal: React.FC = () => {
   const [embedBlocked, setEmbedBlocked] = useState(false);
   const webViewRef = useRef<WebView<object> | null>(null);
 
-  const embedUrl = buildEmbedUrl(url, platform);
+  const source = playerSource(url, platform);
   const platformMeta = PLATFORM_META[platform];
 
   return (
@@ -125,7 +125,7 @@ const PlayerModal: React.FC = () => {
             ref={webViewRef}
             style={styles.webview}
             originWhitelist={['*']}
-            source={{ uri: embedUrl }}
+            source={source}
             allowsInlineMediaPlayback
             mediaPlaybackRequiresUserAction={false}
             allowsFullscreenVideo

@@ -93,6 +93,25 @@ describe('apiRequest', () => {
     mockFetch.mockRejectedValue(abort);
     await expect(apiRequest('/x', 'Thing')).rejects.toThrow('Thing timed out');
   });
+
+  it('preserves a caller abort instead of reporting it as a timeout', async () => {
+    const caller = new AbortController();
+    mockFetch.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            const e = new Error('aborted');
+            e.name = 'AbortError';
+            reject(e);
+          });
+        }),
+    );
+
+    const pending = apiRequest('/search/media', 'Media search', { signal: caller.signal });
+    caller.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
 });
 
 describe('errorDetail', () => {

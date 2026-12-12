@@ -17,7 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AppDispatch, RootState } from '../../store';
-import { searchRecord } from '../../store/searchRecord';
+import { searchRecord, searchTitleArtist, selectDiscogsResult } from '../../store/searchRecord';
 import Button from '../../components/Button';
 import RecordCard from '../../components/RecordCard';
 import LinkItem from '../../components/LinkItem';
@@ -49,6 +49,9 @@ interface Section {
  * Results. Arrived at straight from the shutter: the label is read and searched
  * here, with the reading in an editable search box and the engine's other
  * readings as one-tap suggestions. Also the manual-search screen ("Type it").
+ *
+ * In title + artist mode the search has two fields, each with its own scan,
+ * and a record that is not on Discogs is looked up on YouTube only.
  */
 const InfoScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
@@ -59,25 +62,39 @@ const InfoScreen: React.FC = () => {
 
   const capture = useSelector((state: RootState) => state.capture);
   const {
-    query, discogsLoading, discogsError, discogsResults, mediaLoading, mediaError, mediaLinks,
+    query, title, artist, youtubeOnly, selectedDiscogsId,
+    discogsLoading, discogsError, discogsResults, mediaLoading, mediaError, mediaLinks,
   } = useSelector((state: RootState) => state.record);
+  const titleArtist = capture.mode === 'titleArtist';
 
-  const reading = capture.loading;
-  const nothingRead = !!capture.imageUri && !reading && !capture.error && capture.blocks.length === 0;
+  const reading = capture.loading || capture.artist.loading;
+  const readError = capture.error ?? (titleArtist ? capture.artist.error : null);
+  const nothingRead = !!capture.imageUri && !reading && !readError
+    && capture.blocks.length === 0 && capture.artist.blocks.length === 0;
 
-  // The box shows the current query; editing it does not search until submitted.
+  // The boxes show what was searched; editing them does not search until submitted.
   const [draft, setDraft] = useState(query);
+  const [titleDraft, setTitleDraft] = useState(title);
+  const [artistDraft, setArtistDraft] = useState(artist);
   useEffect(() => setDraft(query), [query]);
+  useEffect(() => setTitleDraft(title), [title]);
+  useEffect(() => setArtistDraft(artist), [artist]);
 
   // Nothing to search yet (manual entry, or the label could not be read): type.
   useEffect(() => {
-    if (!reading && !query && (nothingRead || capture.error)) inputRef.current?.focus();
-  }, [reading, query, nothingRead, capture.error]);
+    if (!reading && !query && (nothingRead || readError)) inputRef.current?.focus();
+  }, [reading, query, nothingRead, readError]);
 
   const search = useCallback((text: string) => {
     if (!text.trim()) return;
     Keyboard.dismiss();
     dispatch(searchRecord(text));
+  }, [dispatch]);
+
+  const searchBoth = useCallback((t: string, a: string) => {
+    if (!t.trim() && !a.trim()) return;
+    Keyboard.dismiss();
+    dispatch(searchTitleArtist(t, a));
   }, [dispatch]);
 
   const handleLinkPress = (link: MediaLink) => {
@@ -88,10 +105,27 @@ const InfoScreen: React.FC = () => {
     navigation.navigate('Player', { url: link.url, title: link.title, platform: link.platform });
   };
 
-  const suggestions = useMemo(
-    () => suggestionsFor(capture.blocks.map((b) => b.text), query),
-    [capture.blocks, query],
-  );
+  // One-tap alternatives: other readings of each scan.
+  const suggestionRows = useMemo(() => {
+    const read = (blocks: { text: string }[]) => blocks.map((b) => b.text);
+    if (!titleArtist) {
+      return [{ key: 'query', label: 'Also read as', items: suggestionsFor(read(capture.blocks), query), pick: search }];
+    }
+    return [
+      {
+        key: 'title',
+        label: 'Title also',
+        items: suggestionsFor(read(capture.blocks), title, 2),
+        pick: (text: string) => searchBoth(text, artistDraft),
+      },
+      {
+        key: 'artist',
+        label: 'Artist also',
+        items: suggestionsFor(read(capture.artist.blocks), artist, 2),
+        pick: (text: string) => searchBoth(titleDraft, text),
+      },
+    ];
+  }, [titleArtist, capture.blocks, capture.artist.blocks, query, title, artist, titleDraft, artistDraft, search, searchBoth]);
 
   // ── Section list data ────────────────────────────────────────────────────
   const hasSearch = reading || !!query;
@@ -104,12 +138,22 @@ const InfoScreen: React.FC = () => {
       title: 'Discogs',
       icon: 'disc',
       loading: discogsPending,
-      loadingText: reading ? 'Reading the label…' : 'Looking up the release…',
+      loadingText: reading ? (titleArtist ? 'Reading the sleeve…' : 'Reading the label…') : 'Looking up the release…',
       error: discogsError,
       emptyText: 'No matching release on Discogs.',
       data: discogsResults,
     },
-    {
+    // Not on Discogs (title + artist): YouTube was searched alone.
+    ...(youtubeOnly ? [{
+      key: 'media',
+      title: 'YouTube',
+      icon: 'logo-youtube',
+      loading: mediaPending,
+      loadingText: 'Searching YouTube…',
+      error: mediaError,
+      emptyText: 'Nothing found on YouTube either.',
+      data: mediaLinks,
+    }] satisfies Section[] : [{
       key: 'media',
       title: 'Listen',
       icon: 'headset',
@@ -128,14 +172,16 @@ const InfoScreen: React.FC = () => {
       error: mediaError,
       emptyText: 'Not found on Bandcamp.',
       data: mediaLinks.filter((l) => l.platform === 'bandcamp'),
-    },
-  ]), [hasSearch, reading, discogsPending, discogsError, discogsResults, mediaPending, mediaError, mediaLinks]);
+    }] satisfies Section[]),
+  ]), [hasSearch, reading, titleArtist, youtubeOnly, discogsPending, discogsError, discogsResults, mediaPending, mediaError, mediaLinks]);
 
   const status = searchStatus({
     reading,
-    readError: capture.error,
+    readError,
     nothingRead,
     query,
+    titleArtist,
+    youtubeOnly,
     discogsLoading,
     discogsError,
     discogsCount: discogsResults.length,
@@ -147,28 +193,54 @@ const InfoScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.searchArea}>
-        <SearchBar
-          ref={inputRef}
-          value={draft}
-          onChangeText={setDraft}
-          onSubmit={() => search(draft)}
-          imageUri={capture.imageUri}
-          busy={reading}
-          placeholder={reading ? 'Reading the label…' : 'Catalog number, artist, title…'}
-          autoFocus={params?.manual}
-        />
-        {suggestions.length > 0 && (
+        {titleArtist ? (
+          <>
+            <SearchBar
+              ref={inputRef}
+              value={titleDraft}
+              onChangeText={setTitleDraft}
+              onSubmit={() => searchBoth(titleDraft, artistDraft)}
+              imageUri={capture.imageUri}
+              busy={capture.loading}
+              placeholder={capture.loading ? 'Reading the title…' : 'Album title'}
+              autoFocus={params?.manual}
+              label="Album title"
+            />
+            <SearchBar
+              value={artistDraft}
+              onChangeText={setArtistDraft}
+              onSubmit={() => searchBoth(titleDraft, artistDraft)}
+              imageUri={capture.artist.imageUri}
+              busy={capture.artist.loading}
+              placeholder={capture.artist.loading ? 'Reading the artist…' : 'Artist'}
+              label="Artist"
+            />
+          </>
+        ) : (
+          <SearchBar
+            ref={inputRef}
+            value={draft}
+            onChangeText={setDraft}
+            onSubmit={() => search(draft)}
+            imageUri={capture.imageUri}
+            busy={reading}
+            placeholder={reading ? 'Reading the label…' : 'Catalog number, artist, title…'}
+            autoFocus={params?.manual}
+          />
+        )}
+        {suggestionRows.filter((row) => row.items.length > 0).map((row) => (
           <ScrollView
+            key={row.key}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.suggestions}
           >
-            <Text style={styles.suggestionsLabel}>Also read as</Text>
-            {suggestions.map((text) => (
+            <Text style={styles.suggestionsLabel}>{row.label}</Text>
+            {row.items.map((text) => (
               <Pressable
                 key={text}
-                onPress={() => search(text)}
+                onPress={() => row.pick(text)}
                 style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed]}
                 accessibilityRole="button"
                 accessibilityLabel={`Search ${text}`}
@@ -177,7 +249,7 @@ const InfoScreen: React.FC = () => {
               </Pressable>
             ))}
           </ScrollView>
-        )}
+        ))}
       </View>
 
       <SectionList<DiscogsResult | MediaLink, Section>
@@ -194,7 +266,7 @@ const InfoScreen: React.FC = () => {
         refreshControl={
           <RefreshControl
             refreshing={false}
-            onRefresh={() => search(query)}
+            onRefresh={() => (titleArtist ? searchBoth(title, artist) : search(query))}
             tintColor={colors.textMuted}
             colors={[colors.accent]}
             progressBackgroundColor={colors.surfaceRaised}
@@ -239,13 +311,22 @@ const InfoScreen: React.FC = () => {
           }
           return null;
         }}
-        renderItem={({ item, section }) =>
-          section.key === 'discogs' ? (
-            <RecordCard result={item as DiscogsResult} />
-          ) : (
-            <LinkItem item={item as MediaLink} onPress={() => handleLinkPress(item as MediaLink)} />
-          )
-        }
+        renderItem={({ item, section }) => {
+          if (section.key === 'discogs') {
+            const result = item as DiscogsResult;
+            return (
+              <RecordCard
+                result={result}
+                selected={discogsResults.length > 1 && selectedDiscogsId === result.id}
+                onSelect={discogsResults.length > 1
+                  ? () => dispatch(selectDiscogsResult(result.id))
+                  : undefined}
+              />
+            );
+          }
+          const link = item as MediaLink;
+          return <LinkItem item={link} onPress={() => handleLinkPress(link)} />;
+        }}
         ListFooterComponent={
           <Button
             label="Scan another"

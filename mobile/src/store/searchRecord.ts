@@ -6,16 +6,23 @@ import {
   discogsSuccess,
   mediaFailure,
   mediaStart,
+  mediaStartForDiscogsResult,
   mediaSuccess,
   reset,
+  setSelectedDiscogsResult,
   setQuery,
+  setTitleArtist,
+  setYoutubeOnly,
 } from './slices/recordSlice';
 import { searchDiscogs } from '../services/discogsApi';
-import { searchMedia } from '../services/searchApi';
+import { searchMedia, type MediaSearchQuery } from '../services/searchApi';
 import { looksLikeCatalogRef } from '../utils/catalog';
+import type { DiscogsResult } from '../types/record';
+import type { RecordState } from './slices/recordSlice';
 
 /** Id of the most recent search; responses from older searches are dropped. */
 let latestSearchId = 0;
+let activeMediaController: AbortController | null = null;
 
 /** Changes whenever a search starts (lets a scan tell whether the user searched meanwhile). */
 export function searchGeneration(): number {
@@ -23,6 +30,47 @@ export function searchGeneration(): number {
 }
 
 const errorMessage = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+
+function cancelActiveMediaSearch() {
+  activeMediaController?.abort();
+  activeMediaController = null;
+}
+
+function mediaQueryForResult(result: DiscogsResult, recordRef?: string): MediaSearchQuery {
+  return {
+    artist: result.artist,
+    record: result.title,
+    record_ref: recordRef,
+  };
+}
+
+async function runMediaSearch(
+  dispatch: Dispatch,
+  searchId: number,
+  query: MediaSearchQuery,
+  discogsResultId: number | null,
+): Promise<void> {
+  cancelActiveMediaSearch();
+  const controller = new AbortController();
+  activeMediaController = controller;
+  if (discogsResultId === null) {
+    dispatch(mediaStart());
+  } else {
+    dispatch(mediaStartForDiscogsResult(discogsResultId));
+  }
+
+  try {
+    const res = await searchMedia(query, controller.signal);
+    if (searchId !== latestSearchId || activeMediaController !== controller) return;
+    dispatch(mediaSuccess(res.links));
+  } catch (e: unknown) {
+    if (controller.signal.aborted) return;
+    if (searchId !== latestSearchId || activeMediaController !== controller) return;
+    dispatch(mediaFailure(errorMessage(e, 'Media search error')));
+  } finally {
+    if (activeMediaController === controller) activeMediaController = null;
+  }
+}
 
 /**
  * Thunk: look `query` up on Discogs, then search the media platforms.
@@ -39,6 +87,7 @@ export function searchRecord(rawQuery: string) {
   return async (dispatch: Dispatch): Promise<void> => {
     const query = rawQuery.trim();
     const id = ++latestSearchId;
+    cancelActiveMediaSearch();
     const isCurrent = () => id === latestSearchId;
 
     dispatch(reset());
@@ -47,31 +96,93 @@ export function searchRecord(rawQuery: string) {
 
     const isCatno = looksLikeCatalogRef(query);
     dispatch(discogsStart());
-    let firstArtist: string | undefined;
-    let firstTitle: string | undefined;
+    let first: DiscogsResult | undefined;
     try {
       const res = await searchDiscogs(isCatno ? { catno: query, q: query } : { q: query });
       if (!isCurrent()) return;
       dispatch(discogsSuccess(res.results));
-      firstArtist = res.results[0]?.artist;
-      firstTitle = res.results[0]?.title;
+      first = res.results[0];
     } catch (e: unknown) {
       if (!isCurrent()) return;
       dispatch(discogsFailure(errorMessage(e, 'Discogs error')));
     }
 
-    dispatch(mediaStart());
+    await runMediaSearch(
+      dispatch,
+      id,
+      first ? mediaQueryForResult(first, isCatno ? query : undefined) : { record: query },
+      first?.id ?? null,
+    );
+  };
+}
+
+/** Select a Discogs release and search media for that exact result. */
+export function selectDiscogsResult(resultId: number) {
+  return async (dispatch: Dispatch, getState: () => { record: RecordState }): Promise<void> => {
+    const state = getState().record;
+    const result = state.discogsResults.find((candidate) => candidate.id === resultId);
+    if (!result) return;
+
+    const mediaIsForResult = state.mediaDiscogsId === resultId && state.mediaError === null;
+    if (state.selectedDiscogsId === resultId && mediaIsForResult) return;
+
+    dispatch(setSelectedDiscogsResult(resultId));
+    if (mediaIsForResult) return;
+
+    const recordRef = result.catno || (looksLikeCatalogRef(state.query) ? state.query : undefined);
+    await runMediaSearch(
+      dispatch,
+      latestSearchId,
+      mediaQueryForResult(result, recordRef),
+      resultId,
+    );
+  };
+}
+
+/**
+ * Thunk: look an album up by its title and artist name.
+ *
+ * 1. Discogs, by artist and release title (the backend falls back to both as free text).
+ * 2. Found: the media platforms, with the first release's artist and title, as for a
+ *    catalog number.
+ * 3. Not found (or Discogs failed): YouTube only, with the title and artist as given.
+ *
+ * Either field can be empty. Stale responses are dropped as in searchRecord.
+ */
+export function searchTitleArtist(rawTitle: string, rawArtist: string) {
+  return async (dispatch: Dispatch): Promise<void> => {
+    const title = rawTitle.trim();
+    const artist = rawArtist.trim();
+    const id = ++latestSearchId;
+    cancelActiveMediaSearch();
+    const isCurrent = () => id === latestSearchId;
+
+    dispatch(reset());
+    dispatch(setTitleArtist({ title, artist }));
+    if (!title && !artist) return;
+
+    dispatch(discogsStart());
+    let first: DiscogsResult | undefined;
     try {
-      const res = await searchMedia(
-        firstTitle
-          ? { artist: firstArtist, record: firstTitle, record_ref: isCatno ? query : undefined }
-          : { record: query },
-      );
+      const res = await searchDiscogs({ album: title || undefined, artist: artist || undefined });
       if (!isCurrent()) return;
-      dispatch(mediaSuccess(res.links));
+      dispatch(discogsSuccess(res.results));
+      first = res.results[0];
     } catch (e: unknown) {
       if (!isCurrent()) return;
-      dispatch(mediaFailure(errorMessage(e, 'Media search error')));
+      dispatch(discogsFailure(errorMessage(e, 'Discogs error')));
     }
+
+    if (!first?.title) dispatch(setYoutubeOnly(true));
+    await runMediaSearch(
+      dispatch,
+      id,
+      first
+        ? mediaQueryForResult(first)
+        : title
+          ? { artist: artist || undefined, record: title, platforms: ['youtube'] }
+          : { record: artist, platforms: ['youtube'] },
+      first?.id ?? null,
+    );
   };
 }

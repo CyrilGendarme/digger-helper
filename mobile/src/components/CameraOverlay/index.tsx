@@ -1,21 +1,30 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import styles from './styles';
+import styles, { type FrameSize } from './styles';
+
+interface Props {
+  title: string;
+  hint: string;
+  /** Size of the clear frame; cropToOverlayFrame crops the photo to the same box. */
+  frame: FrameSize;
+  /** Optional step marker shown above the title, e.g. "Step 1 of 2". */
+  step?: string;
+}
 
 /**
  * Dims everything outside a centered frame and marks the frame with corner
- * brackets, so the user knows where to place the catalog number.
- * The frame geometry (FRAME_W × FRAME_H, centered) is what cropToOverlayFrame crops to.
+ * brackets, so the user knows where to place the text to read.
  */
-const CameraOverlay: React.FC = () => (
+const CameraOverlay: React.FC<Props> = ({ title, hint, frame, step }) => (
   <View style={styles.container} pointerEvents="none">
     <View style={styles.topMask}>
-      <Text style={styles.title}>Scan the catalog number</Text>
-      <Text style={styles.hint}>Fit it inside the frame, then tap the shutter</Text>
+      {step ? <Text style={styles.step}>{step}</Text> : null}
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.hint}>{hint}</Text>
     </View>
-    <View style={styles.middle}>
+    <View style={[styles.middle, { height: frame.height }]}>
       <View style={styles.sideMask} />
-      <View style={styles.frame}>
+      <View style={frame}>
         <View style={[styles.corner, styles.cornerTL]} />
         <View style={[styles.corner, styles.cornerTR]} />
         <View style={[styles.corner, styles.cornerBL]} />

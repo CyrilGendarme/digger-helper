@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import router
 from app.config import DEFAULT_APP_PASSCODE, DEFAULT_SECRET_KEY, settings
+from app.services.discogs_service import has_credentials as discogs_has_credentials
 from app.services.ocr_service import warm_up as warm_up_ocr
 
 # ── Logging setup ─────────────────────────────────────────────────────────────
@@ -35,6 +36,11 @@ if settings.secret_key == DEFAULT_SECRET_KEY:
     logger.warning("SECRET_KEY is the built-in default — set it in .env before exposing the API")
 if settings.app_passcode == DEFAULT_APP_PASSCODE:
     logger.warning("APP_PASSCODE is the built-in default — set it in .env before exposing the API")
+if not discogs_has_credentials():
+    logger.warning(
+        "DISCOGS_TOKEN is not set — Discogs lookups will fail. "
+        "Get a token at https://www.discogs.com/settings/developers and put it in .env"
+    )
 
 # ── App ───────────────────────────────────────────────────────────────────────
 @asynccontextmanager

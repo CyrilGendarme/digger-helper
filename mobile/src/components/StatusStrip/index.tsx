@@ -22,7 +22,7 @@ const TONE_COLOR: Record<StatusTone, string> = {
   danger: colors.danger,
 };
 
-/** One-line status bar pinned to the bottom of a screen (the kit's AppShell status bar). */
+/** Compact status bar pinned to the bottom of a screen (the kit's AppShell status bar). */
 const StatusStrip: React.FC<Props> = ({ message, tone = 'normal', aside, bottomInset = 0 }) => (
   <View
     style={[styles.container, { paddingBottom: bottomInset }]}
@@ -31,7 +31,7 @@ const StatusStrip: React.FC<Props> = ({ message, tone = 'normal', aside, bottomI
   >
     <View style={styles.row}>
       {tone === 'busy' && <ActivityIndicator size="small" color={colors.accent} />}
-      <Text style={[styles.message, { color: TONE_COLOR[tone] }]} numberOfLines={1}>
+      <Text style={[styles.message, { color: TONE_COLOR[tone] }]} numberOfLines={tone === 'danger' ? 2 : 1}>
         {message}
       </Text>
       {aside ? <Text style={styles.aside} numberOfLines={1}>{aside}</Text> : null}

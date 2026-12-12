@@ -123,11 +123,16 @@ export async function fetchWithTimeout(
   timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<Response> {
   const controller = new AbortController();
+  const callerSignal = init.signal;
+  const abortFromCaller = () => controller.abort();
+  callerSignal?.addEventListener('abort', abortFromCaller, { once: true });
+  if (callerSignal?.aborted) abortFromCaller();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+    callerSignal?.removeEventListener('abort', abortFromCaller);
   }
 }
 
@@ -167,6 +172,7 @@ export async function apiRequest<T>(path: string, label: string, init: RequestIn
     });
   } catch (e: unknown) {
     if (isAbortError(e)) {
+      if (init.signal?.aborted) throw e;
       throw new Error(`${label} timed out. Check the backend is reachable.`);
     }
     throw e;

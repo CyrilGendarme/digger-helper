@@ -1,12 +1,84 @@
 {
+  // Run and debug (F5). Start with "Run: backend + app (tunnel)", then scan the
+  // QR code in the "Expo" terminal with Expo Go. The app sends its API calls
+  // through the Expo dev server, which forwards /api/* to the backend on :18765
+  // (mobile/metro.config.js), so the phone needs no backend address.
+  // First run installs everything (scripts/setup.sh) and creates backend/.env:
+  // set DISCOGS_TOKEN, APP_PASSCODE and SECRET_KEY there.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Expo: Start tunnel",
+      "name": "Backend: API (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["main:app", "--host", "127.0.0.1", "--port", "18765"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/bin/python",
+      "justMyCode": true,
+      "preLaunchTask": "Setup: backend",
+      "presentation": { "group": "1-run", "order": 2 }
+    },
+    {
+      "name": "App: Expo (tunnel, phone anywhere)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm run start:tunnel",
-      "cwd": "${workspaceFolder}/mobile"
+      "command": "npx expo start --tunnel --port 8081",
+      "cwd": "${workspaceFolder}/mobile",
+      "env": {
+        "DIGGER_BACKEND_URL": "http://127.0.0.1:18765",
+        "EXPO_PUBLIC_API_URL": ""
+      },
+      "preLaunchTask": "Setup: mobile",
+      "presentation": { "group": "1-run", "order": 3 }
+    },
+    {
+      "name": "App: Expo (LAN, phone on same Wi-Fi)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npx expo start --lan --port 8081",
+      "cwd": "${workspaceFolder}/mobile",
+      "env": {
+        "DIGGER_BACKEND_URL": "http://127.0.0.1:18765",
+        "EXPO_PUBLIC_API_URL": ""
+      },
+      "preLaunchTask": "Setup: mobile",
+      "presentation": { "group": "1-run", "order": 4 }
+    },
+    {
+      "name": "Backend: tests (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/bin/python",
+      "justMyCode": false,
+      "preLaunchTask": "Setup: backend (dev)",
+      "presentation": { "group": "2-test", "order": 1 }
+    },
+    {
+      "name": "App: tests",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm test",
+      "cwd": "${workspaceFolder}/mobile",
+      "preLaunchTask": "Setup: mobile",
+      "presentation": { "group": "2-test", "order": 2 }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run: backend + app (tunnel)",
+      "configurations": ["Backend: API (debug)", "App: Expo (tunnel, phone anywhere)"],
+      "stopAll": true,
+      "presentation": { "group": "0-main", "order": 1 }
+    },
+    {
+      "name": "Run: backend + app (LAN)",
+      "configurations": ["Backend: API (debug)", "App: Expo (LAN, phone on same Wi-Fi)"],
+      "stopAll": true,
+      "presentation": { "group": "0-main", "order": 2 }
     }
   ]
 }

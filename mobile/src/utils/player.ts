@@ -19,7 +19,10 @@ export function buildEmbedUrl(url: string, platform: Platform): string {
   if (platform === 'youtube') {
     const id = youtubeVideoId(url);
     if (id) {
-      return `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=1`;
+      return (
+        `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&fs=1` +
+        `&origin=${encodeURIComponent(PLAYER_REFERRER)}`
+      );
     }
   }
   if (platform === 'soundcloud') {
@@ -29,6 +32,20 @@ export function buildEmbedUrl(url: string, platform: Platform): string {
     );
   }
   return url;
+}
+
+/**
+ * Who is embedding the player, sent as the Referer of the embed page. YouTube
+ * refuses embeds that do not identify themselves ("Error 153: video player
+ * configuration error"); for an app without a website, YouTube asks for an
+ * https URL made from the app's identifier.
+ */
+export const PLAYER_REFERRER = 'https://com.diggerhelper.app';
+
+/** WebView source for the in-app player: the embed URL, identified for YouTube. */
+export function playerSource(url: string, platform: Platform): { uri: string; headers?: Record<string, string> } {
+  const uri = buildEmbedUrl(url, platform);
+  return platform === 'youtube' ? { uri, headers: { Referer: PLAYER_REFERRER } } : { uri };
 }
 
 /** Sites the player WebView may navigate within; anything else opens externally. */

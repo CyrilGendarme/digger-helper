@@ -1,9 +1,20 @@
 import type { Dispatch } from '@reduxjs/toolkit';
 
-import { ocrFailure, ocrStart, ocrSuccess, reset as resetCapture, setImageUri } from './slices/captureSlice';
+import {
+  artistOcrFailure,
+  artistOcrStart,
+  artistOcrSuccess,
+  ocrFailure,
+  ocrStart,
+  ocrSuccess,
+  reset as resetCapture,
+  setImageUri,
+} from './slices/captureSlice';
 import { reset as resetRecord } from './slices/recordSlice';
-import { searchGeneration, searchRecord } from './searchRecord';
+import { searchGeneration, searchRecord, searchTitleArtist } from './searchRecord';
 import { extractTextFromImage } from '../services/ocrApi';
+
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Could not read the label.');
 
 /**
  * Thunk: read the catalog number in a scanned image, then search it straight
@@ -20,14 +31,70 @@ export function scanAndSearch(imageUri: string) {
     dispatch(ocrStart());
     const generation = searchGeneration();
     try {
-      const result = await extractTextFromImage(imageUri);
+      const result = await extractTextFromImage(imageUri, 'catno');
       dispatch(ocrSuccess(result));
       const best = result.blocks[0]?.text?.trim();
       if (best && searchGeneration() === generation) {
         await searchRecord(best)(dispatch);
       }
     } catch (e: unknown) {
-      dispatch(ocrFailure(e instanceof Error ? e.message : 'Could not read the label.'));
+      dispatch(ocrFailure(errorMessage(e)));
+    }
+  };
+}
+
+// ── Title + artist: two shots ───────────────────────────────────────────────
+
+/** Best reading of the title shot, once read ('' if nothing or it failed). */
+let pendingTitle: Promise<string> = Promise.resolve('');
+
+/**
+ * Thunk, first shot: start reading the album title in the background while the
+ * user frames the artist name.
+ */
+export function scanTitle(imageUri: string) {
+  return (dispatch: Dispatch): void => {
+    dispatch(resetRecord());
+    dispatch(setImageUri(imageUri));
+    dispatch(ocrStart());
+    pendingTitle = extractTextFromImage(imageUri, 'text').then(
+      (result) => {
+        dispatch(ocrSuccess(result));
+        return result.blocks[0]?.text?.trim() ?? '';
+      },
+      (e: unknown) => {
+        dispatch(ocrFailure(errorMessage(e)));
+        return '';
+      },
+    );
+  };
+}
+
+/**
+ * Thunk, second shot: read the artist name (none when the user skipped it),
+ * wait for the title, then search both. As with scanAndSearch, a search the
+ * user started meanwhile is not replaced.
+ */
+export function scanArtistAndSearch(imageUri: string | null) {
+  return async (dispatch: Dispatch): Promise<void> => {
+    const generation = searchGeneration();
+    let artist = Promise.resolve('');
+    if (imageUri) {
+      dispatch(artistOcrStart(imageUri));
+      artist = extractTextFromImage(imageUri, 'text').then(
+        (result) => {
+          dispatch(artistOcrSuccess(result.blocks));
+          return result.blocks[0]?.text?.trim() ?? '';
+        },
+        (e: unknown) => {
+          dispatch(artistOcrFailure(errorMessage(e)));
+          return '';
+        },
+      );
+    }
+    const [title, name] = await Promise.all([pendingTitle, artist]);
+    if ((title || name) && searchGeneration() === generation) {
+      await searchTitleArtist(title, name)(dispatch);
     }
   };
 }
@@ -35,6 +102,7 @@ export function scanAndSearch(imageUri: string) {
 /** Start over without a scan: empty search box, no results. */
 export function startManualSearch() {
   return (dispatch: Dispatch): void => {
+    pendingTitle = Promise.resolve('');
     dispatch(resetCapture());
     dispatch(resetRecord());
   };

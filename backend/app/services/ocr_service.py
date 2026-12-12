@@ -6,7 +6,9 @@ busy backgrounds (gradients, halftones, label rings, glare). One engine on one
 image is not reliable there, so the pipeline reads several versions of the image
 and lets the readings vote:
 
-1. Decode, apply the EXIF orientation, cap the size.
+1. Decode, apply the EXIF orientation, cap the size. The app sends crops wider
+   than tall, so a tall image arrived sideways: each orientation is read quickly
+   and the best one is read in full.
 2. Build variants: the photo itself, a contrast-equalised version, a smaller scale.
 3. Read every variant:
    - RapidOCR (PaddleOCR detection + recognition models on ONNX runtime), when
@@ -15,9 +17,16 @@ and lets the readings vote:
    - Tesseract, as the fallback engine (or an extra voter): binarised and
      inverted versions, single-line and sparse-text page modes.
 4. Assemble detected boxes into text lines, so "FL5-" + "5163" becomes one reading.
-5. Clean readings and fix lookalike characters inside digit runs (O→0, I→1...).
+   Lines follow the text's slope (a tilted photo) and, for titles, only join text
+   of similar size (small print next to a title stays apart).
+5. Clean readings (upper-case ASCII: "Björk" → "BJORK") and fix lookalike
+   characters inside digit runs (O→0, I→1...).
 6. Rank: engine confidence × agreement between variants × text size × how much
    the text looks like a catalog number. The best few are returned, best first.
+
+The "text" kind reads an album title or an artist name instead: the shape bonus
+for catalog numbers is off, and a title set on two or three lines of the same
+size is also offered joined into one reading.
 """
 
 from __future__ import annotations
@@ -25,17 +34,19 @@ from __future__ import annotations
 import importlib
 import io
 import logging
+import math
 import os
 import re
 import shutil
 import subprocess
 import threading
 import time
+import unicodedata
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any, Callable, List
+from typing import Any, Callable, List, Literal
 
 import pytesseract
 from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
@@ -50,6 +61,19 @@ logger = logging.getLogger(__name__)
 MAX_SIDE = 1280
 # Number of ranked candidates returned to the app.
 MAX_CANDIDATES = 4
+
+# A box this many times taller than long holds vertical text (see rapid_boxes).
+VERTICAL_RATIO = 1.5
+
+# An image this much taller than wide is read in the other orientations too.
+SIDEWAYS_RATIO = 1.1
+
+# What the image holds: a catalog number, or free text (an album title, an artist).
+Kind = Literal["catno", "text"]
+# "text": lines at least this fraction of the tallest line's height can be joined
+# into one reading (a title set on several lines), up to MAX_JOINED_LINES lines.
+JOIN_MIN_HEIGHT = 0.75
+MAX_JOINED_LINES = 3
 
 
 class InvalidImageError(ValueError):
@@ -67,10 +91,27 @@ class Box:
     y0: float
     x1: float
     y1: float
+    # From the engine's rotated box, when it gives one: the text's slope (dy/dx)
+    # and its height across the slope. A tilted line's upright bounding box is
+    # much taller than its letters.
+    slope: float = 0.0
+    glyph_height: float | None = None
 
     @property
     def height(self) -> float:
         return self.y1 - self.y0
+
+    @property
+    def line_height(self) -> float:
+        return self.glyph_height or self.height
+
+    @property
+    def cx(self) -> float:
+        return (self.x0 + self.x1) / 2
+
+    @property
+    def cy(self) -> float:
+        return (self.y0 + self.y1) / 2
 
 
 @dataclass
@@ -87,9 +128,21 @@ _ALLOWED = re.compile(r"[^A-Z0-9 \-/.]")
 _SPACES = re.compile(r"\s+")
 
 
-def clean_text(raw: str) -> str:
-    """Upper-case catalog-style text: letters, digits, space - / . only."""
-    text = _ALLOWED.sub(" ", (raw or "").upper())
+# Letters that Unicode does not decompose into a base letter plus an accent.
+_PLAIN_LETTERS = str.maketrans({"ß": "SS", "Æ": "AE", "Œ": "OE", "Ø": "O", "Ł": "L", "Đ": "D", "Þ": "TH"})
+_ALLOWED_TEXT = re.compile(r"[^A-Z0-9 \-/.'&]")
+_APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "`": "'", "´": "'"})
+
+
+def to_ascii(text: str) -> str:
+    """Upper-case and drop accents: "Björk" → "BJORK", "Róisín" → "ROISIN"."""
+    text = unicodedata.normalize("NFKD", text.upper().translate(_APOSTROPHES))
+    return "".join(c for c in text if not unicodedata.combining(c)).translate(_PLAIN_LETTERS)
+
+
+def clean_text(raw: str, kind: Kind = "catno") -> str:
+    """Upper-case ASCII text: letters, digits, space - / . (and ' & for titles and names)."""
+    text = (_ALLOWED if kind == "catno" else _ALLOWED_TEXT).sub(" ", to_ascii(raw or ""))
     text = _SPACES.sub(" ", text).strip(" -/.")
     # "FL5 - 5163" → "FL5-5163"
     return re.sub(r"\s*([-/])\s*", r"\1", text)
@@ -152,14 +205,38 @@ def shape_score(text: str) -> float:
     return 0.85  # words: an artist or label name is still a useful search
 
 
-def assemble_lines(boxes: List[Box]) -> List[List[Box]]:
-    """Group boxes into text lines (vertical overlap), each sorted left to right."""
+def text_shape_score(text: str) -> float:
+    """Shape score for titles and names: only very short or very long strings lose."""
+    key = normalize_key(text)
+    if len(key) < 2:
+        return 0.15
+    if len(key) > 48:
+        return 0.6
+    return 1.0
+
+
+# "text": boxes on one line must have glyph heights within this ratio, so small
+# print next to a title ("REMASTERED 2019") is not read as part of it.
+SAME_LINE_SIZE_RATIO = 0.6
+
+
+def same_line(ref: Box, box: Box, kind: Kind = "catno") -> bool:
+    """Whether `box` continues `ref`'s line: its centre sits on ref's (sloped) midline."""
+    expected_cy = ref.cy + ref.slope * (box.cx - ref.cx)
+    if abs(box.cy - expected_cy) >= 0.5 * min(ref.line_height, box.line_height):
+        return False
+    if kind == "text":
+        small, large = sorted((ref.line_height, box.line_height))
+        return small >= SAME_LINE_SIZE_RATIO * large
+    return True
+
+
+def assemble_lines(boxes: List[Box], kind: Kind = "catno") -> List[List[Box]]:
+    """Group boxes into text lines, top to bottom, each sorted left to right."""
     lines: List[List[Box]] = []
-    for box in sorted(boxes, key=lambda b: (b.y0 + b.y1) / 2):
+    for box in sorted(boxes, key=lambda b: b.cy):
         for line in lines:
-            ref = line[-1]
-            overlap = min(ref.y1, box.y1) - max(ref.y0, box.y0)
-            if overlap > 0.5 * min(ref.height, box.height):
+            if any(same_line(ref, box, kind) for ref in line):
                 line.append(box)
                 break
         else:
@@ -181,33 +258,78 @@ def join_line(line: List[Box]) -> str:
     return out
 
 
-def readings_from_boxes(boxes: List[Box], image_height: float) -> List[Reading]:
-    """Turn one variant's boxes into candidate readings (whole lines and single boxes)."""
+def _reading(
+    text: str,
+    part: List[Box],
+    image_height: float,
+    joined: List[List[Box]] | None = None,
+    kind: Kind = "catno",
+) -> Reading | None:
+    """A reading of `text`, made of the boxes in `part`; None when nothing is left."""
+    text = fix_lookalikes(clean_text(text, kind))
+    if not normalize_key(text):
+        return None
+    chars = [len(normalize_key(b.text)) or 1 for b in part]
+    conf = sum(b.conf * n for b, n in zip(part, chars)) / sum(chars)
+    edge = 0.02 * image_height
+
+    def touches(boxes: List[Box]) -> bool:
+        return min(b.y0 for b in boxes) <= edge or max(b.y1 for b in boxes) >= image_height - edge
+
+    # Type size: the tallest box's letters (not its upright bounding box, which a
+    # tilt inflates, nor a joined block's full height). A joined block is clutter
+    # only if every one of its lines is.
+    height = max(b.line_height for b in part)
+    return Reading(
+        text=text,
+        conf=conf,
+        height=height / image_height,
+        touches_edge=all(touches(line) for line in joined) if joined else touches(part),
+    )
+
+
+def readings_from_boxes(
+    boxes: List[Box], image_height: float, kind: Kind = "catno"
+) -> List[Reading]:
+    """Turn one variant's boxes into candidate readings (whole lines and single boxes).
+
+    For "text", the large lines read top to bottom are also offered as one reading.
+    """
     boxes = [b for b in boxes if clean_text(b.text)]
     if not boxes:
         return []
-    readings: List[Reading] = []
-    for line in assemble_lines(boxes):
-        candidates = [line] + ([[b] for b in line] if len(line) > 1 else [])
-        for part in candidates:
-            text = fix_lookalikes(clean_text(join_line(part)))
-            if not normalize_key(text):
-                continue
-            chars = [len(normalize_key(b.text)) or 1 for b in part]
-            conf = sum(b.conf * n for b, n in zip(part, chars)) / sum(chars)
-            top, bottom = min(b.y0 for b in part), max(b.y1 for b in part)
-            edge = 0.02 * image_height
-            readings.append(Reading(
-                text=text,
-                conf=conf,
-                height=(bottom - top) / image_height,
-                touches_edge=top <= edge or bottom >= image_height - edge,
-            ))
-    return readings
+    lines = assemble_lines(boxes, kind)
+    readings: List[Reading | None] = []
+    for line in lines:
+        readings.append(_reading(join_line(line), line, image_height, kind=kind))
+        if len(line) > 1:
+            readings += [_reading(b.text, [b], image_height, kind=kind) for b in line]
+    if kind == "text":
+        tallest = max(max(b.line_height for b in line) for line in lines)
+        large = [line for line in lines if max(b.line_height for b in line) >= JOIN_MIN_HEIGHT * tallest]
+        if 2 <= len(large) <= MAX_JOINED_LINES:
+            text = " ".join(join_line(line) for line in large)
+            readings.append(_reading(text, [b for line in large for b in line], image_height, joined=large, kind=kind))
+    return [r for r in readings if r]
 
 
-def rank_readings(per_variant: List[List[Reading]], limit: int = MAX_CANDIDATES) -> List[TextBlock]:
+def rank_readings(
+    per_variant: List[List[Reading]], limit: int = MAX_CANDIDATES, kind: Kind = "catno"
+) -> List[TextBlock]:
     """Merge the readings of all variants and rank them (see module docstring)."""
+    return _as_blocks(score_readings(per_variant, kind), limit)
+
+
+def _as_blocks(scored: List[tuple[float, str]], limit: int = MAX_CANDIDATES) -> List[TextBlock]:
+    if not scored:
+        return []
+    best = scored[0][0] or 1.0
+    return [TextBlock(text=text, confidence=round(min(1.0, score / best * min(1.0, best)), 3))
+            for score, text in scored[:limit]]
+
+
+def score_readings(per_variant: List[List[Reading]], kind: Kind = "catno") -> List[tuple[float, str]]:
+    """(score, text) of every distinct reading, best first."""
     groups: dict[str, list[Reading]] = defaultdict(list)
     for readings in per_variant:
         best_in_variant: dict[str, Reading] = {}
@@ -243,16 +365,14 @@ def rank_readings(per_variant: List[List[Reading]], limit: int = MAX_CANDIDATES)
             conf
             * (0.6 + 0.4 * votes / variants)
             * (height / tallest) ** 0.5
-            * shape_score(display)
+            * (shape_score(display) if kind == "catno" else text_shape_score(display))
             * (0.6 if all(r.touches_edge for r in rs) else 1.0)
             * (0.85 if key in truncated else 1.0)
         )
         scored.append((score, display))
 
     scored.sort(key=lambda s: -s[0])
-    best = scored[0][0] or 1.0
-    return [TextBlock(text=text, confidence=round(min(1.0, score / best * min(1.0, best)), 3))
-            for score, text in scored[:limit]]
+    return scored
 
 
 # ── Image preparation ──────────────────────────────────────────────────────
@@ -332,16 +452,29 @@ def rapid_boxes(image: Image.Image) -> List[Box]:
     for points, text, conf in result or []:
         xs = [p[0] for p in points]
         ys = [p[1] for p in points]
+        # Points: top-left, top-right, bottom-right, bottom-left.
+        (tlx, tly), (trx, try_), (brx, bry), (blx, bly) = [(float(p[0]), float(p[1])) for p in points]
+        slope = (try_ - tly) / (trx - tlx) if abs(trx - tlx) > 1e-6 else 0.0
+        glyph = (math.hypot(blx - tlx, bly - tly) + math.hypot(brx - trx, bry - try_)) / 2
+        length = (math.hypot(trx - tlx, try_ - tly) + math.hypot(brx - blx, bry - bly)) / 2
+        if glyph > VERTICAL_RATIO * length and len(normalize_key(str(text))) > 1:
+            # Text running vertically: RapidOCR turns such boxes to read them, but
+            # in a horizontal crop it is sideways clutter (or the image is sideways,
+            # which extract_text handles by rotating the whole image).
+            continue
         boxes.append(Box(text=str(text), conf=float(conf),
-                         x0=min(xs), y0=min(ys), x1=max(xs), y1=max(ys)))
+                         x0=min(xs), y0=min(ys), x1=max(xs), y1=max(ys),
+                         slope=slope, glyph_height=glyph or None))
     return boxes
 
 
-def read_with_rapidocr(image: Image.Image) -> List[List[Reading]]:
+def read_with_rapidocr(
+    image: Image.Image, kind: Kind = "catno", variants: List[Callable[[Image.Image], Image.Image]] | None = None
+) -> List[List[Reading]]:
     per_variant = []
-    for make in RAPID_VARIANTS:
+    for make in RAPID_VARIANTS if variants is None else variants:
         variant = make(image)
-        per_variant.append(readings_from_boxes(rapid_boxes(variant), variant.height))
+        per_variant.append(readings_from_boxes(rapid_boxes(variant), variant.height, kind))
     return per_variant
 
 
@@ -440,7 +573,7 @@ def _tesseract_boxes(image: Image.Image, psm: int) -> List[Box]:
     return boxes
 
 
-def read_with_tesseract(image: Image.Image) -> List[List[Reading]]:
+def read_with_tesseract(image: Image.Image, kind: Kind = "catno") -> List[List[Reading]]:
     jobs = [(v, psm) for v in tesseract_variants(image) for psm in (7, 11)]
     try:
         # Each call is a separate tesseract process: run them side by side.
@@ -453,7 +586,7 @@ def read_with_tesseract(image: Image.Image) -> List[List[Reading]]:
         raise RuntimeError(
             "Tesseract executable not found. Install 'tesseract-ocr' on the host/container."
         ) from exc
-    return [readings_from_boxes(boxes, variant.height) for variant, boxes in results]
+    return [readings_from_boxes(boxes, variant.height, kind) for variant, boxes in results]
 
 
 # ── Entry point ────────────────────────────────────────────────────────────
@@ -479,20 +612,50 @@ def warm_up() -> None:
         logger.exception("[ocr] RapidOCR warm-up failed; falling back on first use")
 
 
-def extract_text(image_bytes: bytes) -> List[TextBlock]:
-    """Read the catalog number in an image. Returns ranked candidates, best first."""
+def extract_text(image_bytes: bytes, kind: Kind = "catno") -> List[TextBlock]:
+    """Read the catalog number (or, for "text", the title or name) in an image.
+
+    Returns ranked candidates, best first.
+    """
     started = time.perf_counter()
     image = load_image(image_bytes)
     engines = _engines()
 
-    per_variant: List[List[Reading]] = []
-    for engine in engines:
-        per_variant += read_with_rapidocr(image) if engine == "rapidocr" else read_with_tesseract(image)
+    def read(img: Image.Image, probe: bool = False) -> List[List[Reading]]:
+        """Readings of every variant (probe: RapidOCR on the image itself only)."""
+        per_variant: List[List[Reading]] = []
+        for engine in engines:
+            if engine == "rapidocr":
+                per_variant += read_with_rapidocr(img, kind, RAPID_VARIANTS[:1] if probe else None)
+            else:
+                per_variant += read_with_tesseract(img, kind)
+        return per_variant
 
-    blocks = rank_readings(per_variant)
+    angle = 0
+    if image.height > image.width * SIDEWAYS_RATIO:
+        # The app sends crops wider than tall: a tall one most likely arrived
+        # sideways (a camera that keeps the rotation in metadata only). A quick
+        # read of each orientation picks the one to read in full.
+        def top_score(per_variant: List[List[Reading]]) -> float:
+            scored = score_readings(per_variant, kind)
+            return scored[0][0] if scored else 0.0
+
+        probes = {a: read(image.rotate(a, expand=True) if a else image, probe=True) for a in (0, 90, 270)}
+        angle = max(probes, key=lambda a: top_score(probes[a]))
+        image = image.rotate(angle, expand=True) if angle else image
+        if engines == ["rapidocr"]:
+            # The probe already read the image itself: add the other variants.
+            per_variant = probes[angle] + read_with_rapidocr(image, kind, RAPID_VARIANTS[1:])
+        else:
+            per_variant = read(image)
+    else:
+        per_variant = read(image)
+    scored = score_readings(per_variant, kind)
+
+    blocks = _as_blocks(scored)
     logger.info(
-        "[ocr] done | engines=%s size=%sx%s candidates=%r elapsed_ms=%.0f",
-        "+".join(engines), image.width, image.height,
+        "[ocr] done | kind=%s engines=%s size=%sx%s rotated=%d candidates=%r elapsed_ms=%.0f",
+        kind, "+".join(engines), image.width, image.height, angle,
         [(b.text, b.confidence) for b in blocks], (time.perf_counter() - started) * 1000,
     )
     return blocks

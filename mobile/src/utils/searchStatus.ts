@@ -8,6 +8,10 @@ export interface SearchState {
   /** A scan was read but no text was found. */
   nothingRead?: boolean;
   query: string;
+  /** Title + artist search (the prompts name both fields). */
+  titleArtist?: boolean;
+  /** Nothing on Discogs: only YouTube was searched. */
+  youtubeOnly?: boolean;
   discogsLoading: boolean;
   discogsError: string | null;
   discogsCount: number;
@@ -18,15 +22,25 @@ export interface SearchState {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** One-line summary of the scan and search for the results screen's status strip. */
+/** Summary of the scan and search for the results screen's status strip. */
 export function searchStatus(s: SearchState): { message: string; tone: StatusTone } {
-  if (s.reading) return { message: 'Reading the label…', tone: 'busy' };
+  if (s.reading) return { message: s.titleArtist ? 'Reading the sleeve…' : 'Reading the label…', tone: 'busy' };
   if (!s.query.trim()) {
-    if (s.readError) return { message: `Couldn't read the label. Type it above.`, tone: 'danger' };
-    if (s.nothingRead) return { message: 'No text found. Type the catalog number above.', tone: 'warning' };
+    const what = s.titleArtist ? 'the title and artist' : 'the catalog number';
+    if (s.readError) return { message: `OCR failed: ${s.readError} · Type ${what} above.`, tone: 'danger' };
+    if (s.nothingRead) return { message: `No text found. Type ${what} above.`, tone: 'warning' };
+    if (s.titleArtist) return { message: 'Type the album title and artist.', tone: 'normal' };
     return { message: 'Type a catalog number, artist or title.', tone: 'normal' };
   }
   if (s.discogsLoading) return { message: 'Looking up Discogs…', tone: 'busy' };
+  if (s.youtubeOnly) {
+    if (s.mediaLoading) return { message: 'Not on Discogs. Searching YouTube…', tone: 'busy' };
+    if (s.mediaError) return { message: 'Not on Discogs, and the YouTube search failed.', tone: 'danger' };
+    if (s.mediaCount === 0) {
+      return { message: 'Not on Discogs or YouTube. Edit the title or artist above.', tone: 'warning' };
+    }
+    return { message: `Not on Discogs. ${plural(s.mediaCount, 'YouTube link')}.`, tone: 'warning' };
+  }
   if (s.mediaLoading) return { message: 'Searching YouTube, SoundCloud & Bandcamp…', tone: 'busy' };
 
   const failed = [s.discogsError && 'Discogs', s.mediaError && 'media search'].filter(Boolean);

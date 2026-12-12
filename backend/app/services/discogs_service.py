@@ -44,6 +44,11 @@ _client = httpx.Client(
 )
 
 
+def has_credentials() -> bool:
+    """Discogs' search needs a token (or a consumer key and secret)."""
+    return bool(settings.discogs_token or (settings.discogs_consumer_key and settings.discogs_consumer_secret))
+
+
 def _auth_headers() -> dict:
     """Return the best available Discogs Authorization header."""
     if settings.discogs_token:

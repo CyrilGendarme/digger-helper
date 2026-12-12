@@ -5,26 +5,39 @@ import {
   Pressable,
   ActivityIndicator,
   Linking,
-  Platform,
   type LayoutRectangle,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
-import { useDispatch } from 'react-redux';
-import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Button from '../../components/Button';
 import CameraOverlay from '../../components/CameraOverlay';
-import type { AppDispatch } from '../../store';
-import { scanAndSearch, startManualSearch } from '../../store/scan';
+import { FRAMES } from '../../components/CameraOverlay/styles';
+import type { AppDispatch, RootState } from '../../store';
+import { scanAndSearch, scanArtistAndSearch, scanTitle, startManualSearch } from '../../store/scan';
+import { setMode, type ScanMode } from '../../store/slices/captureSlice';
 import type { RootStackParamList } from '../../navigation/types';
 import { cropToOverlayFrame } from '../../utils/cropToOverlayFrame';
 import { colors, spacing } from '../../theme';
 import styles from './styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Capture'>;
+
+const MODES: { mode: ScanMode; label: string }[] = [
+  { mode: 'catno', label: 'Record ref' },
+  { mode: 'titleArtist', label: 'Title + artist' },
+];
+
+/** What the overlay asks for at each step. */
+const PROMPTS: Record<'catno' | 'title' | 'artist', React.ComponentProps<typeof CameraOverlay>> = {
+  catno: { title: 'Scan the catalog number', hint: 'Fit it inside the frame, then tap the shutter', frame: FRAMES.catno },
+  title: { title: 'Scan the album title', hint: 'Fit it inside the frame, then tap the shutter', frame: FRAMES.text, step: 'Step 1 of 2' },
+  artist: { title: 'Now the artist name', hint: 'Fit it inside the frame, or skip it', frame: FRAMES.text, step: 'Step 2 of 2' },
+};
 
 const CaptureScreen: React.FC = () => {
   const cameraRef = useRef<CameraView>(null);
@@ -33,10 +46,17 @@ const CaptureScreen: React.FC = () => {
   const [torch, setTorch] = useState(false);
   const [previewLayout, setPreviewLayout] = useState<LayoutRectangle | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // titleArtist mode: which of the two shots is next.
+  const [step, setStep] = useState<'title' | 'artist'>('title');
+  const mode = useSelector((state: RootState) => state.capture.mode);
   const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
   const busy = capturing;
+  const prompt = mode === 'catno' ? PROMPTS.catno : PROMPTS[step];
+
+  // Back from the results: a title + artist scan starts again at the title.
+  useFocusEffect(useCallback(() => setStep('title'), []));
 
   // ── All callbacks MUST be declared before any early return (Rules of Hooks) ──
 
@@ -47,8 +67,9 @@ const CaptureScreen: React.FC = () => {
     try {
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.85,
-        // skipProcessing reduces latency on Android without quality loss for OCR
-        skipProcessing: Platform.OS === 'android',
+        // No skipProcessing: on Android it returns the raw sensor image (often
+        // landscape, rotation only in EXIF) with sensor dimensions, so the crop
+        // below would land on the wrong region, sideways.
       });
       if (!photo?.uri) throw new Error('No photo returned from camera.');
 
@@ -57,23 +78,45 @@ const CaptureScreen: React.FC = () => {
           ? await cropToOverlayFrame(
               { uri: photo.uri, width: photo.width, height: photo.height },
               previewLayout,
+              prompt.frame,
             )
           : photo.uri;
 
-      // Straight to the results: the label is read and searched there.
-      dispatch(scanAndSearch(finalUri));
-      navigation.navigate('Info');
+      if (mode === 'catno') {
+        // Straight to the results: the label is read and searched there.
+        dispatch(scanAndSearch(finalUri));
+        navigation.navigate('Info');
+      } else if (step === 'title') {
+        // The title is read in the background while the artist name is framed.
+        dispatch(scanTitle(finalUri));
+        setStep('artist');
+      } else {
+        dispatch(scanArtistAndSearch(finalUri));
+        navigation.navigate('Info');
+      }
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not take the photo. Try again.');
     } finally {
       setCapturing(false);
     }
-  }, [capturing, dispatch, navigation, previewLayout]);
+  }, [capturing, dispatch, navigation, previewLayout, prompt.frame, mode, step]);
 
   const handleManual = useCallback(() => {
     dispatch(startManualSearch());
     navigation.navigate('Info', { manual: true });
   }, [dispatch, navigation]);
+
+  // Second shot skipped: search with the title alone.
+  const handleSkipArtist = useCallback(() => {
+    dispatch(scanArtistAndSearch(null));
+    navigation.navigate('Info');
+  }, [dispatch, navigation]);
+
+  const handleMode = useCallback((next: ScanMode) => {
+    setStep('title');
+    setError(null);
+    dispatch(setMode(next));
+  }, [dispatch]);
 
   const handleOpenSettings = useCallback(() => {
     // On iOS: opens the app's Settings page so the user can re-enable camera.
@@ -124,17 +167,37 @@ const CaptureScreen: React.FC = () => {
   // ── Camera ready ───────────────────────────────────────────
   return (
     <View style={styles.container}>
-      <CameraView
-        ref={cameraRef}
-        style={styles.camera}
-        facing="back"
-        enableTorch={torch}
-        onLayout={(e) => setPreviewLayout(e.nativeEvent.layout)}
-      >
-        <CameraOverlay />
-      </CameraView>
+      {/* CameraView renders no children (expo-camera SDK 52+): the frame is a
+          sibling layered on top. The wrapper's layout is the preview's, which
+          cropToOverlayFrame uses to crop the photo to the frame. */}
+      <View style={styles.camera} onLayout={(e) => setPreviewLayout(e.nativeEvent.layout)}>
+        <CameraView
+          ref={cameraRef}
+          style={styles.preview}
+          facing="back"
+          enableTorch={torch}
+        />
+        <CameraOverlay title={prompt.title} hint={prompt.hint} frame={prompt.frame} step={prompt.step} />
+      </View>
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + spacing.lg }]}>
+        <View style={styles.modeSwitch} accessibilityRole="tablist">
+          {MODES.map(({ mode: m, label }) => {
+            const active = m === mode;
+            return (
+              <Pressable
+                key={m}
+                onPress={() => handleMode(m)}
+                style={[styles.modeOption, active && styles.modeOptionActive]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+              >
+                <Text style={[styles.modeLabel, active && styles.modeLabelActive]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {error && (
           <View style={styles.errorCard}>
             <Ionicons name="alert-circle" size={18} color={colors.danger} />
@@ -143,23 +206,37 @@ const CaptureScreen: React.FC = () => {
         )}
 
         <View style={styles.controlRow}>
-          <Pressable
-            style={styles.sideAction}
-            onPress={handleManual}
-            accessibilityRole="button"
-            accessibilityLabel="Enter details manually"
-          >
-            <View style={styles.sideIcon}>
-              <Ionicons name="create-outline" size={22} color={colors.text} />
-            </View>
-            <Text style={styles.sideLabel}>Type it</Text>
-          </Pressable>
+          {mode === 'titleArtist' && step === 'artist' ? (
+            <Pressable
+              style={styles.sideAction}
+              onPress={handleSkipArtist}
+              accessibilityRole="button"
+              accessibilityLabel="Skip the artist name and search the title"
+            >
+              <View style={styles.sideIcon}>
+                <Ionicons name="play-skip-forward-outline" size={22} color={colors.text} />
+              </View>
+              <Text style={styles.sideLabel}>Skip</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              style={styles.sideAction}
+              onPress={handleManual}
+              accessibilityRole="button"
+              accessibilityLabel="Enter details manually"
+            >
+              <View style={styles.sideIcon}>
+                <Ionicons name="create-outline" size={22} color={colors.text} />
+              </View>
+              <Text style={styles.sideLabel}>Type it</Text>
+            </Pressable>
+          )}
 
           <Pressable
             onPress={handleCapture}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel="Scan catalog number"
+            accessibilityLabel={prompt.title}
             style={({ pressed }) => [styles.shutter, pressed && styles.shutterPressed]}
           >
             <View style={[styles.shutterInner, busy && styles.shutterInnerBusy]}>
