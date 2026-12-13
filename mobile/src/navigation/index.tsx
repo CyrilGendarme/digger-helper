@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
@@ -8,6 +7,7 @@ import CaptureScreen from '../screens/CaptureScreen';
 import InfoScreen from '../screens/InfoScreen';
 import PlayerModal from '../screens/PlayerModal';
 import LoginScreen from '../screens/LoginScreen';
+import LaunchScreen, { LAUNCH_MIN_MS } from '../screens/LaunchScreen';
 import AppHeader from '../components/AppHeader';
 import type { RootStackParamList, AuthStackParamList } from './types';
 import type { RootState } from '../store';
@@ -32,17 +32,18 @@ const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const AppNavigator: React.FC = () => {
   const { isAuthenticated, restored } = useSelector((state: RootState) => state.auth);
 
+  const [launchShown, setLaunchShown] = useState(false);
+
   useEffect(() => {
     restoreSession();
+    const timer = setTimeout(() => setLaunchShown(true), LAUNCH_MIN_MS);
+    return () => clearTimeout(timer);
   }, []);
 
-  // Avoid flashing the passcode screen while the stored session is checked.
-  if (!restored) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.accent} />
-      </View>
-    );
+  // Launch screen first: it stays for LAUNCH_MIN_MS (a tap skips that) and
+  // until the stored session is checked, so the passcode screen never flashes.
+  if (!restored || !launchShown) {
+    return <LaunchScreen loading={launchShown} onSkip={() => setLaunchShown(true)} />;
   }
 
   return (
