@@ -123,11 +123,19 @@ const pl: Texts = {
   'settings.youtubeHelp': 'Z kluczem wyniki z YouTube odtwarzają się w aplikacji. Bez niego dostajesz link do wyszukiwania na YouTube.',
   'settings.youtubeLink': 'Jak uzyskać klucz YouTube Data API',
   'settings.noOcr': 'Ta wersja nie odczytuje tekstu ze zdjęć (Expo Go). Zainstaluj aplikację, aby skanować; wpisywanie działa tutaj.',
+  'settings.scan': 'Skanuj: {label}',
+  'settings.scanned': 'Zeskanowano: przed zapisaniem sprawdź każdy znak.',
   'settings.adPrivacy': 'Prywatność reklam',
   'settings.save': 'Zapisz',
   'settings.saveFailed': 'Nie udało się zapisać kluczy na tym telefonie. Spróbuj ponownie.',
 
   'native.cameraPermission': 'Digger Helper używa aparatu, aby odczytać numer katalogowy, tytuł lub wykonawcę wydrukowany na okładce płyty.',
+
+  'scanKey.discogs': 'Zeskanuj swój token Discogs',
+  'scanKey.youtube': 'Zeskanuj swój klucz API YouTube',
+  'scanKey.hint': 'Skieruj aparat na klucz na ekranie komputera lub na jego kod QR i naciśnij spust migawki',
+  'scanKey.notFound': 'Nie znaleziono klucza. Podejdź bliżej i utrzymaj go w ramce albo go wpisz.',
+  'scanKey.qrOnly': 'Ta wersja odczytuje tylko kody QR (Expo Go). Pokaż klucz jako kod QR albo go wpisz.',
 
   'launch.byline': 'od popuri',
   'launch.bylineLabel': 'od popuri, otwiera popuri.fm',

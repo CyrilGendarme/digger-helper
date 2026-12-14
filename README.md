@@ -17,7 +17,8 @@ camera) shoots the title, then the artist; if Discogs has nothing, YouTube is se
 - **SoundCloud and Bandcamp:** links to their search pages, opened in the browser. Neither has an
   open search API, and Bandcamp blocks automated requests.
 
-Keys are entered in the app (gear icon on the camera screen) and kept in the phone's secure storage.
+Keys are entered in the app (gear icon on the camera screen), typed or scanned from the computer
+screen or a QR code, and kept in the phone's secure storage.
 Bottom left of the camera: language, day / night theme, high contrast, and credits with more apps.
 
 **Ads:** an AdMob banner under the camera, from `@mps/mobile-ads` in the

@@ -121,12 +121,20 @@ const en = {
   'settings.youtubeHelp': 'With a key, YouTube results play in the app. Without one, you get a link to YouTube’s search.',
   'settings.youtubeLink': 'How to get a YouTube Data API key',
   'settings.noOcr': 'This build cannot read text from photos (Expo Go). Install the app build to scan; typing works here.',
+  'settings.scan': 'Scan {label}',
+  'settings.scanned': 'Scanned: check every character before saving.',
   'settings.adPrivacy': 'Ad privacy choices',
   'settings.save': 'Save',
   'settings.saveFailed': 'Could not save the keys on this phone. Try again.',
 
   // iOS / Android camera permission prompt (native, see app.config.ts).
   'native.cameraPermission': 'Digger Helper uses the camera to read the catalog number, title or artist printed on a record sleeve.',
+
+  'scanKey.discogs': 'Scan your Discogs token',
+  'scanKey.youtube': 'Scan your YouTube API key',
+  'scanKey.hint': 'Point at the key on your computer screen, or at a QR code of it, then tap the shutter',
+  'scanKey.notFound': 'No key found. Get closer and keep it inside the frame, or type it.',
+  'scanKey.qrOnly': 'This build reads QR codes only (Expo Go). Show the key as a QR code, or type it.',
 
   'launch.byline': 'by popuri',
   'launch.bylineLabel': 'by popuri, opens popuri.fm',

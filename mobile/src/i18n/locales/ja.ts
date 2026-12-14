@@ -117,11 +117,19 @@ const ja: Texts = {
   'settings.youtubeHelp': 'キーがあると、YouTube の結果をアプリ内で再生できます。キーがない場合は YouTube の検索へのリンクが表示されます。',
   'settings.youtubeLink': 'YouTube Data API キーの取得方法',
   'settings.noOcr': 'このビルドでは写真から文字を読み取れません（Expo Go）。スキャンするにはアプリ版をインストールしてください。ここでは入力のみ使えます。',
+  'settings.scan': '{label}をスキャン',
+  'settings.scanned': 'スキャン済み：保存する前に1文字ずつ確認してください。',
   'settings.adPrivacy': '広告のプライバシー設定',
   'settings.save': '保存',
   'settings.saveFailed': 'この端末にキーを保存できませんでした。もう一度お試しください。',
 
   'native.cameraPermission': 'Digger Helper はカメラを使って、レコードジャケットに印刷された品番、タイトル、アーティストを読み取ります。',
+
+  'scanKey.discogs': 'Discogs トークンをスキャン',
+  'scanKey.youtube': 'YouTube API キーをスキャン',
+  'scanKey.hint': 'パソコン画面のキー、またはその QR コードに向けて、シャッターをタップ',
+  'scanKey.notFound': 'キーが見つかりません。近づいて枠内に収めるか、入力してください。',
+  'scanKey.qrOnly': 'このビルドでは QR コードのみ読み取れます（Expo Go）。キーを QR コードで表示するか、入力してください。',
 
   'launch.byline': 'by popuri',
   'launch.bylineLabel': 'by popuri、popuri.fm を開く',

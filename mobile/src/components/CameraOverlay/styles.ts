@@ -6,11 +6,11 @@ export interface FrameSize {
   height: number;
 }
 
-/** Scan frames: a wide strip for a catalog number, taller for a title or name. */
-export const FRAMES = {
-  catno: { width: 310, height: 90 },
-  text: { width: 310, height: 140 },
-} satisfies Record<string, FrameSize>;
+/**
+ * The scan frame: one size for every scan (catalog number, title, artist, API
+ * key), so the camera view does not change between modes.
+ */
+export const SCAN_FRAME: FrameSize = { width: 310, height: 120 };
 
 const CORNER = 22;
 const CORNER_WIDTH = 3;

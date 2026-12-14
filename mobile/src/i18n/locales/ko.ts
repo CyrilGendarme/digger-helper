@@ -117,11 +117,19 @@ const ko: Texts = {
   'settings.youtubeHelp': '키가 있으면 YouTube 결과를 앱에서 재생합니다. 키가 없으면 YouTube 검색 링크가 표시됩니다.',
   'settings.youtubeLink': 'YouTube Data API 키 받는 방법',
   'settings.noOcr': '이 빌드는 사진에서 텍스트를 읽을 수 없습니다(Expo Go). 스캔하려면 앱 빌드를 설치하세요. 여기서는 입력만 가능합니다.',
+  'settings.scan': '{label} 스캔',
+  'settings.scanned': '스캔 완료: 저장하기 전에 모든 문자를 확인하세요.',
   'settings.adPrivacy': '광고 개인정보 보호 설정',
   'settings.save': '저장',
   'settings.saveFailed': '이 휴대폰에 키를 저장하지 못했습니다. 다시 시도하세요.',
 
   'native.cameraPermission': 'Digger Helper는 카메라로 음반 슬리브에 인쇄된 카탈로그 번호, 제목 또는 아티스트를 읽습니다.',
+
+  'scanKey.discogs': 'Discogs 토큰을 스캔하세요',
+  'scanKey.youtube': 'YouTube API 키를 스캔하세요',
+  'scanKey.hint': '컴퓨터 화면의 키나 키의 QR 코드를 비춘 다음 셔터를 탭하세요',
+  'scanKey.notFound': '키를 찾지 못했습니다. 더 가까이 가서 프레임 안에 맞추거나 직접 입력하세요.',
+  'scanKey.qrOnly': '이 빌드는 QR 코드만 읽을 수 있습니다(Expo Go). 키를 QR 코드로 표시하거나 직접 입력하세요.',
 
   'launch.byline': 'by popuri',
   'launch.bylineLabel': 'by popuri, popuri.fm 열기',

@@ -129,11 +129,19 @@ const ar: Texts = {
   'settings.youtubeHelp': 'مع المفتاح، تُشغَّل نتائج YouTube داخل التطبيق. ومن دونه، تحصل على رابط إلى بحث YouTube.',
   'settings.youtubeLink': 'كيفية الحصول على مفتاح YouTube Data API',
   'settings.noOcr': 'لا يمكن لهذا الإصدار قراءة النص من الصور (Expo Go). ثبّت التطبيق للمسح الضوئي؛ الكتابة تعمل هنا.',
+  'settings.scan': 'مسح {label} ضوئيًا',
+  'settings.scanned': 'تم المسح الضوئي: تحقّق من كل حرف قبل الحفظ.',
   'settings.adPrivacy': 'خيارات خصوصية الإعلانات',
   'settings.save': 'حفظ',
   'settings.saveFailed': 'تعذّر حفظ المفاتيح على هذا الهاتف. حاول مرة أخرى.',
 
   'native.cameraPermission': 'يستخدم Digger Helper الكاميرا لقراءة رقم الكتالوج أو العنوان أو اسم الفنان المطبوع على غلاف الأسطوانة.',
+
+  'scanKey.discogs': 'امسح رمز Discogs الخاص بك ضوئيًا',
+  'scanKey.youtube': 'امسح مفتاح API لـ YouTube الخاص بك ضوئيًا',
+  'scanKey.hint': 'وجّه الكاميرا إلى المفتاح على شاشة الكمبيوتر، أو إلى رمز QR الخاص به، ثم انقر على زر الالتقاط',
+  'scanKey.notFound': 'لم يتم العثور على مفتاح. اقترب وأبقه داخل الإطار، أو اكتبه.',
+  'scanKey.qrOnly': 'هذا الإصدار يقرأ رموز QR فقط (Expo Go). اعرض المفتاح كرمز QR، أو اكتبه.',
 
   'launch.byline': 'من popuri',
   'launch.bylineLabel': 'من popuri، يفتح popuri.fm',

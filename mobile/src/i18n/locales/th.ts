@@ -117,11 +117,19 @@ const th: Texts = {
   'settings.youtubeHelp': 'เมื่อมีคีย์ ผลลัพธ์จาก YouTube จะเล่นในแอป หากไม่มี คุณจะได้ลิงก์ไปยังการค้นหาของ YouTube',
   'settings.youtubeLink': 'วิธีรับคีย์ YouTube Data API',
   'settings.noOcr': 'เวอร์ชันนี้อ่านข้อความจากรูปภาพไม่ได้ (Expo Go) ติดตั้งแอปเวอร์ชันเต็มเพื่อสแกน ส่วนการพิมพ์ใช้ได้ที่นี่',
+  'settings.scan': 'สแกน{label}',
+  'settings.scanned': 'สแกนแล้ว: ตรวจสอบทุกตัวอักษรก่อนบันทึก',
   'settings.adPrivacy': 'ตัวเลือกความเป็นส่วนตัวของโฆษณา',
   'settings.save': 'บันทึก',
   'settings.saveFailed': 'บันทึกคีย์ในโทรศัพท์เครื่องนี้ไม่ได้ ลองอีกครั้ง',
 
   'native.cameraPermission': 'Digger Helper ใช้กล้องเพื่ออ่านหมายเลขแคตตาล็อก ชื่ออัลบั้ม หรือศิลปินที่พิมพ์อยู่บนปกแผ่นเสียง',
+
+  'scanKey.discogs': 'สแกนโทเค็น Discogs ของคุณ',
+  'scanKey.youtube': 'สแกนคีย์ YouTube API ของคุณ',
+  'scanKey.hint': 'เล็งไปที่คีย์บนหน้าจอคอมพิวเตอร์ หรือที่ QR code ของคีย์ แล้วแตะปุ่มชัตเตอร์',
+  'scanKey.notFound': 'ไม่พบคีย์ ขยับเข้าไปใกล้และให้อยู่ในกรอบ หรือพิมพ์เอง',
+  'scanKey.qrOnly': 'เวอร์ชันนี้อ่านได้เฉพาะ QR code (Expo Go) แสดงคีย์เป็น QR code หรือพิมพ์เอง',
 
   'launch.byline': 'by popuri',
   'launch.bylineLabel': 'by popuri เปิด popuri.fm',

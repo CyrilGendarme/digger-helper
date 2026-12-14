@@ -123,11 +123,19 @@ const cs: Texts = {
   'settings.youtubeHelp': 'S klíčem se výsledky z YouTube přehrávají v aplikaci. Bez něj dostanete odkaz na vyhledávání na YouTube.',
   'settings.youtubeLink': 'Jak získat klíč YouTube Data API',
   'settings.noOcr': 'Tato verze neumí číst text z fotek (Expo Go). Ke skenování nainstalujte aplikaci; psaní tady funguje.',
+  'settings.scan': 'Naskenovat: {label}',
+  'settings.scanned': 'Naskenováno: před uložením zkontrolujte každý znak.',
   'settings.adPrivacy': 'Ochrana soukromí u reklam',
   'settings.save': 'Uložit',
   'settings.saveFailed': 'Klíče se v tomto telefonu nepodařilo uložit. Zkuste to znovu.',
 
   'native.cameraPermission': 'Digger Helper používá fotoaparát ke čtení katalogového čísla, názvu nebo interpreta vytištěného na obalu desky.',
+
+  'scanKey.discogs': 'Naskenujte svůj token Discogs',
+  'scanKey.youtube': 'Naskenujte svůj klíč API YouTube',
+  'scanKey.hint': 'Namiřte na klíč na obrazovce počítače nebo na jeho QR kód a stiskněte spoušť',
+  'scanKey.notFound': 'Žádný klíč nenalezen. Přibližte se a udržte ho v rámečku, nebo ho napište.',
+  'scanKey.qrOnly': 'Tato verze čte jen QR kódy (Expo Go). Zobrazte klíč jako QR kód, nebo ho napište.',
 
   'launch.byline': 'od popuri',
   'launch.bylineLabel': 'od popuri, otevře popuri.fm',

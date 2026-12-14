@@ -117,11 +117,19 @@ const hu: Texts = {
   'settings.youtubeHelp': 'Kulccsal a YouTube-találatok az appban játszhatók le. Kulcs nélkül a YouTube-keresésre mutató linket kap.',
   'settings.youtubeLink': 'Hogyan szerezhet YouTube Data API-kulcsot',
   'settings.noOcr': 'Ez a verzió nem tud szöveget olvasni a fotókról (Expo Go). A beolvasáshoz telepítse az appot; a gépelés itt is működik.',
+  'settings.scan': 'Beolvasás: {label}',
+  'settings.scanned': 'Beolvasva: mentés előtt ellenőrizzen minden karaktert.',
   'settings.adPrivacy': 'Hirdetési adatvédelmi beállítások',
   'settings.save': 'Mentés',
   'settings.saveFailed': 'Nem sikerült menteni a kulcsokat ezen a telefonon. Próbálja újra.',
 
   'native.cameraPermission': 'A Digger Helper a kamerával olvassa le a lemezborítóra nyomtatott katalógusszámot, címet vagy előadót.',
+
+  'scanKey.discogs': 'Olvassa be a Discogs-tokenjét',
+  'scanKey.youtube': 'Olvassa be a YouTube API-kulcsát',
+  'scanKey.hint': 'Irányítsa a kamerát a számítógép képernyőjén lévő kulcsra vagy annak QR-kódjára, majd koppintson az exponálógombra',
+  'scanKey.notFound': 'Nem található kulcs. Menjen közelebb, és tartsa a keretben, vagy gépelje be.',
+  'scanKey.qrOnly': 'Ez a verzió csak QR-kódokat olvas (Expo Go). Jelenítse meg a kulcsot QR-kódként, vagy gépelje be.',
 
   'launch.byline': 'készítette: popuri',
   'launch.bylineLabel': 'készítette: popuri, megnyitja a popuri.fm oldalt',

@@ -120,11 +120,19 @@ const ro: Texts = {
   'settings.youtubeHelp': 'Cu o cheie, rezultatele YouTube se redau în aplicație. Fără cheie, primiți un link către căutarea YouTube.',
   'settings.youtubeLink': 'Cum obțineți o cheie YouTube Data API',
   'settings.noOcr': 'Această versiune nu poate citi text din fotografii (Expo Go). Instalați aplicația pentru a scana; introducerea manuală funcționează aici.',
+  'settings.scan': 'Scanați: {label}',
+  'settings.scanned': 'Scanat: verificați fiecare caracter înainte de a salva.',
   'settings.adPrivacy': 'Confidențialitatea reclamelor',
   'settings.save': 'Salvați',
   'settings.saveFailed': 'Cheile nu au putut fi salvate pe acest telefon. Încercați din nou.',
 
   'native.cameraPermission': 'Digger Helper folosește camera pentru a citi numărul de catalog, titlul sau artistul tipărit pe coperta unui disc.',
+
+  'scanKey.discogs': 'Scanați tokenul Discogs',
+  'scanKey.youtube': 'Scanați cheia API YouTube',
+  'scanKey.hint': 'Îndreptați camera spre cheia de pe ecranul computerului sau spre codul QR al acesteia, apoi atingeți declanșatorul',
+  'scanKey.notFound': 'Nu s-a găsit nicio cheie. Apropiați-vă și păstrați-o în cadru sau introduceți-o.',
+  'scanKey.qrOnly': 'Această versiune citește doar coduri QR (Expo Go). Afișați cheia ca un cod QR sau introduceți-o.',
 
   'launch.byline': 'de popuri',
   'launch.bylineLabel': 'de popuri, deschide popuri.fm',

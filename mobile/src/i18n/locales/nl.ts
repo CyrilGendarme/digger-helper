@@ -117,11 +117,19 @@ const nl: Texts = {
   'settings.youtubeHelp': 'Met een sleutel spelen YouTube-resultaten in de app af. Zonder sleutel krijg je een link naar de zoekfunctie van YouTube.',
   'settings.youtubeLink': 'Zo krijg je een YouTube Data API-sleutel',
   'settings.noOcr': 'Deze versie kan geen tekst uit foto’s lezen (Expo Go). Installeer de app om te scannen; typen werkt hier wel.',
+  'settings.scan': 'Scan {label}',
+  'settings.scanned': 'Gescand: controleer elk teken voordat je bewaart.',
   'settings.adPrivacy': 'Privacykeuzes voor advertenties',
   'settings.save': 'Bewaar',
   'settings.saveFailed': 'Kan de sleutels niet op deze telefoon bewaren. Probeer het opnieuw.',
 
   'native.cameraPermission': 'Digger Helper gebruikt de camera om het catalogusnummer, de titel of de artiest op een platenhoes te lezen.',
+
+  'scanKey.discogs': 'Scan je Discogs-token',
+  'scanKey.youtube': 'Scan je YouTube-API-sleutel',
+  'scanKey.hint': 'Richt op de sleutel op je computerscherm, of op een QR-code ervan, en tik op de ontspanknop',
+  'scanKey.notFound': 'Geen sleutel gevonden. Kom dichterbij en houd hem binnen het kader, of typ hem.',
+  'scanKey.qrOnly': 'Deze versie leest alleen QR-codes (Expo Go). Toon de sleutel als QR-code, of typ hem.',
 
   'launch.byline': 'door popuri',
   'launch.bylineLabel': 'door popuri, opent popuri.fm',

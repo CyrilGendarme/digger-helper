@@ -117,11 +117,19 @@ const fil: Texts = {
   'settings.youtubeHelp': 'Kapag may key, nagpe-play sa app ang mga resulta sa YouTube. Kapag wala, makakakuha ka ng link sa paghahanap sa YouTube.',
   'settings.youtubeLink': 'Paano kumuha ng YouTube Data API key',
   'settings.noOcr': 'Hindi nakakabasa ng text mula sa larawan ang build na ito (Expo Go). I-install ang app build para mag-scan; gumagana rito ang pag-type.',
+  'settings.scan': 'I-scan ang {label}',
+  'settings.scanned': 'Na-scan: suriin ang bawat character bago mag-save.',
   'settings.adPrivacy': 'Mga pagpipilian sa privacy ng ad',
   'settings.save': 'I-save',
   'settings.saveFailed': 'Hindi ma-save ang mga key sa teleponong ito. Subukan ulit.',
 
   'native.cameraPermission': 'Ginagamit ng Digger Helper ang camera para basahin ang catalog number, pamagat o artist na nakalimbag sa sleeve ng plaka.',
+
+  'scanKey.discogs': 'I-scan ang iyong Discogs token',
+  'scanKey.youtube': 'I-scan ang iyong YouTube API key',
+  'scanKey.hint': 'Itutok sa key sa screen ng iyong computer, o sa QR code nito, saka i-tap ang shutter',
+  'scanKey.notFound': 'Walang nahanap na key. Lumapit pa at panatilihin ito sa loob ng frame, o i-type ito.',
+  'scanKey.qrOnly': 'QR code lang ang nababasa ng build na ito (Expo Go). Ipakita ang key bilang QR code, o i-type ito.',
 
   'launch.byline': 'ni popuri',
   'launch.bylineLabel': 'ni popuri, binubuksan ang popuri.fm',

@@ -120,11 +120,19 @@ const hr: Texts = {
   'settings.youtubeHelp': 'S ključem se YouTube rezultati reproduciraju u aplikaciji. Bez njega dobivate poveznicu na YouTube pretragu.',
   'settings.youtubeLink': 'Kako nabaviti YouTube Data API ključ',
   'settings.noOcr': 'Ova verzija ne može čitati tekst s fotografija (Expo Go). Instalirajte aplikaciju za skeniranje; upisivanje ovdje radi.',
+  'settings.scan': 'Skeniraj: {label}',
+  'settings.scanned': 'Skenirano: provjerite svaki znak prije spremanja.',
   'settings.adPrivacy': 'Privatnost oglasa',
   'settings.save': 'Spremi',
   'settings.saveFailed': 'Spremanje ključeva na ovaj telefon nije uspjelo. Pokušajte ponovno.',
 
   'native.cameraPermission': 'Digger Helper koristi kameru za čitanje kataloškog broja, naslova ili izvođača otisnutog na omotu ploče.',
+
+  'scanKey.discogs': 'Skenirajte svoj Discogs token',
+  'scanKey.youtube': 'Skenirajte svoj YouTube API ključ',
+  'scanKey.hint': 'Usmjerite kameru na ključ na zaslonu računala ili na njegov QR kod, zatim dodirnite okidač',
+  'scanKey.notFound': 'Ključ nije pronađen. Približite se i držite ga unutar okvira ili ga upišite.',
+  'scanKey.qrOnly': 'Ova verzija čita samo QR kodove (Expo Go). Prikažite ključ kao QR kod ili ga upišite.',
 
   'launch.byline': 'autor: popuri',
   'launch.bylineLabel': 'autor: popuri, otvara popuri.fm',

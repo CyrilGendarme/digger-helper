@@ -117,11 +117,19 @@ const fa: Texts = {
   'settings.youtubeHelp': 'با کلید، نتایج YouTube در خود برنامه پخش می‌شوند. بدون آن، پیوندی به جستجوی YouTube دریافت می‌کنید.',
   'settings.youtubeLink': 'نحوه دریافت کلید YouTube Data API',
   'settings.noOcr': 'این نسخه نمی‌تواند متن را از عکس بخواند (Expo Go). برای اسکن، برنامه را نصب کنید؛ تایپ کردن اینجا کار می‌کند.',
+  'settings.scan': 'اسکن {label}',
+  'settings.scanned': 'اسکن شد: پیش از ذخیره، همه نویسه‌ها را بررسی کنید.',
   'settings.adPrivacy': 'انتخاب‌های حریم خصوصی تبلیغات',
   'settings.save': 'ذخیره',
   'settings.saveFailed': 'ذخیره کلیدها روی این تلفن ممکن نشد. دوباره امتحان کنید.',
 
   'native.cameraPermission': 'Digger Helper از دوربین برای خواندن شماره کاتالوگ، عنوان یا نام هنرمندِ چاپ‌شده روی جلد صفحه استفاده می‌کند.',
+
+  'scanKey.discogs': 'توکن Discogs خود را اسکن کنید',
+  'scanKey.youtube': 'کلید API خود برای YouTube را اسکن کنید',
+  'scanKey.hint': 'دوربین را به سمت کلید روی صفحه رایانه یا کد QR آن بگیرید، سپس دکمه شاتر را بزنید',
+  'scanKey.notFound': 'کلیدی پیدا نشد. نزدیک‌تر شوید و آن را داخل کادر نگه دارید، یا آن را تایپ کنید.',
+  'scanKey.qrOnly': 'این نسخه فقط کد QR می‌خواند (Expo Go). کلید را به صورت کد QR نشان دهید، یا آن را تایپ کنید.',
 
   'launch.byline': 'از popuri',
   'launch.bylineLabel': 'از popuri، popuri.fm را باز می‌کند',

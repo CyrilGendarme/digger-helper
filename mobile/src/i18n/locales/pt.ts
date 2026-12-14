@@ -120,11 +120,19 @@ const pt: Texts = {
   'settings.youtubeHelp': 'Com uma chave, os resultados do YouTube tocam no app. Sem ela, você recebe um link para a busca do YouTube.',
   'settings.youtubeLink': 'Como obter uma chave da YouTube Data API',
   'settings.noOcr': 'Esta versão não consegue ler texto de fotos (Expo Go). Instale o app para escanear; aqui você pode digitar.',
+  'settings.scan': 'Escanear {label}',
+  'settings.scanned': 'Escaneado: confira cada caractere antes de salvar.',
   'settings.adPrivacy': 'Privacidade dos anúncios',
   'settings.save': 'Salvar',
   'settings.saveFailed': 'Não foi possível salvar as chaves neste celular. Tente de novo.',
 
   'native.cameraPermission': 'O Digger Helper usa a câmera para ler o número de catálogo, o título ou o artista impresso na capa de um disco.',
+
+  'scanKey.discogs': 'Escaneie seu token do Discogs',
+  'scanKey.youtube': 'Escaneie sua chave de API do YouTube',
+  'scanKey.hint': 'Aponte para a chave na tela do computador, ou para um QR code dela, e toque no obturador',
+  'scanKey.notFound': 'Nenhuma chave encontrada. Chegue mais perto e mantenha-a dentro da moldura, ou digite-a.',
+  'scanKey.qrOnly': 'Esta versão só lê QR codes (Expo Go). Mostre a chave como QR code, ou digite-a.',
 
   'launch.byline': 'por popuri',
   'launch.bylineLabel': 'por popuri, abre popuri.fm',

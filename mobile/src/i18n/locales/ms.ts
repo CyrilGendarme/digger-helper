@@ -117,11 +117,19 @@ const ms: Texts = {
   'settings.youtubeHelp': 'Dengan kunci, hasil YouTube dimainkan dalam apl. Tanpa kunci, anda mendapat pautan ke carian YouTube.',
   'settings.youtubeLink': 'Cara mendapatkan kunci YouTube Data API',
   'settings.noOcr': 'Binaan ini tidak dapat membaca teks daripada foto (Expo Go). Pasang binaan apl untuk mengimbas; menaip boleh digunakan di sini.',
+  'settings.scan': 'Imbas {label}',
+  'settings.scanned': 'Diimbas: semak setiap aksara sebelum menyimpan.',
   'settings.adPrivacy': 'Pilihan privasi iklan',
   'settings.save': 'Simpan',
   'settings.saveFailed': 'Tidak dapat menyimpan kunci pada telefon ini. Cuba lagi.',
 
   'native.cameraPermission': 'Digger Helper menggunakan kamera untuk membaca nombor katalog, tajuk atau artis yang dicetak pada sampul piring hitam.',
+
+  'scanKey.discogs': 'Imbas token Discogs anda',
+  'scanKey.youtube': 'Imbas kunci API YouTube anda',
+  'scanKey.hint': 'Halakan pada kunci di skrin komputer anda, atau pada kod QR-nya, kemudian ketik butang rana',
+  'scanKey.notFound': 'Tiada kunci ditemui. Dekatkan dan pastikan ia dalam bingkai, atau taipkannya.',
+  'scanKey.qrOnly': 'Binaan ini hanya membaca kod QR (Expo Go). Tunjukkan kunci sebagai kod QR, atau taipkannya.',
 
   'launch.byline': 'oleh popuri',
   'launch.bylineLabel': 'oleh popuri, membuka popuri.fm',

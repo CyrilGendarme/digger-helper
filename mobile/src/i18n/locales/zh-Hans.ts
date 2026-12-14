@@ -117,11 +117,19 @@ const zhHans: Texts = {
   'settings.youtubeHelp': '有密钥时，YouTube 结果可在应用内播放。没有密钥时，会显示 YouTube 搜索链接。',
   'settings.youtubeLink': '如何获取 YouTube Data API 密钥',
   'settings.noOcr': '此版本无法从照片中读取文字（Expo Go）。请安装应用版本进行扫描；这里可以手动输入。',
+  'settings.scan': '扫描{label}',
+  'settings.scanned': '已扫描：保存前请逐个核对每个字符。',
   'settings.adPrivacy': '广告隐私选项',
   'settings.save': '保存',
   'settings.saveFailed': '无法在这部手机上保存密钥。请重试。',
 
   'native.cameraPermission': 'Digger Helper 使用相机读取印在唱片封套上的目录编号、标题或艺人。',
+
+  'scanKey.discogs': '扫描 Discogs 令牌',
+  'scanKey.youtube': '扫描 YouTube API 密钥',
+  'scanKey.hint': '对准电脑屏幕上的密钥或它的 QR 码，然后轻点快门',
+  'scanKey.notFound': '未找到密钥。请靠近一些并保持在框内，或手动输入。',
+  'scanKey.qrOnly': '此版本只能读取 QR 码（Expo Go）。请将密钥显示为 QR 码，或手动输入。',
 
   'launch.byline': 'by popuri',
   'launch.bylineLabel': 'by popuri，打开 popuri.fm',

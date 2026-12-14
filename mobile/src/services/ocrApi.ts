@@ -144,6 +144,13 @@ async function read(image: Prepared, kind: OcrKind): Promise<{ readings: Reading
   return { readings: readingsFromText(text, image.height, kind), raw: text.text };
 }
 
+/** All the text in an image, line by line, as read (for API keys, not records). */
+export async function readLines(imageUri: string): Promise<string[]> {
+  if (!mlkit) throw new OcrUnavailable();
+  const text = await mlkit.recognizeText(imageUri);
+  return text.blocks.flatMap((block) => block.lines.map((line) => line.text));
+}
+
 const topScore = (readings: Reading[], kind: OcrKind) => scoreReadings([readings], kind)[0]?.[0] ?? 0;
 
 /**

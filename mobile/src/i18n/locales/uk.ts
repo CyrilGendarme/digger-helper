@@ -123,11 +123,19 @@ const uk: Texts = {
   'settings.youtubeHelp': 'З ключем результати YouTube відтворюються в застосунку. Без нього ви отримаєте посилання на пошук YouTube.',
   'settings.youtubeLink': 'Як отримати ключ YouTube Data API',
   'settings.noOcr': 'Ця збірка не читає текст із фото (Expo Go). Установіть застосунок, щоб сканувати; ручне введення тут працює.',
+  'settings.scan': 'Сканувати: {label}',
+  'settings.scanned': 'Відскановано: перевірте кожен символ перед збереженням.',
   'settings.adPrivacy': 'Конфіденційність реклами',
   'settings.save': 'Зберегти',
   'settings.saveFailed': 'Не вдалося зберегти ключі на цьому телефоні. Спробуйте ще раз.',
 
   'native.cameraPermission': 'Digger Helper використовує камеру, щоб прочитати каталожний номер, назву або виконавця, надруковані на обкладинці платівки.',
+
+  'scanKey.discogs': 'Відскануйте свій токен Discogs',
+  'scanKey.youtube': 'Відскануйте свій ключ API YouTube',
+  'scanKey.hint': 'Наведіть камеру на ключ на екрані комп’ютера або на його QR-код і натисніть кнопку зйомки',
+  'scanKey.notFound': 'Ключ не знайдено. Підійдіть ближче й тримайте його в рамці або введіть вручну.',
+  'scanKey.qrOnly': 'Ця збірка читає лише QR-коди (Expo Go). Покажіть ключ як QR-код або введіть вручну.',
 
   'launch.byline': 'від popuri',
   'launch.bylineLabel': 'від popuri, відкриває popuri.fm',

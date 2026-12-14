@@ -117,11 +117,19 @@ const hi: Texts = {
   'settings.youtubeHelp': 'कुंजी होने पर YouTube के नतीजे ऐप में ही चलते हैं। कुंजी के बिना आपको YouTube खोज का लिंक मिलता है।',
   'settings.youtubeLink': 'YouTube Data API कुंजी कैसे पाएं',
   'settings.noOcr': 'यह बिल्ड फ़ोटो से टेक्स्ट नहीं पढ़ सकता (Expo Go)। स्कैन करने के लिए ऐप इंस्टॉल करें; टाइप करना यहां काम करता है।',
+  'settings.scan': '{label} स्कैन करें',
+  'settings.scanned': 'स्कैन हो गया: सेव करने से पहले हर अक्षर जांच लें।',
   'settings.adPrivacy': 'विज्ञापन से जुड़ी निजता के विकल्प',
   'settings.save': 'सेव करें',
   'settings.saveFailed': 'इस फ़ोन पर कुंजियां सेव नहीं हो सकीं। फिर से कोशिश करें।',
 
   'native.cameraPermission': 'Digger Helper रिकॉर्ड के कवर पर छपा कैटलॉग नंबर, शीर्षक या कलाकार का नाम पढ़ने के लिए कैमरे का इस्तेमाल करता है।',
+
+  'scanKey.discogs': 'अपना Discogs टोकन स्कैन करें',
+  'scanKey.youtube': 'अपनी YouTube API कुंजी स्कैन करें',
+  'scanKey.hint': 'कंप्यूटर स्क्रीन पर दिख रही कुंजी या उसके QR कोड की ओर कैमरा रखें, फिर शटर पर टैप करें',
+  'scanKey.notFound': 'कोई कुंजी नहीं मिली। पास आएं और उसे फ़्रेम के अंदर रखें, या टाइप करें।',
+  'scanKey.qrOnly': 'यह बिल्ड सिर्फ़ QR कोड पढ़ता है (Expo Go)। कुंजी को QR कोड के रूप में दिखाएं, या टाइप करें।',
 
   'launch.byline': 'popuri की ओर से',
   'launch.bylineLabel': 'popuri की ओर से, popuri.fm खोलता है',

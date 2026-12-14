@@ -19,7 +19,7 @@ import { AdBanner } from '@mps/mobile-ads';
 import Button from '../../components/Button';
 import CameraOverlay from '../../components/CameraOverlay';
 import QuickSettings from '../../components/QuickSettings';
-import { FRAMES } from '../../components/CameraOverlay/styles';
+import { SCAN_FRAME } from '../../components/CameraOverlay/styles';
 import type { AppDispatch, RootState } from '../../store';
 import { scanAndSearch, scanArtistAndSearch, scanTitle, startManualSearch } from '../../store/scan';
 import { setMode, type ScanMode } from '../../store/slices/captureSlice';
@@ -41,11 +41,11 @@ const MODES: { mode: ScanMode; label: TextKey }[] = [
 function promptFor(step: 'catno' | 'title' | 'artist'): React.ComponentProps<typeof CameraOverlay> {
   switch (step) {
     case 'catno':
-      return { title: t('prompt.catno'), hint: t('prompt.hint'), frame: FRAMES.catno };
+      return { title: t('prompt.catno'), hint: t('prompt.hint'), frame: SCAN_FRAME };
     case 'title':
-      return { title: t('prompt.title'), hint: t('prompt.hint'), frame: FRAMES.text, step: t('prompt.step', { n: 1 }) };
+      return { title: t('prompt.title'), hint: t('prompt.hint'), frame: SCAN_FRAME, step: t('prompt.step', { n: 1 }) };
     case 'artist':
-      return { title: t('prompt.artist'), hint: t('prompt.artistHint'), frame: FRAMES.text, step: t('prompt.step', { n: 2 }) };
+      return { title: t('prompt.artist'), hint: t('prompt.artistHint'), frame: SCAN_FRAME, step: t('prompt.step', { n: 2 }) };
   }
 }
 

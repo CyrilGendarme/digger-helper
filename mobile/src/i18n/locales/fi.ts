@@ -117,11 +117,19 @@ const fi: Texts = {
   'settings.youtubeHelp': 'Avaimella YouTube-tulokset toistuvat sovelluksessa. Ilman sitä saat linkin YouTuben hakuun.',
   'settings.youtubeLink': 'Näin saat YouTube Data API -avaimen',
   'settings.noOcr': 'Tämä versio ei voi lukea tekstiä kuvista (Expo Go). Asenna sovellus skannataksesi; kirjoittaminen toimii täällä.',
+  'settings.scan': 'Skannaa {label}',
+  'settings.scanned': 'Skannattu: tarkista jokainen merkki ennen tallennusta.',
   'settings.adPrivacy': 'Mainosten tietosuojavalinnat',
   'settings.save': 'Tallenna',
   'settings.saveFailed': 'Avaimia ei voitu tallentaa tähän puhelimeen. Yritä uudelleen.',
 
   'native.cameraPermission': 'Digger Helper lukee kameralla levyn kanteen painetun luettelonumeron, nimen tai artistin.',
+
+  'scanKey.discogs': 'Skannaa Discogs-tunnuksesi',
+  'scanKey.youtube': 'Skannaa YouTube-API-avaimesi',
+  'scanKey.hint': 'Osoita tietokoneen näytöllä näkyvää avainta tai sen QR-koodia ja napauta laukaisinta',
+  'scanKey.notFound': 'Avainta ei löytynyt. Mene lähemmäs ja pidä se kehyksen sisällä, tai kirjoita se.',
+  'scanKey.qrOnly': 'Tämä versio lukee vain QR-koodeja (Expo Go). Näytä avain QR-koodina tai kirjoita se.',
 
   'launch.byline': 'tekijä: popuri',
   'launch.bylineLabel': 'tekijä: popuri, avaa popuri.fm',

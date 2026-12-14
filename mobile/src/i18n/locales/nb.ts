@@ -117,11 +117,19 @@ const nb: Texts = {
   'settings.youtubeHelp': 'Med en nøkkel spilles YouTube-resultater i appen. Uten får du en lenke til YouTube-søket.',
   'settings.youtubeLink': 'Slik får du en YouTube Data API-nøkkel',
   'settings.noOcr': 'Denne versjonen kan ikke lese tekst fra bilder (Expo Go). Installer appen for å skanne; du kan skrive her.',
+  'settings.scan': 'Skann {label}',
+  'settings.scanned': 'Skannet: sjekk hvert tegn før du lagrer.',
   'settings.adPrivacy': 'Personvernvalg for annonser',
   'settings.save': 'Lagre',
   'settings.saveFailed': 'Kunne ikke lagre nøklene på denne telefonen. Prøv igjen.',
 
   'native.cameraPermission': 'Digger Helper bruker kameraet til å lese katalognummeret, tittelen eller artisten på et plateomslag.',
+
+  'scanKey.discogs': 'Skann din Discogs-token',
+  'scanKey.youtube': 'Skann din YouTube-API-nøkkel',
+  'scanKey.hint': 'Rett kameraet mot nøkkelen på dataskjermen, eller mot en QR-kode av den, og trykk på utløseren',
+  'scanKey.notFound': 'Fant ingen nøkkel. Gå nærmere og hold den innenfor rammen, eller skriv den inn.',
+  'scanKey.qrOnly': 'Denne versjonen leser bare QR-koder (Expo Go). Vis nøkkelen som en QR-kode, eller skriv den inn.',
 
   'launch.byline': 'av popuri',
   'launch.bylineLabel': 'av popuri, åpner popuri.fm',

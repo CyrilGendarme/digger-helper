@@ -120,11 +120,19 @@ const he: Texts = {
   'settings.youtubeHelp': 'עם מפתח, תוצאות YouTube מופעלות באפליקציה. בלי מפתח, מקבלים קישור לחיפוש של YouTube.',
   'settings.youtubeLink': 'איך מקבלים מפתח YouTube Data API',
   'settings.noOcr': 'הגרסה הזו לא יכולה לקרוא טקסט מתמונות (Expo Go). התקינו את האפליקציה כדי לסרוק; הקלדה עובדת כאן.',
+  'settings.scan': 'סריקת {label}',
+  'settings.scanned': 'נסרק: בדקו כל תו לפני השמירה.',
   'settings.adPrivacy': 'הגדרות פרטיות למודעות',
   'settings.save': 'שמירה',
   'settings.saveFailed': 'לא ניתן לשמור את המפתחות בטלפון הזה. נסו שוב.',
 
   'native.cameraPermission': 'Digger Helper משתמשת במצלמה כדי לקרוא את מספר הקטלוג, השם או האמן המודפסים על עטיפת התקליט.',
+
+  'scanKey.discogs': 'סרקו את אסימון ה-Discogs שלכם',
+  'scanKey.youtube': 'סרקו את מפתח ה-API של YouTube שלכם',
+  'scanKey.hint': 'כוונו אל המפתח שעל מסך המחשב, או אל קוד ה-QR שלו, והקישו על כפתור הצילום',
+  'scanKey.notFound': 'לא נמצא מפתח. התקרבו ושמרו אותו בתוך המסגרת, או הקלידו אותו.',
+  'scanKey.qrOnly': 'הגרסה הזו קוראת רק קודי QR (Expo Go). הציגו את המפתח כקוד QR, או הקלידו אותו.',
 
   'launch.byline': 'מאת popuri',
   'launch.bylineLabel': 'מאת popuri, פותח את popuri.fm',

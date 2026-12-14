@@ -117,11 +117,19 @@ const ur: Texts = {
   'settings.youtubeHelp': 'کلید کے ساتھ، YouTube کے نتائج ایپ میں ہی چلتے ہیں۔ اس کے بغیر، آپ کو YouTube کی تلاش کا لنک ملتا ہے۔',
   'settings.youtubeLink': 'YouTube Data API کلید کیسے حاصل کریں',
   'settings.noOcr': 'یہ ورژن تصاویر سے متن نہیں پڑھ سکتا (Expo Go)۔ اسکین کرنے کے لیے ایپ انسٹال کریں؛ ٹائپنگ یہاں کام کرتی ہے۔',
+  'settings.scan': '{label} اسکین کریں',
+  'settings.scanned': 'اسکین ہو گیا: محفوظ کرنے سے پہلے ہر حرف چیک کریں۔',
   'settings.adPrivacy': 'اشتہارات کی رازداری کے انتخابات',
   'settings.save': 'محفوظ کریں',
   'settings.saveFailed': 'اس فون پر کلیدیں محفوظ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔',
 
   'native.cameraPermission': 'Digger Helper ریکارڈ کے کور پر چھپا کیٹلاگ نمبر، عنوان یا فنکار کا نام پڑھنے کے لیے کیمرا استعمال کرتا ہے۔',
+
+  'scanKey.discogs': 'اپنا Discogs ٹوکن اسکین کریں',
+  'scanKey.youtube': 'اپنی YouTube API کلید اسکین کریں',
+  'scanKey.hint': 'کمپیوٹر اسکرین پر موجود کلید یا اس کے QR کوڈ کی طرف کیمرا کریں، پھر شٹر پر تھپتھپائیں',
+  'scanKey.notFound': 'کوئی کلید نہیں ملی۔ قریب جائیں اور اسے فریم کے اندر رکھیں، یا ٹائپ کریں۔',
+  'scanKey.qrOnly': 'یہ ورژن صرف QR کوڈ پڑھتا ہے (Expo Go)۔ کلید کو QR کوڈ کے طور پر دکھائیں، یا ٹائپ کریں۔',
 
   'launch.byline': 'popuri کی جانب سے',
   'launch.bylineLabel': 'popuri کی جانب سے، popuri.fm کھولتا ہے',

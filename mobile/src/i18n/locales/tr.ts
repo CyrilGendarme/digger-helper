@@ -117,11 +117,19 @@ const tr: Texts = {
   'settings.youtubeHelp': 'Anahtar varsa YouTube sonuçları uygulamada oynatılır. Anahtar yoksa YouTube aramasına giden bir bağlantı alırsınız.',
   'settings.youtubeLink': 'YouTube Data API anahtarı nasıl alınır',
   'settings.noOcr': 'Bu sürüm fotoğraflardaki metni okuyamaz (Expo Go). Taramak için uygulamayı yükleyin; burada yazarak arayabilirsiniz.',
+  'settings.scan': 'Tara: {label}',
+  'settings.scanned': 'Tarandı: kaydetmeden önce her karakteri kontrol edin.',
   'settings.adPrivacy': 'Reklam gizliliği seçenekleri',
   'settings.save': 'Kaydet',
   'settings.saveFailed': 'Anahtarlar bu telefona kaydedilemedi. Tekrar deneyin.',
 
   'native.cameraPermission': 'Digger Helper, plak kapağında basılı katalog numarasını, albüm adını veya sanatçıyı okumak için kamerayı kullanır.',
+
+  'scanKey.discogs': 'Discogs jetonunuzu tarayın',
+  'scanKey.youtube': 'YouTube API anahtarınızı tarayın',
+  'scanKey.hint': 'Bilgisayar ekranınızdaki anahtara veya onun QR koduna doğrultun, ardından deklanşöre dokunun',
+  'scanKey.notFound': 'Anahtar bulunamadı. Yaklaşın ve çerçevenin içinde tutun ya da yazın.',
+  'scanKey.qrOnly': 'Bu sürüm yalnızca QR kodlarını okur (Expo Go). Anahtarı QR kodu olarak gösterin ya da yazın.',
 
   'launch.byline': 'popuri’den',
   'launch.bylineLabel': 'popuri’den, popuri.fm’i açar',

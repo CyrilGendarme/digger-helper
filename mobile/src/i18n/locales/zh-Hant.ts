@@ -117,11 +117,19 @@ const zhHant: Texts = {
   'settings.youtubeHelp': '有金鑰時，YouTube 結果可在 App 內播放。沒有金鑰時，會顯示 YouTube 搜尋連結。',
   'settings.youtubeLink': '如何取得 YouTube Data API 金鑰',
   'settings.noOcr': '此版本無法從照片讀取文字（Expo Go）。請安裝 App 版本進行掃描；這裡可以手動輸入。',
+  'settings.scan': '掃描{label}',
+  'settings.scanned': '已掃描：儲存前請逐一核對每個字元。',
   'settings.adPrivacy': '廣告隱私權選項',
   'settings.save': '儲存',
   'settings.saveFailed': '無法在這支手機上儲存金鑰。請再試一次。',
 
   'native.cameraPermission': 'Digger Helper 會使用相機讀取印在唱片封套上的型錄編號、標題或藝人。',
+
+  'scanKey.discogs': '掃描 Discogs 權杖',
+  'scanKey.youtube': '掃描 YouTube API 金鑰',
+  'scanKey.hint': '對準電腦螢幕上的金鑰或它的 QR 碼，然後點一下快門',
+  'scanKey.notFound': '找不到金鑰。請靠近一點並保持在框內，或手動輸入。',
+  'scanKey.qrOnly': '此版本只能讀取 QR 碼（Expo Go）。請將金鑰顯示為 QR 碼，或手動輸入。',
 
   'launch.byline': 'by popuri',
   'launch.bylineLabel': 'by popuri，開啟 popuri.fm',

@@ -9,6 +9,7 @@ import PlayerModal from '../screens/PlayerModal';
 import SettingsScreen from '../screens/SettingsScreen';
 import AboutScreen from '../screens/AboutScreen';
 import LanguageScreen from '../screens/LanguageScreen';
+import ScanKeyScreen from '../screens/ScanKeyScreen';
 import LaunchScreen, { LAUNCH_MIN_MS } from '../screens/LaunchScreen';
 import AppHeader from '../components/AppHeader';
 import type { RootStackParamList } from './types';
@@ -86,6 +87,7 @@ const AppNavigator: React.FC = () => {
         <AppStack.Screen name="Info" component={InfoScreen} options={{ title: t('nav.results') }} />
         <AppStack.Screen name="Settings" component={SettingsScreen} options={{ title: t('nav.settings') }} />
         <AppStack.Screen name="About" component={AboutScreen} options={{ title: t('nav.about') }} />
+        <AppStack.Screen name="ScanKey" component={ScanKeyScreen} options={{ headerShown: false }} />
         <AppStack.Screen name="Language" component={LanguageScreen} options={{ title: t('nav.language') }} />
         <AppStack.Screen
           name="Player"

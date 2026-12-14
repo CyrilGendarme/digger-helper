@@ -117,11 +117,19 @@ const vi: Texts = {
   'settings.youtubeHelp': 'Có khóa, kết quả YouTube sẽ phát ngay trong ứng dụng. Không có khóa, bạn sẽ nhận liên kết đến trang tìm kiếm của YouTube.',
   'settings.youtubeLink': 'Cách lấy khóa YouTube Data API',
   'settings.noOcr': 'Bản dựng này không đọc được chữ từ ảnh (Expo Go). Cài bản ứng dụng để quét; ở đây vẫn nhập tay được.',
+  'settings.scan': 'Quét {label}',
+  'settings.scanned': 'Đã quét: hãy kiểm tra từng ký tự trước khi lưu.',
   'settings.adPrivacy': 'Lựa chọn quyền riêng tư cho quảng cáo',
   'settings.save': 'Lưu',
   'settings.saveFailed': 'Không lưu được khóa trên điện thoại này. Hãy thử lại.',
 
   'native.cameraPermission': 'Digger Helper dùng máy ảnh để đọc số catalog, tên album hoặc nghệ sĩ in trên bìa đĩa.',
+
+  'scanKey.discogs': 'Quét token Discogs của bạn',
+  'scanKey.youtube': 'Quét khóa API YouTube của bạn',
+  'scanKey.hint': 'Hướng vào khóa trên màn hình máy tính, hoặc vào mã QR của khóa, rồi chạm nút chụp',
+  'scanKey.notFound': 'Không tìm thấy khóa. Hãy lại gần hơn và giữ trong khung, hoặc tự nhập.',
+  'scanKey.qrOnly': 'Bản dựng này chỉ đọc được mã QR (Expo Go). Hãy hiện khóa dưới dạng mã QR, hoặc tự nhập.',
 
   'launch.byline': 'bởi popuri',
   'launch.bylineLabel': 'bởi popuri, mở popuri.fm',

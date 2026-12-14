@@ -117,11 +117,19 @@ const bn: Texts = {
   'settings.youtubeHelp': 'কী থাকলে YouTube-এর ফলাফল অ্যাপেই চলে। না থাকলে YouTube সার্চের একটি লিংক পাবেন।',
   'settings.youtubeLink': 'YouTube Data API কী কীভাবে পাবেন',
   'settings.noOcr': 'এই বিল্ড ছবি থেকে লেখা পড়তে পারে না (Expo Go)। স্ক্যান করতে অ্যাপটি ইনস্টল করুন; এখানে টাইপ করা যায়।',
+  'settings.scan': '{label} স্ক্যান করুন',
+  'settings.scanned': 'স্ক্যান হয়েছে: সেভ করার আগে প্রতিটি অক্ষর মিলিয়ে দেখুন।',
   'settings.adPrivacy': 'বিজ্ঞাপনের গোপনীয়তা বিকল্প',
   'settings.save': 'সেভ করুন',
   'settings.saveFailed': 'এই ফোনে কী-গুলো সেভ করা যায়নি। আবার চেষ্টা করুন।',
 
   'native.cameraPermission': 'রেকর্ডের কভারে ছাপা ক্যাটালগ নম্বর, শিরোনাম বা শিল্পীর নাম পড়তে Digger Helper ক্যামেরা ব্যবহার করে।',
+
+  'scanKey.discogs': 'আপনার Discogs টোকেন স্ক্যান করুন',
+  'scanKey.youtube': 'আপনার YouTube API কী স্ক্যান করুন',
+  'scanKey.hint': 'কম্পিউটারের স্ক্রিনে থাকা কী-টির দিকে, বা সেটির QR কোডের দিকে ক্যামেরা ধরুন, তারপর শাটারে ট্যাপ করুন',
+  'scanKey.notFound': 'কোনো কী পাওয়া যায়নি। আরও কাছে যান এবং এটি ফ্রেমের ভিতরে রাখুন, বা টাইপ করুন।',
+  'scanKey.qrOnly': 'এই বিল্ড শুধু QR কোড পড়তে পারে (Expo Go)। কী-টি QR কোড হিসেবে দেখান, বা টাইপ করুন।',
 
   'launch.byline': 'popuri-র তৈরি',
   'launch.bylineLabel': 'popuri-র তৈরি, popuri.fm খোলে',

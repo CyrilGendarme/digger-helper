@@ -120,11 +120,19 @@ const ca: Texts = {
   'settings.youtubeHelp': 'Amb una clau, els resultats de YouTube es reprodueixen a l’app. Sense, tens un enllaç a la cerca de YouTube.',
   'settings.youtubeLink': 'Com obtenir una clau de YouTube Data API',
   'settings.noOcr': 'Aquesta versió no pot llegir text de les fotos (Expo Go). Instal·la l’app per escanejar; aquí pots escriure.',
+  'settings.scan': 'Escaneja {label}',
+  'settings.scanned': 'Escanejat: comprova cada caràcter abans de desar.',
   'settings.adPrivacy': 'Privadesa dels anuncis',
   'settings.save': 'Desa',
   'settings.saveFailed': 'No s’han pogut desar les claus en aquest telèfon. Torna-ho a provar.',
 
   'native.cameraPermission': 'Digger Helper fa servir la càmera per llegir el número de catàleg, el títol o l’artista imprès a la funda d’un disc.',
+
+  'scanKey.discogs': 'Escaneja el teu testimoni de Discogs',
+  'scanKey.youtube': 'Escaneja la teva clau d’API de YouTube',
+  'scanKey.hint': 'Apunta a la clau a la pantalla de l’ordinador, o al seu codi QR, i toca l’obturador',
+  'scanKey.notFound': 'No s’ha trobat cap clau. Apropa’t i mantén-la dins el marc, o escriu-la.',
+  'scanKey.qrOnly': 'Aquesta versió només llegeix codis QR (Expo Go). Mostra la clau com a codi QR, o escriu-la.',
 
   'launch.byline': 'per popuri',
   'launch.bylineLabel': 'per popuri, obre popuri.fm',

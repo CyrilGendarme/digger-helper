@@ -46,6 +46,10 @@ export default themed(() => StyleSheet.create({
     color: colors.accentText,
     textDecorationLine: 'underline',
   },
+  scanned: {
+    ...type.caption,
+    color: colors.warning,
+  },
   warning: {
     ...type.caption,
     color: colors.warning,

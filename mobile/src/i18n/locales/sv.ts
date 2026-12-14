@@ -117,11 +117,19 @@ const sv: Texts = {
   'settings.youtubeHelp': 'Med en nyckel spelas YouTube-resultat i appen. Utan en får du en länk till YouTubes sökning.',
   'settings.youtubeLink': 'Så skaffar du en YouTube Data API-nyckel',
   'settings.noOcr': 'Den här versionen kan inte läsa text från foton (Expo Go). Installera appen för att skanna; att skriva fungerar här.',
+  'settings.scan': 'Skanna {label}',
+  'settings.scanned': 'Skannat: kontrollera varje tecken innan du sparar.',
   'settings.adPrivacy': 'Integritetsval för annonser',
   'settings.save': 'Spara',
   'settings.saveFailed': 'Kunde inte spara nycklarna på den här telefonen. Försök igen.',
 
   'native.cameraPermission': 'Digger Helper använder kameran för att läsa katalognumret, titeln eller artisten på ett skivomslag.',
+
+  'scanKey.discogs': 'Skanna din Discogs-token',
+  'scanKey.youtube': 'Skanna din YouTube-API-nyckel',
+  'scanKey.hint': 'Rikta mot nyckeln på datorskärmen, eller mot en QR-kod av den, och tryck på slutaren',
+  'scanKey.notFound': 'Ingen nyckel hittades. Gå närmare och håll den inom ramen, eller skriv in den.',
+  'scanKey.qrOnly': 'Den här versionen läser bara QR-koder (Expo Go). Visa nyckeln som en QR-kod, eller skriv in den.',
 
   'launch.byline': 'av popuri',
   'launch.bylineLabel': 'av popuri, öppnar popuri.fm',

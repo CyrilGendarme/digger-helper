@@ -117,11 +117,19 @@ const sw: Texts = {
   'settings.youtubeHelp': 'Ukiwa na ufunguo, matokeo ya YouTube huchezwa ndani ya programu. Bila ufunguo, unapata kiungo cha utafutaji wa YouTube.',
   'settings.youtubeLink': 'Jinsi ya kupata ufunguo wa YouTube Data API',
   'settings.noOcr': 'Toleo hili haliwezi kusoma maandishi kwenye picha (Expo Go). Sakinisha programu ili kuchanganua; kuandika kunafanya kazi hapa.',
+  'settings.scan': 'Changanua {label}',
+  'settings.scanned': 'Imechanganuliwa: kagua kila herufi kabla ya kuhifadhi.',
   'settings.adPrivacy': 'Chaguo za faragha ya matangazo',
   'settings.save': 'Hifadhi',
   'settings.saveFailed': 'Imeshindwa kuhifadhi funguo kwenye simu hii. Jaribu tena.',
 
   'native.cameraPermission': 'Digger Helper hutumia kamera kusoma nambari ya katalogi, jina au msanii aliyechapishwa kwenye jalada la rekodi.',
+
+  'scanKey.discogs': 'Changanua tokeni yako ya Discogs',
+  'scanKey.youtube': 'Changanua ufunguo wako wa API wa YouTube',
+  'scanKey.hint': 'Elekeza kwenye ufunguo ulio kwenye skrini ya kompyuta yako, au kwenye msimbo wake wa QR, kisha gusa kitufe cha kupiga picha',
+  'scanKey.notFound': 'Hakuna ufunguo uliopatikana. Sogea karibu na uuweke ndani ya fremu, au uandike.',
+  'scanKey.qrOnly': 'Toleo hili linasoma misimbo ya QR pekee (Expo Go). Onyesha ufunguo kama msimbo wa QR, au uandike.',
 
   'launch.byline': 'na popuri',
   'launch.bylineLabel': 'na popuri, hufungua popuri.fm',
