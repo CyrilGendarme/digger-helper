@@ -15,6 +15,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { asBlocks, readingsFromBoxes, reading, scoreReadings, type Box, type Reading } from '../ocr/reading';
 import type { OCRResponse, OcrKind } from '../types/ocr';
+import { t } from '../i18n';
 
 interface Rect {
   left: number;
@@ -44,7 +45,7 @@ const SMALL_SCALE = 2 / 3;
 
 export class OcrUnavailable extends Error {
   constructor() {
-    super('Reading text needs the installed app (Expo Go cannot run it). Type the reference instead.');
+    super(t('error.ocrUnavailable'));
     this.name = 'OcrUnavailable';
   }
 }

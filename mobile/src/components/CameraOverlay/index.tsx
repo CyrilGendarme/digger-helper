@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import styles, { type FrameSize } from './styles';
+import useStyles, { type FrameSize } from './styles';
 
 interface Props {
   title: string;
@@ -15,7 +15,9 @@ interface Props {
  * Dims everything outside a centered frame and marks the frame with corner
  * brackets, so the user knows where to place the text to read.
  */
-const CameraOverlay: React.FC<Props> = ({ title, hint, frame, step }) => (
+const CameraOverlay: React.FC<Props> = ({ title, hint, frame, step }) => {
+  const styles = useStyles();
+  return (
   <View style={styles.container} pointerEvents="none">
     <View style={styles.topMask}>
       {step ? <Text style={styles.step}>{step}</Text> : null}
@@ -34,6 +36,7 @@ const CameraOverlay: React.FC<Props> = ({ title, hint, frame, step }) => (
     </View>
     <View style={styles.bottomMask} />
   </View>
-);
+  );
+};
 
 export default CameraOverlay;

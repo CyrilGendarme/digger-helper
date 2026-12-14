@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -188,6 +188,6 @@ const styles = StyleSheet.create({
   actionTextAccent: {
     color: colors.accentText,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

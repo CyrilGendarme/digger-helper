@@ -10,6 +10,7 @@
 import { getJson, HttpError } from './http';
 import { getKeys } from './settings';
 import type { MediaLink, MediaSearchResponse, Platform } from '../types/search';
+import { t } from '../i18n';
 
 export const PLATFORMS: Platform[] = ['youtube', 'soundcloud', 'bandcamp'];
 
@@ -58,7 +59,7 @@ export function searchLink(platform: Platform, text: string): MediaLink {
     bandcamp: `https://bandcamp.com/search?q=${q}&item_type=a`,
   }[platform];
   const label = { youtube: 'YouTube', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp' }[platform];
-  return { platform, title: `Search “${text}” on ${label}`, url, search: true };
+  return { platform, title: t('link.searchOn', { text, platform: label }), url, search: true };
 }
 
 interface YoutubeSearchItem {
@@ -92,7 +93,7 @@ export async function searchYoutubeApi(
     data = await getJson(`https://www.googleapis.com/youtube/v3/search?${params}`, 'YouTube', { signal });
   } catch (e) {
     if (e instanceof HttpError && (e.status === 400 || e.status === 403)) {
-      throw new Error('YouTube refused the API key, or its daily quota is used up: check it in Settings.');
+      throw new Error(t('error.youtubeKey'));
     }
     throw e;
   }

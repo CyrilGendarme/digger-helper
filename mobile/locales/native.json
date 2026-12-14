@@ -1,0 +1,207 @@
+{
+  "ar": {
+    "ios": {
+      "NSCameraUsageDescription": "يستخدم Digger Helper الكاميرا لقراءة رقم الكتالوج أو العنوان أو اسم الفنان المطبوع على غلاف الأسطوانة."
+    }
+  },
+  "bg": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper използва камерата, за да прочете каталожния номер, заглавието или изпълнителя, отпечатани на обложката на плочата."
+    }
+  },
+  "bn": {
+    "ios": {
+      "NSCameraUsageDescription": "রেকর্ডের কভারে ছাপা ক্যাটালগ নম্বর, শিরোনাম বা শিল্পীর নাম পড়তে Digger Helper ক্যামেরা ব্যবহার করে।"
+    }
+  },
+  "ca": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper fa servir la càmera per llegir el número de catàleg, el títol o l’artista imprès a la funda d’un disc."
+    }
+  },
+  "cs": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper používá fotoaparát ke čtení katalogového čísla, názvu nebo interpreta vytištěného na obalu desky."
+    }
+  },
+  "da": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper bruger kameraet til at læse katalognummeret, titlen eller kunstneren på et pladeomslag."
+    }
+  },
+  "de": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper nutzt die Kamera, um die Katalognummer, den Titel oder den Interpreten auf einem Plattencover zu lesen."
+    }
+  },
+  "el": {
+    "ios": {
+      "NSCameraUsageDescription": "Το Digger Helper χρησιμοποιεί την κάμερα για να διαβάσει τον αριθμό καταλόγου, τον τίτλο ή τον καλλιτέχνη που είναι τυπωμένος στο εξώφυλλο ενός δίσκου."
+    }
+  },
+  "en": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper uses the camera to read the catalog number, title or artist printed on a record sleeve."
+    }
+  },
+  "es": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper usa la cámara para leer el número de catálogo, el título o el artista impreso en la funda de un disco."
+    }
+  },
+  "fa": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper از دوربین برای خواندن شماره کاتالوگ، عنوان یا نام هنرمندِ چاپ‌شده روی جلد صفحه استفاده می‌کند."
+    }
+  },
+  "fi": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper lukee kameralla levyn kanteen painetun luettelonumeron, nimen tai artistin."
+    }
+  },
+  "fil": {
+    "ios": {
+      "NSCameraUsageDescription": "Ginagamit ng Digger Helper ang camera para basahin ang catalog number, pamagat o artist na nakalimbag sa sleeve ng plaka."
+    }
+  },
+  "fr": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper utilise l’appareil photo pour lire la référence, le titre ou l’artiste imprimé sur une pochette de disque."
+    }
+  },
+  "he": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper משתמשת במצלמה כדי לקרוא את מספר הקטלוג, השם או האמן המודפסים על עטיפת התקליט."
+    }
+  },
+  "hi": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper रिकॉर्ड के कवर पर छपा कैटलॉग नंबर, शीर्षक या कलाकार का नाम पढ़ने के लिए कैमरे का इस्तेमाल करता है।"
+    }
+  },
+  "hr": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper koristi kameru za čitanje kataloškog broja, naslova ili izvođača otisnutog na omotu ploče."
+    }
+  },
+  "hu": {
+    "ios": {
+      "NSCameraUsageDescription": "A Digger Helper a kamerával olvassa le a lemezborítóra nyomtatott katalógusszámot, címet vagy előadót."
+    }
+  },
+  "id": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper menggunakan kamera untuk membaca nomor katalog, judul, atau artis yang tercetak di sampul piringan hitam."
+    }
+  },
+  "it": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper usa la fotocamera per leggere il numero di catalogo, il titolo o l’artista stampato sulla copertina di un disco."
+    }
+  },
+  "ja": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper はカメラを使って、レコードジャケットに印刷された品番、タイトル、アーティストを読み取ります。"
+    }
+  },
+  "ko": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper는 카메라로 음반 슬리브에 인쇄된 카탈로그 번호, 제목 또는 아티스트를 읽습니다."
+    }
+  },
+  "ms": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper menggunakan kamera untuk membaca nombor katalog, tajuk atau artis yang dicetak pada sampul piring hitam."
+    }
+  },
+  "nb": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper bruker kameraet til å lese katalognummeret, tittelen eller artisten på et plateomslag."
+    }
+  },
+  "nl": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper gebruikt de camera om het catalogusnummer, de titel of de artiest op een platenhoes te lezen."
+    }
+  },
+  "pl": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper używa aparatu, aby odczytać numer katalogowy, tytuł lub wykonawcę wydrukowany na okładce płyty."
+    }
+  },
+  "pt": {
+    "ios": {
+      "NSCameraUsageDescription": "O Digger Helper usa a câmera para ler o número de catálogo, o título ou o artista impresso na capa de um disco."
+    }
+  },
+  "ro": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper folosește camera pentru a citi numărul de catalog, titlul sau artistul tipărit pe coperta unui disc."
+    }
+  },
+  "ru": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper использует камеру, чтобы прочитать каталожный номер, название или исполнителя, напечатанные на конверте пластинки."
+    }
+  },
+  "sk": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper používa fotoaparát na čítanie katalógového čísla, názvu alebo interpreta vytlačeného na obale platne."
+    }
+  },
+  "sr": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper користи камеру да прочита каталошки број, наслов или извођача одштампан на омоту плоче."
+    }
+  },
+  "sv": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper använder kameran för att läsa katalognumret, titeln eller artisten på ett skivomslag."
+    }
+  },
+  "sw": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper hutumia kamera kusoma nambari ya katalogi, jina au msanii aliyechapishwa kwenye jalada la rekodi."
+    }
+  },
+  "ta": {
+    "ios": {
+      "NSCameraUsageDescription": "இசைத்தட்டு அட்டையில் அச்சிடப்பட்ட கேட்லாக் எண், தலைப்பு அல்லது கலைஞர் பெயரைப் படிக்க Digger Helper கேமராவைப் பயன்படுத்துகிறது."
+    }
+  },
+  "th": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper ใช้กล้องเพื่ออ่านหมายเลขแคตตาล็อก ชื่ออัลบั้ม หรือศิลปินที่พิมพ์อยู่บนปกแผ่นเสียง"
+    }
+  },
+  "tr": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper, plak kapağında basılı katalog numarasını, albüm adını veya sanatçıyı okumak için kamerayı kullanır."
+    }
+  },
+  "uk": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper використовує камеру, щоб прочитати каталожний номер, назву або виконавця, надруковані на обкладинці платівки."
+    }
+  },
+  "ur": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper ریکارڈ کے کور پر چھپا کیٹلاگ نمبر، عنوان یا فنکار کا نام پڑھنے کے لیے کیمرا استعمال کرتا ہے۔"
+    }
+  },
+  "vi": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper dùng máy ảnh để đọc số catalog, tên album hoặc nghệ sĩ in trên bìa đĩa."
+    }
+  },
+  "zh-Hans": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper 使用相机读取印在唱片封套上的目录编号、标题或艺人。"
+    }
+  },
+  "zh-Hant": {
+    "ios": {
+      "NSCameraUsageDescription": "Digger Helper 會使用相機讀取印在唱片封套上的型錄編號、標題或藝人。"
+    }
+  }
+}

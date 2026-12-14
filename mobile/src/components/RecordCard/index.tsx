@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { DiscogsResult, PriceStats } from '../../types/record';
 import { colors } from '../../theme';
-import styles from './styles';
+import { t } from '../../i18n';
+import useStyles from './styles';
 
 interface Props {
   result: DiscogsResult;
@@ -23,24 +24,28 @@ function formatPrice(value: number, currency?: string): string {
   return `${currency ? `${currency} ` : ''}${value.toFixed(2)}`;
 }
 
-const PriceRow: React.FC<{ stats: PriceStats }> = ({ stats }) => (
+const PriceRow: React.FC<{ stats: PriceStats }> = ({ stats }) => {
+  const styles = useStyles();
+  return (
   <View style={styles.priceRow}>
     {stats.lowest != null && (
       <View>
         <Text style={styles.priceValue}>{formatPrice(stats.lowest, stats.currency)}</Text>
-        <Text style={styles.priceCaption}>lowest on Discogs</Text>
+        <Text style={styles.priceCaption}>{t('record.lowest')}</Text>
       </View>
     )}
     {stats.num_for_sale != null && (
       <View style={styles.forSale}>
         <Ionicons name="pricetags-outline" size={13} color={colors.textMuted} />
-        <Text style={styles.forSaleText}>{stats.num_for_sale} for sale</Text>
+        <Text style={styles.forSaleText}>{t('record.forSale', { n: stats.num_for_sale })}</Text>
       </View>
     )}
   </View>
-);
+  );
+};
 
 const RecordCard: React.FC<Props> = ({ result, selected = false, onSelect }) => {
+  const styles = useStyles();
   const [expanded, setExpanded] = useState(false);
   const tags = [result.year, result.format].filter(Boolean) as string[];
 
@@ -53,7 +58,9 @@ const RecordCard: React.FC<Props> = ({ result, selected = false, onSelect }) => 
         accessibilityRole={onSelect ? 'radio' : undefined}
         accessibilityState={onSelect ? { checked: selected } : undefined}
         accessibilityLabel={onSelect
-          ? `${selected ? 'Selected' : 'Select'} ${result.artist ? `${result.artist} - ` : ''}${result.title} for music search`
+          ? t(selected ? 'record.selected' : 'record.select', {
+            name: `${result.artist ? `${result.artist} - ` : ''}${result.title}`,
+          })
           : undefined}
       >
         {result.cover_image ? (
@@ -107,8 +114,8 @@ const RecordCard: React.FC<Props> = ({ result, selected = false, onSelect }) => 
         <View style={styles.tracklist}>
           <View style={styles.trackHead}>
             <Text style={[styles.trackHeadText, styles.trackPosCol]}>#</Text>
-            <Text style={[styles.trackHeadText, styles.trackTitleCol]}>Title</Text>
-            <Text style={[styles.trackHeadText, styles.trackTimeCol]}>Time</Text>
+            <Text style={[styles.trackHeadText, styles.trackTitleCol]}>{t('record.trackTitle')}</Text>
+            <Text style={[styles.trackHeadText, styles.trackTimeCol]}>{t('record.trackTime')}</Text>
           </View>
           {result.tracklist.map((t, i) => (
             <View key={i} style={[styles.trackRow, i % 2 === 1 && styles.trackRowAlt]}>
@@ -130,7 +137,7 @@ const RecordCard: React.FC<Props> = ({ result, selected = false, onSelect }) => 
           >
             <Ionicons name={expanded ? 'chevron-up' : 'list'} size={16} color={colors.textMuted} />
             <Text style={styles.actionText}>
-              {expanded ? 'Hide tracklist' : `Tracklist · ${result.tracklist.length}`}
+              {expanded ? t('record.hideTracklist') : t('record.tracklist', { n: result.tracklist.length })}
             </Text>
           </Pressable>
         ) : (
@@ -142,7 +149,7 @@ const RecordCard: React.FC<Props> = ({ result, selected = false, onSelect }) => 
           hitSlop={6}
           accessibilityRole="link"
         >
-          <Text style={[styles.actionText, styles.actionTextAccent]}>View on Discogs</Text>
+          <Text style={[styles.actionText, styles.actionTextAccent]}>{t('record.viewOnDiscogs')}</Text>
           <Ionicons name="open-outline" size={15} color={colors.accentText} />
         </Pressable>
       </View>

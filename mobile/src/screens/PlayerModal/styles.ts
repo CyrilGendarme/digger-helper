@@ -1,11 +1,11 @@
 import { StyleSheet, Dimensions } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
 const { width } = Dimensions.get('window');
 // 16:9 ratio for the video area
 const PLAYER_HEIGHT = Math.round((width * 9) / 16);
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
@@ -105,6 +105,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

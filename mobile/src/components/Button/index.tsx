@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, Text, type StyleProp, type ViewStyle } fr
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, type IconName } from '../../theme';
-import styles from './styles';
+import useStyles from './styles';
 
 /**
  * Kit button variants: `primary` = Accent.TButton (red fill), `secondary` = the
@@ -22,21 +22,22 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-const FOREGROUND: Record<ButtonVariant, string> = {
-  primary: colors.textBright,
+const foreground = (variant: ButtonVariant): string => ({
+  primary: colors.onAccent,
   secondary: colors.text,
   ghost: colors.textMuted,
   danger: colors.danger,
   success: colors.success,
-};
+})[variant];
 
 const Button: React.FC<Props> = ({
   label, onPress, variant = 'primary', icon, loading = false, disabled = false, style,
 }) => {
+  const styles = useStyles();
   const inactive = disabled || loading;
   const fg = inactive && !loading
     ? (variant === 'primary' ? colors.textMuted : colors.textFaint)
-    : FOREGROUND[variant];
+    : foreground(variant);
 
   return (
     <Pressable

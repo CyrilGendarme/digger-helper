@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors, fonts, spacing } from '../../theme';
+import { colors, fonts, spacing, themed } from '../../theme';
 
 /** Square, 1px-bordered buttons with the kit's pressed / disabled states. */
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   base: {
     minHeight: 50,
     paddingHorizontal: spacing.xl,
@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.textBold,
     fontSize: 15,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

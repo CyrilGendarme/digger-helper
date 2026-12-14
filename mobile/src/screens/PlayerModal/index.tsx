@@ -14,7 +14,8 @@ import type { RootStackParamList } from '../../navigation/types';
 import Button from '../../components/Button';
 import { colors, PLATFORM_META, tint } from '../../theme';
 import { isPlayerUrlAllowed, playerSource } from '../../utils/player';
-import styles from './styles';
+import { t } from '../../i18n';
+import useStyles from './styles';
 
 type PlayerRoute = RouteProp<RootStackParamList, 'Player'>;
 
@@ -47,6 +48,7 @@ const YT_ERROR_WATCHER = `(function() {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 const PlayerModal: React.FC = () => {
+  const styles = useStyles();
   const navigation = useNavigation();
   const { params } = useRoute<PlayerRoute>();
   const { url, title, platform } = params;
@@ -67,7 +69,7 @@ const PlayerModal: React.FC = () => {
           onPress={() => navigation.goBack()}
           style={styles.iconBtn}
           accessibilityRole="button"
-          accessibilityLabel="Close player"
+          accessibilityLabel={t('player.close')}
         >
           <Ionicons name="chevron-down" size={22} color={colors.text} />
         </TouchableOpacity>
@@ -76,7 +78,7 @@ const PlayerModal: React.FC = () => {
           onPress={() => Linking.openURL(url)}
           style={styles.iconBtn}
           accessibilityRole="link"
-          accessibilityLabel={`Open in ${platformMeta.label}`}
+          accessibilityLabel={t('player.openIn', { platform: platformMeta.label })}
         >
           <Ionicons name="open-outline" size={19} color={colors.text} />
         </TouchableOpacity>
@@ -96,12 +98,10 @@ const PlayerModal: React.FC = () => {
             {embedBlocked ? (
               <>
                 <Ionicons name="eye-off-outline" size={32} color={colors.textMuted} />
-                <Text style={styles.errorTitle}>Can't play this here</Text>
-                <Text style={styles.errorText}>
-                  The owner has turned off playback outside YouTube.
-                </Text>
+                <Text style={styles.errorTitle}>{t('player.blockedTitle')}</Text>
+                <Text style={styles.errorText}>{t('player.blockedText')}</Text>
                 <Button
-                  label="Watch on YouTube"
+                  label={t('player.watchOnYoutube')}
                   icon="logo-youtube"
                   onPress={() => Linking.openURL(url)}
                   style={styles.errorButton}
@@ -112,7 +112,7 @@ const PlayerModal: React.FC = () => {
                 <Ionicons name="cloud-offline-outline" size={32} color={colors.textMuted} />
                 <Text style={styles.errorText}>{error}</Text>
                 <Button
-                  label="Open in browser"
+                  label={t('player.openBrowser')}
                   icon="open-outline"
                   onPress={() => Linking.openURL(url)}
                   style={styles.errorButton}
@@ -145,7 +145,7 @@ const PlayerModal: React.FC = () => {
             onLoadEnd={() => setLoading(false)}
             onError={(e) => {
               setLoading(false);
-              setError(`Failed to load player: ${e.nativeEvent.description}`);
+              setError(t('player.loadFailed', { error: e.nativeEvent.description }));
             }}
             onNavigationStateChange={(state: WebViewNavigation) => {
               // Prevent the WebView from navigating away from the embed

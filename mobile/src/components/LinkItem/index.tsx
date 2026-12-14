@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { MediaLink } from '../../types/search';
 import { colors, PLATFORM_META, tint } from '../../theme';
-import styles from './styles';
+import { t } from '../../i18n';
+import useStyles from './styles';
 
 interface Props {
   item: MediaLink;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const LinkItem: React.FC<Props> = ({ item, onPress }) => {
+  const styles = useStyles();
   const platform = PLATFORM_META[item.platform];
   // Search pages and Bandcamp open in the browser; YouTube / SoundCloud play in the app.
   const external = item.search || item.platform === 'bandcamp';
@@ -21,7 +23,7 @@ const LinkItem: React.FC<Props> = ({ item, onPress }) => {
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${item.title} on ${platform.label}`}
+      accessibilityLabel={t('link.on', { title: item.title, platform: platform.label })}
     >
       {item.thumbnail ? (
         <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
@@ -49,7 +51,7 @@ const LinkItem: React.FC<Props> = ({ item, onPress }) => {
         <Ionicons
           name={external ? 'open-outline' : 'play'}
           size={external ? 16 : 15}
-          color={external ? colors.text : colors.textBright}
+          color={external ? colors.text : colors.onAccent}
           style={external ? undefined : styles.playIcon}
         />
       </View>

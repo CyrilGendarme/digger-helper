@@ -11,7 +11,8 @@ import { onDeviceOcrAvailable } from '../../services/ocrApi';
 import { getStoredKeys, saveKeys, usingDevDefault, type Keys } from '../../services/settings';
 import { keysLoaded } from '../../store/slices/settingsSlice';
 import { colors } from '../../theme';
-import styles from './styles';
+import { t } from '../../i18n';
+import useStyles from './styles';
 
 const DISCOGS_DEVELOPERS = 'https://www.discogs.com/settings/developers';
 const YOUTUBE_KEY_HELP = 'https://developers.google.com/youtube/v3/getting-started';
@@ -28,6 +29,7 @@ interface FieldProps {
 }
 
 const KeyField: React.FC<FieldProps> = ({ label, value, onChange, help, link, linkLabel, devDefault }) => {
+  const styles = useStyles();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
   return (
@@ -41,7 +43,7 @@ const KeyField: React.FC<FieldProps> = ({ label, value, onChange, help, link, li
           secureTextEntry={!revealed}
           autoCapitalize="none"
           autoCorrect={false}
-          placeholder={devDefault ? 'Using the local development key' : 'Not set'}
+          placeholder={t(devDefault ? 'settings.devKey' : 'settings.notSet')}
           placeholderTextColor={colors.textMuted}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -51,7 +53,7 @@ const KeyField: React.FC<FieldProps> = ({ label, value, onChange, help, link, li
           onPress={() => setRevealed((r) => !r)}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel={revealed ? `Hide ${label}` : `Show ${label}`}
+          accessibilityLabel={t(revealed ? 'settings.hide' : 'settings.show', { label })}
         >
           <Ionicons name={revealed ? 'eye-off' : 'eye'} size={20} color={colors.textMuted} />
         </Pressable>
@@ -66,6 +68,7 @@ const KeyField: React.FC<FieldProps> = ({ label, value, onChange, help, link, li
 
 /** API keys, stored on this phone only. */
 const SettingsScreen: React.FC = () => {
+  const styles = useStyles();
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const [keys, setKeys] = useState<Keys>(() => ({ ...getStoredKeys() }));
@@ -80,7 +83,7 @@ const SettingsScreen: React.FC = () => {
       dispatch(keysLoaded(await saveKeys(keys)));
       navigation.goBack();
     } catch {
-      setError('Could not save the keys on this phone. Try again.');
+      setError(t('settings.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -89,40 +92,35 @@ const SettingsScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.intro}>
-          Everything runs on this phone. Keys are stored in its secure storage and sent only to the
-          service they belong to.
-        </Text>
+        <Text style={styles.intro}>{t('settings.intro')}</Text>
 
         <KeyField
-          label="Discogs token"
+          label={t('settings.discogs')}
           value={keys.discogsToken}
           onChange={(discogsToken) => setKeys((k) => ({ ...k, discogsToken }))}
-          help="Needed to look records up on Discogs. Free: generate a personal access token on Discogs."
+          help={t('settings.discogsHelp')}
           link={DISCOGS_DEVELOPERS}
-          linkLabel="Get a Discogs token"
+          linkLabel={t('settings.discogsLink')}
           devDefault={devDefault.discogsToken}
         />
 
         <KeyField
-          label="YouTube API key (optional)"
+          label={t('settings.youtube')}
           value={keys.youtubeApiKey}
           onChange={(youtubeApiKey) => setKeys((k) => ({ ...k, youtubeApiKey }))}
-          help="With a key, YouTube results play in the app. Without one, you get a link to YouTube's search."
+          help={t('settings.youtubeHelp')}
           link={YOUTUBE_KEY_HELP}
-          linkLabel="How to get a YouTube Data API key"
+          linkLabel={t('settings.youtubeLink')}
           devDefault={devDefault.youtubeApiKey}
         />
 
         {!onDeviceOcrAvailable() && (
-          <Text style={styles.warning}>
-            This build cannot read text from photos (Expo Go). Install the app build to scan; typing works here.
-          </Text>
+          <Text style={styles.warning}>{t('settings.noOcr')}</Text>
         )}
 
         {adsAvailable() && (
           <Button
-            label="Ad privacy choices"
+            label={t('settings.adPrivacy')}
             icon="shield-checkmark-outline"
             variant="ghost"
             onPress={() => showPrivacyOptions().catch(() => {})}
@@ -130,7 +128,7 @@ const SettingsScreen: React.FC = () => {
         )}
 
         <Text style={styles.errorText} accessibilityRole="alert">{error ?? ' '}</Text>
-        <Button label="Save" icon="checkmark" onPress={save} loading={saving} />
+        <Button label={t('settings.save')} icon="checkmark" onPress={save} loading={saving} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

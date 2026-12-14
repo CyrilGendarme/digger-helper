@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     position: 'absolute',
     left: spacing.md,
@@ -22,6 +22,6 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 40,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

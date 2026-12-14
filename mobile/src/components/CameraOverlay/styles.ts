@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
 export interface FrameSize {
   width: number;
@@ -15,7 +15,7 @@ export const FRAMES = {
 const CORNER = 22;
 const CORNER_WIDTH = 3;
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
     flexDirection: 'column',
@@ -36,12 +36,13 @@ const styles = StyleSheet.create({
   },
   title: {
     ...type.title,
+    color: colors.onMedia,
     textAlign: 'center',
   },
   hint: {
     ...type.caption,
     fontSize: 14,
-    color: colors.text,
+    color: colors.onMediaMuted,
     textAlign: 'center',
   },
   middle: {
@@ -85,6 +86,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.overlay,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

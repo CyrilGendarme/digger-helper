@@ -18,6 +18,7 @@ import { AdBanner } from '@mps/mobile-ads';
 
 import Button from '../../components/Button';
 import CameraOverlay from '../../components/CameraOverlay';
+import QuickSettings from '../../components/QuickSettings';
 import { FRAMES } from '../../components/CameraOverlay/styles';
 import type { AppDispatch, RootState } from '../../store';
 import { scanAndSearch, scanArtistAndSearch, scanTitle, startManualSearch } from '../../store/scan';
@@ -26,23 +27,30 @@ import type { RootStackParamList } from '../../navigation/types';
 import { cropToOverlayFrame } from '../../utils/cropToOverlayFrame';
 import { adUnits } from '../../services/ads';
 import { colors, spacing } from '../../theme';
-import styles from './styles';
+import { t, type TextKey } from '../../i18n';
+import useStyles from './styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Capture'>;
 
-const MODES: { mode: ScanMode; label: string }[] = [
-  { mode: 'catno', label: 'Record ref' },
-  { mode: 'titleArtist', label: 'Title + artist' },
+const MODES: { mode: ScanMode; label: TextKey }[] = [
+  { mode: 'catno', label: 'mode.catno' },
+  { mode: 'titleArtist', label: 'mode.titleArtist' },
 ];
 
 /** What the overlay asks for at each step. */
-const PROMPTS: Record<'catno' | 'title' | 'artist', React.ComponentProps<typeof CameraOverlay>> = {
-  catno: { title: 'Scan the catalog number', hint: 'Fit it inside the frame, then tap the shutter', frame: FRAMES.catno },
-  title: { title: 'Scan the album title', hint: 'Fit it inside the frame, then tap the shutter', frame: FRAMES.text, step: 'Step 1 of 2' },
-  artist: { title: 'Now the artist name', hint: 'Fit it inside the frame, or skip it', frame: FRAMES.text, step: 'Step 2 of 2' },
-};
+function promptFor(step: 'catno' | 'title' | 'artist'): React.ComponentProps<typeof CameraOverlay> {
+  switch (step) {
+    case 'catno':
+      return { title: t('prompt.catno'), hint: t('prompt.hint'), frame: FRAMES.catno };
+    case 'title':
+      return { title: t('prompt.title'), hint: t('prompt.hint'), frame: FRAMES.text, step: t('prompt.step', { n: 1 }) };
+    case 'artist':
+      return { title: t('prompt.artist'), hint: t('prompt.artistHint'), frame: FRAMES.text, step: t('prompt.step', { n: 2 }) };
+  }
+}
 
 const CaptureScreen: React.FC = () => {
+  const styles = useStyles();
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [capturing, setCapturing] = useState(false);
@@ -57,7 +65,7 @@ const CaptureScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
   const busy = capturing;
-  const prompt = mode === 'catno' ? PROMPTS.catno : PROMPTS[step];
+  const prompt = promptFor(mode === 'catno' ? 'catno' : step);
 
   // Back from the results: a title + artist scan starts again at the title.
   useFocusEffect(useCallback(() => setStep('title'), []));
@@ -75,7 +83,7 @@ const CaptureScreen: React.FC = () => {
         // landscape, rotation only in EXIF) with sensor dimensions, so the crop
         // below would land on the wrong region, sideways.
       });
-      if (!photo?.uri) throw new Error('No photo returned from camera.');
+      if (!photo?.uri) throw new Error(t('capture.noPhoto'));
 
       const finalUri =
         previewLayout && photo.width && photo.height
@@ -99,7 +107,7 @@ const CaptureScreen: React.FC = () => {
         navigation.navigate('Info');
       }
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Could not take the photo. Try again.');
+      setError(e instanceof Error ? e.message : t('capture.photoFailed'));
     } finally {
       setCapturing(false);
     }
@@ -149,20 +157,18 @@ const CaptureScreen: React.FC = () => {
           <Ionicons name="camera" size={34} color={colors.accent} />
         </View>
         <Text style={styles.permissionTitle}>
-          {blocked ? 'Camera access is off' : 'Allow camera access'}
+          {t(blocked ? 'capture.cameraOff' : 'capture.cameraAsk')}
         </Text>
         <Text style={styles.permissionText}>
-          {blocked
-            ? 'Turn on camera access in your device settings to scan catalog numbers.'
-            : 'Digger Helper uses the camera to read the catalog number printed on the label.'}
+          {t(blocked ? 'capture.cameraOffText' : 'capture.cameraAskText')}
         </Text>
         <View style={styles.permissionActions}>
           <Button
-            label={blocked ? 'Open settings' : 'Allow camera'}
+            label={t(blocked ? 'capture.openSettings' : 'capture.allowCamera')}
             icon={blocked ? 'settings-outline' : 'camera-outline'}
             onPress={blocked ? handleOpenSettings : requestPermission}
           />
-          <Button label="Enter details manually" variant="ghost" onPress={handleManual} />
+          <Button label={t('capture.manual')} variant="ghost" onPress={handleManual} />
         </View>
       </View>
     );
@@ -187,11 +193,16 @@ const CaptureScreen: React.FC = () => {
           onPress={() => navigation.navigate('Settings')}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Settings"
+          accessibilityLabel={t('nav.settings')}
         >
-          <Ionicons name="settings-outline" size={22} color={colors.textBright} />
+          <Ionicons name="settings-outline" size={22} color={colors.onMedia} />
           {!discogsConfigured && <View style={styles.settingsBadge} />}
         </Pressable>
+        <QuickSettings
+          style={styles.quickSettings}
+          onLanguage={() => navigation.navigate('Language')}
+          onAbout={() => navigation.navigate('About')}
+        />
       </View>
 
       {/* Below the camera, not over it: the preview (and so the crop) stays clear. */}
@@ -209,7 +220,7 @@ const CaptureScreen: React.FC = () => {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
               >
-                <Text style={[styles.modeLabel, active && styles.modeLabelActive]}>{label}</Text>
+                <Text style={[styles.modeLabel, active && styles.modeLabelActive]}>{t(label)}</Text>
               </Pressable>
             );
           })}
@@ -228,24 +239,24 @@ const CaptureScreen: React.FC = () => {
               style={styles.sideAction}
               onPress={handleSkipArtist}
               accessibilityRole="button"
-              accessibilityLabel="Skip the artist name and search the title"
+              accessibilityLabel={t('capture.skipLabel')}
             >
               <View style={styles.sideIcon}>
                 <Ionicons name="play-skip-forward-outline" size={22} color={colors.text} />
               </View>
-              <Text style={styles.sideLabel}>Skip</Text>
+              <Text style={styles.sideLabel}>{t('capture.skip')}</Text>
             </Pressable>
           ) : (
             <Pressable
               style={styles.sideAction}
               onPress={handleManual}
               accessibilityRole="button"
-              accessibilityLabel="Enter details manually"
+              accessibilityLabel={t('capture.manual')}
             >
               <View style={styles.sideIcon}>
                 <Ionicons name="create-outline" size={22} color={colors.text} />
               </View>
-              <Text style={styles.sideLabel}>Type it</Text>
+              <Text style={styles.sideLabel}>{t('capture.typeIt')}</Text>
             </Pressable>
           )}
 
@@ -257,7 +268,7 @@ const CaptureScreen: React.FC = () => {
             style={({ pressed }) => [styles.shutter, pressed && styles.shutterPressed]}
           >
             <View style={[styles.shutterInner, busy && styles.shutterInnerBusy]}>
-              {busy && <ActivityIndicator color={colors.textBright} />}
+              {busy && <ActivityIndicator color={colors.onAccent} />}
             </View>
           </Pressable>
 
@@ -266,12 +277,12 @@ const CaptureScreen: React.FC = () => {
             onPress={() => setTorch((on) => !on)}
             accessibilityRole="switch"
             accessibilityState={{ checked: torch }}
-            accessibilityLabel="Torch"
+            accessibilityLabel={t('capture.torch')}
           >
             <View style={[styles.sideIcon, torch && styles.sideIconActive]}>
-              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={torch ? colors.textBright : colors.text} />
+              <Ionicons name={torch ? 'flash' : 'flash-outline'} size={22} color={torch ? colors.onAccent : colors.text} />
             </View>
-            <Text style={styles.sideLabel}>Torch</Text>
+            <Text style={styles.sideLabel}>{t('capture.torch')}</Text>
           </Pressable>
         </View>
       </View>

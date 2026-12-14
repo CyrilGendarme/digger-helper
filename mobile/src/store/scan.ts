@@ -13,8 +13,9 @@ import {
 import { reset as resetRecord } from './slices/recordSlice';
 import { invalidateSearches, searchGeneration, searchRecord, searchTitleArtist } from './searchRecord';
 import { extractTextFromImage } from '../services/ocrApi';
+import { t } from '../i18n';
 
-const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Could not read the label.');
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : t('error.readLabel'));
 
 /**
  * Thunk: read the catalog number in a scanned image, then search it straight

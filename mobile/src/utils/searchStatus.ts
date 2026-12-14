@@ -1,4 +1,5 @@
 import type { StatusTone } from '../components/StatusStrip';
+import { t, tCount } from '../i18n';
 
 export interface SearchState {
   /** The label is being read (OCR running). */
@@ -20,35 +21,29 @@ export interface SearchState {
   mediaCount: number;
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 /** Summary of the scan and search for the results screen's status strip. */
 export function searchStatus(s: SearchState): { message: string; tone: StatusTone } {
-  if (s.reading) return { message: s.titleArtist ? 'Reading the sleeve…' : 'Reading the label…', tone: 'busy' };
+  if (s.reading) return { message: t(s.titleArtist ? 'info.readingSleeve' : 'info.readingLabel'), tone: 'busy' };
   if (!s.query.trim()) {
-    const what = s.titleArtist ? 'the title and artist' : 'the catalog number';
-    if (s.readError) return { message: `OCR failed: ${s.readError} · Type ${what} above.`, tone: 'danger' };
-    if (s.nothingRead) return { message: `No text found. Type ${what} above.`, tone: 'warning' };
-    if (s.titleArtist) return { message: 'Type the album title and artist.', tone: 'normal' };
-    return { message: 'Type a catalog number, artist or title.', tone: 'normal' };
+    const what = t(s.titleArtist ? 'status.whatTitleArtist' : 'status.whatCatno');
+    if (s.readError) return { message: t('status.ocrFailed', { error: s.readError, what }), tone: 'danger' };
+    if (s.nothingRead) return { message: t('status.noText', { what }), tone: 'warning' };
+    if (s.titleArtist) return { message: t('status.typeTitleArtist'), tone: 'normal' };
+    return { message: t('status.typeQuery'), tone: 'normal' };
   }
-  if (s.discogsLoading) return { message: 'Looking up Discogs…', tone: 'busy' };
+  if (s.discogsLoading) return { message: t('status.lookingUpDiscogs'), tone: 'busy' };
   if (s.youtubeOnly) {
-    if (s.mediaLoading) return { message: 'Not on Discogs. Searching YouTube…', tone: 'busy' };
-    if (s.mediaError) return { message: 'Not on Discogs, and the YouTube search failed.', tone: 'danger' };
-    if (s.mediaCount === 0) {
-      return { message: 'Not on Discogs or YouTube. Edit the title or artist above.', tone: 'warning' };
-    }
-    return { message: `Not on Discogs. ${plural(s.mediaCount, 'YouTube link')}.`, tone: 'warning' };
+    if (s.mediaLoading) return { message: t('status.notOnDiscogsSearching'), tone: 'busy' };
+    if (s.mediaError) return { message: t('status.notOnDiscogsYoutubeFailed'), tone: 'danger' };
+    if (s.mediaCount === 0) return { message: t('status.notOnDiscogsOrYoutube'), tone: 'warning' };
+    return { message: t('status.notOnDiscogsLinks', { links: tCount('count.youtubeLink', s.mediaCount) }), tone: 'warning' };
   }
-  if (s.mediaLoading) return { message: 'Searching YouTube, SoundCloud & Bandcamp…', tone: 'busy' };
+  if (s.mediaLoading) return { message: t('status.searchingAll'), tone: 'busy' };
 
-  const failed = [s.discogsError && 'Discogs', s.mediaError && 'media search'].filter(Boolean);
-  const found = `${plural(s.discogsCount, 'release')} · ${plural(s.mediaCount, 'link')}`;
-  if (failed.length === 2) return { message: 'Discogs and media search failed.', tone: 'danger' };
-  if (failed.length === 1) return { message: `${found}. ${failed[0]} failed.`, tone: 'warning' };
-  if (s.discogsCount === 0 && s.mediaCount === 0) {
-    return { message: 'Nothing found. Edit the text above or try a suggestion.', tone: 'warning' };
-  }
-  return { message: `Ready. ${found}.`, tone: 'success' };
+  const found = `${tCount('count.release', s.discogsCount)} · ${tCount('count.link', s.mediaCount)}`;
+  if (s.discogsError && s.mediaError) return { message: t('status.bothFailed'), tone: 'danger' };
+  if (s.discogsError) return { message: t('status.discogsFailed', { found }), tone: 'warning' };
+  if (s.mediaError) return { message: t('status.mediaFailed', { found }), tone: 'warning' };
+  if (s.discogsCount === 0 && s.mediaCount === 0) return { message: t('status.nothingFound'), tone: 'warning' };
+  return { message: t('status.ready', { found }), tone: 'success' };
 }

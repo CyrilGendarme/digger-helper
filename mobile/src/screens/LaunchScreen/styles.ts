@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, fonts, spacing, type } from '../../theme';
+import { colors, fonts, spacing, type, themed } from '../../theme';
 
-export default StyleSheet.create({
+export default themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
@@ -20,8 +20,12 @@ export default StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.xl,
   },
+  // Centred like the logo and the rule. Letter spacing also follows the last
+  // letter: the same padding on the left keeps the word visually centred.
   title: {
     ...type.display,
+    textAlign: 'center',
+    paddingLeft: type.display.letterSpacing,
   },
   titleRule: {
     width: 64,
@@ -44,4 +48,4 @@ export default StyleSheet.create({
     marginTop: spacing.xxl,
     justifyContent: 'center',
   },
-});
+}));

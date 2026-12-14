@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, type } from '../../theme';
+import { colors, radius, spacing, type, themed } from '../../theme';
 
 const SHUTTER = 78;
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#000',
@@ -24,6 +24,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.scrim,
+  },
+  // Display settings: bottom left of the camera view, clear of the scan frame.
+  quickSettings: {
+    position: 'absolute',
+    left: spacing.lg,
+    bottom: spacing.lg,
   },
   // Discogs token missing: the one setting searches need.
   settingsBadge: {
@@ -62,7 +68,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   modeLabelActive: {
-    color: colors.textBright,
+    color: colors.onAccent,
   },
   controlRow: {
     flexDirection: 'row',
@@ -164,6 +170,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.lg,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

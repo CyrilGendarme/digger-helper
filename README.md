@@ -18,6 +18,7 @@ camera) shoots the title, then the artist; if Discogs has nothing, YouTube is se
   open search API, and Bandcamp blocks automated requests.
 
 Keys are entered in the app (gear icon on the camera screen) and kept in the phone's secure storage.
+Bottom left of the camera: language, day / night theme, high contrast, and credits with more apps.
 
 **Ads:** an AdMob banner under the camera, from `@mps/mobile-ads` in the
 [multiplatform-payment-systems](https://github.com/CyrilGendarme/multiplatform-payment-systems)
@@ -26,7 +27,8 @@ submodule. Consent form at first launch in the EU/UK; test ads outside productio
 ```
 mobile/         the app: Expo / React Native, TypeScript, Redux Toolkit           · Jest
   src/ocr/      OCR ranking (parity-tested against the former Python server's)
-  src/services/ Discogs, YouTube, ML Kit, settings, ad units
+  src/services/ Discogs, YouTube, ML Kit, settings, preferences, updates, ad units
+  src/i18n/     texts: locales/en.ts (reference) and one file per language
   vendor/       multiplatform-payment-systems (git submodule): @mps/mobile-ads
   store/        store listing, privacy policy, review notes, graphics
   DEPLOY.md     full store release guide
@@ -78,14 +80,27 @@ review in App Store Connect).
 | Where | What |
 |---|---|
 | App › Settings | Discogs token ([get one](https://www.discogs.com/settings/developers)); optional YouTube Data API v3 key (100 searches a day free) |
-| EAS (production) | `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID`, `EXPO_PUBLIC_ADMOB_BANNER_IOS` |
+| EAS (production) | `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID`, `EXPO_PUBLIC_ADMOB_BANNER_IOS`; optional `EXPO_PUBLIC_MORE_APPS_ANDROID` / `_IOS` (your store developer page, default popuri.fm) |
 | GitHub secrets | `EXPO_TOKEN`, `SUBMODULE_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY` |
 | GitHub variable | `STORE_LIVE=true` once the app is live: turns on automatic updates |
+
+## Languages
+
+The app is in 41 languages, including right-to-left ones (Arabic, Hebrew, Persian, Urdu). It starts
+in the phone's language (English if it is not one of them); the language button changes it.
+To add a language:
+1. copy `mobile/src/i18n/locales/en.ts` to `<code>.ts` (BCP-47: `pt`, `zh-Hant`...) and translate it;
+   plural texts need the language's CLDR forms (`.few`, `.many`...);
+2. add a line to `mobile/src/i18n/languages.ts` (its own name; `rtl: true` if written right to left);
+3. `npm run i18n:native` (iOS camera prompt, store language list), then `npm test`, which checks
+   keys, `{parameters}` and plural forms.
+
+Translations other than English and French are machine-made: have native speakers review them.
 
 ## Tests
 
 ```bash
-cd mobile && npm test            # 256 tests
+cd mobile && npm test            # 272 tests
 ```
 
 UI palette and fonts come from [tk-ui-kit](https://github.com/CyrilGendarme/tk-ui-kit-popuri)

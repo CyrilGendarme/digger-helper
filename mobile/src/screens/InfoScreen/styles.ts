@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
@@ -108,6 +108,6 @@ const styles = StyleSheet.create({
   scanAgain: {
     marginTop: spacing.xl,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

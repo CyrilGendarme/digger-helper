@@ -29,7 +29,8 @@ import { DiscogsResult } from '../../types/record';
 import { MediaLink } from '../../types/search';
 import type { RootStackParamList } from '../../navigation/types';
 import { colors, spacing, type IconName } from '../../theme';
-import styles from './styles';
+import { t } from '../../i18n';
+import useStyles from './styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Info'>;
 type InfoRoute = RouteProp<RootStackParamList, 'Info'>;
@@ -54,6 +55,7 @@ interface Section {
  * and a record that is not on Discogs is looked up on YouTube only.
  */
 const InfoScreen: React.FC = () => {
+  const styles = useStyles();
   const navigation = useNavigation<Nav>();
   const { params } = useRoute<InfoRoute>();
   const insets = useSafeAreaInsets();
@@ -109,18 +111,18 @@ const InfoScreen: React.FC = () => {
   const suggestionRows = useMemo(() => {
     const read = (blocks: { text: string }[]) => blocks.map((b) => b.text);
     if (!titleArtist) {
-      return [{ key: 'query', label: 'Also read as', items: suggestionsFor(read(capture.blocks), query), pick: search }];
+      return [{ key: 'query', label: t('info.alsoReadAs'), items: suggestionsFor(read(capture.blocks), query), pick: search }];
     }
     return [
       {
         key: 'title',
-        label: 'Title also',
+        label: t('info.titleAlso'),
         items: suggestionsFor(read(capture.blocks), title, 2),
         pick: (text: string) => searchBoth(text, artistDraft),
       },
       {
         key: 'artist',
-        label: 'Artist also',
+        label: t('info.artistAlso'),
         items: suggestionsFor(read(capture.artist.blocks), artist, 2),
         pick: (text: string) => searchBoth(titleDraft, text),
       },
@@ -138,9 +140,9 @@ const InfoScreen: React.FC = () => {
       title: 'Discogs',
       icon: 'disc',
       loading: discogsPending,
-      loadingText: reading ? (titleArtist ? 'Reading the sleeve…' : 'Reading the label…') : 'Looking up the release…',
+      loadingText: t(reading ? (titleArtist ? 'info.readingSleeve' : 'info.readingLabel') : 'info.lookingUp'),
       error: discogsError,
-      emptyText: 'No matching release on Discogs.',
+      emptyText: t('info.noDiscogs'),
       data: discogsResults,
     },
     // Not on Discogs (title + artist): YouTube was searched alone.
@@ -149,28 +151,28 @@ const InfoScreen: React.FC = () => {
       title: 'YouTube',
       icon: 'logo-youtube',
       loading: mediaPending,
-      loadingText: 'Searching YouTube…',
+      loadingText: t('info.searchingYoutube'),
       error: mediaError,
-      emptyText: 'Nothing found on YouTube either.',
+      emptyText: t('info.noYoutube'),
       data: mediaLinks,
     }] satisfies Section[] : [{
       key: 'media',
-      title: 'Listen',
+      title: t('info.listen'),
       icon: 'headset',
       loading: mediaPending,
-      loadingText: 'Searching YouTube & SoundCloud…',
+      loadingText: t('info.searchingMedia'),
       error: mediaError,
-      emptyText: 'Nothing found on YouTube or SoundCloud.',
+      emptyText: t('info.noMedia'),
       data: mediaLinks.filter((l) => l.platform !== 'bandcamp'),
     },
     {
       key: 'bandcamp',
-      title: 'Buy on Bandcamp',
+      title: t('info.buyBandcamp'),
       icon: 'cart',
       loading: mediaPending,
-      loadingText: 'Searching Bandcamp…',
+      loadingText: t('info.searchingBandcamp'),
       error: mediaError,
-      emptyText: 'Not found on Bandcamp.',
+      emptyText: t('info.noBandcamp'),
       data: mediaLinks.filter((l) => l.platform === 'bandcamp'),
     }] satisfies Section[]),
   ]), [hasSearch, reading, titleArtist, youtubeOnly, discogsPending, discogsError, discogsResults, mediaPending, mediaError, mediaLinks]);
@@ -202,9 +204,9 @@ const InfoScreen: React.FC = () => {
               onSubmit={() => searchBoth(titleDraft, artistDraft)}
               imageUri={capture.imageUri}
               busy={capture.loading}
-              placeholder={capture.loading ? 'Reading the title…' : 'Album title'}
+              placeholder={t(capture.loading ? 'info.readingTitle' : 'info.albumTitle')}
               autoFocus={params?.manual}
-              label="Album title"
+              label={t('info.albumTitle')}
             />
             <SearchBar
               value={artistDraft}
@@ -212,8 +214,8 @@ const InfoScreen: React.FC = () => {
               onSubmit={() => searchBoth(titleDraft, artistDraft)}
               imageUri={capture.artist.imageUri}
               busy={capture.artist.loading}
-              placeholder={capture.artist.loading ? 'Reading the artist…' : 'Artist'}
-              label="Artist"
+              placeholder={t(capture.artist.loading ? 'info.readingArtist' : 'info.artist')}
+              label={t('info.artist')}
             />
           </>
         ) : (
@@ -224,7 +226,7 @@ const InfoScreen: React.FC = () => {
             onSubmit={() => search(draft)}
             imageUri={capture.imageUri}
             busy={reading}
-            placeholder={reading ? 'Reading the label…' : 'Catalog number, artist, title…'}
+            placeholder={t(reading ? 'info.readingLabel' : 'info.queryPlaceholder')}
             autoFocus={params?.manual}
           />
         )}
@@ -243,7 +245,7 @@ const InfoScreen: React.FC = () => {
                 onPress={() => row.pick(text)}
                 style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed]}
                 accessibilityRole="button"
-                accessibilityLabel={`Search ${text}`}
+                accessibilityLabel={t('info.searchFor', { text })}
               >
                 <Text style={styles.suggestionText}>{text}</Text>
               </Pressable>
@@ -329,7 +331,7 @@ const InfoScreen: React.FC = () => {
         }}
         ListFooterComponent={
           <Button
-            label="Scan another"
+            label={t('info.scanAnother')}
             icon="scan"
             variant={hasSearch ? 'secondary' : 'primary'}
             onPress={() => navigation.goBack()}

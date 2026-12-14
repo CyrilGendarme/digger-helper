@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
 export const HEADER_HEIGHT = 56;
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     backgroundColor: colors.panel,
   },
@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: colors.accent,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

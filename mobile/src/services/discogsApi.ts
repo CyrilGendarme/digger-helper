@@ -12,6 +12,7 @@
 import { getJson, HttpError } from './http';
 import { getKeys } from './settings';
 import type { DiscogsResult, DiscogsSearchResponse, DiscogsTrack, PriceStats } from '../types/record';
+import { t } from '../i18n';
 
 const BASE = 'https://api.discogs.com';
 const USER_AGENT = 'DiggerHelper/1.0 +https://github.com/CyrilGendarme/digger-helper';
@@ -27,7 +28,7 @@ export interface DiscogsQuery {
 
 export class DiscogsNotConfigured extends Error {
   constructor() {
-    super('Add your Discogs token in Settings to search Discogs.');
+    super(t('error.discogsNotConfigured'));
     this.name = 'DiscogsNotConfigured';
   }
 }
@@ -48,10 +49,10 @@ async function get(path: string, params?: Record<string, string | number>, timeo
     return await getJson<Json>(`${BASE}${path}${query}`, 'Discogs', { headers: authHeaders() }, timeoutMs);
   } catch (e) {
     if (e instanceof HttpError && e.status === 401) {
-      throw new Error('Discogs refused the token: check it in Settings.');
+      throw new Error(t('error.discogsToken'));
     }
     if (e instanceof HttpError && e.status === 429) {
-      throw new Error('Discogs rate limit reached: wait a minute and try again.');
+      throw new Error(t('error.discogsRateLimit'));
     }
     throw e;
   }

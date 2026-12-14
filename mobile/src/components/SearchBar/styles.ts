@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { colors, fonts, spacing } from '../../theme';
+import { colors, fonts, spacing, themed } from '../../theme';
 
 export const SEARCH_HEIGHT = 54;
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     height: SEARCH_HEIGHT,
     flexDirection: 'row',
@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
   submitPressed: {
     backgroundColor: colors.accentPressed,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

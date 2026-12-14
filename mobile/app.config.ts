@@ -11,6 +11,8 @@
  * Each variant has its own app id, so the three can sit side by side on a phone.
  * See DEPLOY.md for the release steps.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 type Variant = 'development' | 'preview' | 'production';
@@ -47,6 +49,15 @@ function admobAppIds(v: Variant): { android: string; ios: string } {
   }
   return { android, ios };
 }
+
+/**
+ * The app's languages, with the texts the system shows for it (iOS camera
+ * prompt). Generated from src/i18n/locales by `npm run i18n:native`.
+ */
+const NATIVE_LOCALES: Record<string, { ios: Record<string, string> }> = JSON.parse(
+  readFileSync(join(__dirname, 'locales/native.json'), 'utf8'),
+);
+const LANGUAGE_TAGS = Object.keys(NATIVE_LOCALES);
 
 const CAMERA_PERMISSION =
   'Digger Helper uses the camera to read the catalog number, title or artist printed on a record sleeve.';
@@ -97,6 +108,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // The camera library asks for the microphone by default; the app never records.
       blockedPermissions: ['android.permission.RECORD_AUDIO'],
     },
+    // Per-language system texts; the stores and Android 13+ list every language.
+    locales: NATIVE_LOCALES,
     web: {
       favicon: './assets/images/favicon.png',
     },
@@ -118,6 +131,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           delayAppMeasurementInit: true,
         },
       ],
+      ['expo-localization', { supportedLocales: LANGUAGE_TAGS }],
       'expo-secure-store',
       'expo-font',
       [

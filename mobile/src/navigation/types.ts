@@ -6,4 +6,6 @@ export type RootStackParamList = {
   Info: { manual?: boolean } | undefined;
   Player: { url: string; title: string; platform: Platform };
   Settings: undefined;
+  About: undefined;
+  Language: undefined;
 };

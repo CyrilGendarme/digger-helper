@@ -3,7 +3,8 @@ import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors } from '../../theme';
-import styles from './styles';
+import { t } from '../../i18n';
+import useStyles from './styles';
 
 /** What a ref to the search field gives you (focus, blur...). */
 export type SearchInputHandle = ComponentRef<typeof TextInput>;
@@ -24,13 +25,14 @@ interface Props {
 
 /** Kit-style search field: square, bordered, red focus border, red search button. */
 const SearchBar = forwardRef<SearchInputHandle, Props>(
-  ({ value, onChangeText, onSubmit, imageUri, busy = false, placeholder, autoFocus, label = 'Search' }, ref) => {
+  ({ value, onChangeText, onSubmit, imageUri, busy = false, placeholder, autoFocus, label = t('search.label') }, ref) => {
+    const styles = useStyles();
     const [focused, setFocused] = useState(false);
 
     return (
       <View style={[styles.container, focused && styles.containerFocused]}>
         {imageUri ? (
-          <Image source={{ uri: imageUri }} style={styles.thumb} accessibilityLabel="Scanned label" />
+          <Image source={{ uri: imageUri }} style={styles.thumb} accessibilityLabel={t('search.scanned')} />
         ) : (
           <Ionicons name="search" size={18} color={colors.textMuted} style={styles.icon} />
         )}
@@ -57,7 +59,7 @@ const SearchBar = forwardRef<SearchInputHandle, Props>(
             hitSlop={8}
             style={styles.clear}
             accessibilityRole="button"
-            accessibilityLabel={`Clear ${label.toLowerCase()}`}
+            accessibilityLabel={t('search.clear', { label: label.toLowerCase() })}
           >
             <Ionicons name="close" size={18} color={colors.textMuted} />
           </Pressable>
@@ -67,13 +69,13 @@ const SearchBar = forwardRef<SearchInputHandle, Props>(
           disabled={busy}
           style={({ pressed }) => [styles.submit, pressed && styles.submitPressed]}
           accessibilityRole="button"
-          accessibilityLabel="Search"
+          accessibilityLabel={t('search.label')}
           accessibilityState={{ busy }}
         >
           {busy ? (
-            <ActivityIndicator size="small" color={colors.textBright} />
+            <ActivityIndicator size="small" color={colors.onAccent} />
           ) : (
-            <Ionicons name="search" size={20} color={colors.textBright} />
+            <Ionicons name="search" size={20} color={colors.onAccent} />
           )}
         </Pressable>
       </View>

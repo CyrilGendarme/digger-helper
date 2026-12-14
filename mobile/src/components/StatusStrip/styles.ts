@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   container: {
     backgroundColor: colors.panel,
     borderTopWidth: 1,
@@ -22,6 +22,6 @@ const styles = StyleSheet.create({
     ...type.mono,
     fontSize: 12,
   },
-});
+}));
 
-export default styles;
+export default useStyles;

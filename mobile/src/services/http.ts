@@ -1,5 +1,7 @@
 /** HTTP helpers shared by the services that call Discogs and YouTube from the phone. */
 
+import { t } from '../i18n';
+
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 /** `fetch` that aborts (rejecting with an AbortError) after `timeoutMs`. */
@@ -53,12 +55,12 @@ export async function getJson<T>(
   } catch (e: unknown) {
     if (isAbortError(e)) {
       if (init.signal?.aborted) throw e;
-      throw new Error(`${label} timed out. Check your connection.`);
+      throw new Error(t('error.timedOut', { service: label }));
     }
-    throw new Error(`${label} is unreachable. Check your connection.`);
+    throw new Error(t('error.unreachable', { service: label }));
   }
   if (!response.ok) {
-    throw new HttpError(response.status, `${label} failed (${response.status}).`);
+    throw new HttpError(response.status, t('error.failed', { service: label, status: response.status }));
   }
   return (await response.json()) as T;
 }

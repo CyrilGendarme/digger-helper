@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { colors, spacing, type } from '../../theme';
+import { colors, spacing, type, themed } from '../../theme';
 
-const styles = StyleSheet.create({
+const useStyles = themed(() => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
   playIcon: {
     marginLeft: 2, // optical centering of the triangle
   },
-});
+}));
 
-export default styles;
+export default useStyles;

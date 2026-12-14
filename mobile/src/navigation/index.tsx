@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -7,6 +7,8 @@ import CaptureScreen from '../screens/CaptureScreen';
 import InfoScreen from '../screens/InfoScreen';
 import PlayerModal from '../screens/PlayerModal';
 import SettingsScreen from '../screens/SettingsScreen';
+import AboutScreen from '../screens/AboutScreen';
+import LanguageScreen from '../screens/LanguageScreen';
 import LaunchScreen, { LAUNCH_MIN_MS } from '../screens/LaunchScreen';
 import AppHeader from '../components/AppHeader';
 import type { RootStackParamList } from './types';
@@ -14,31 +16,48 @@ import type { RootState } from '../store';
 import { initAds } from '@mps/mobile-ads';
 
 import { loadKeys } from '../services/settings';
+import { applyPreferences, loadPreferences } from '../services/preferences';
 import { keysLoaded } from '../store/slices/settingsSlice';
-import { colors } from '../theme';
+import { preferencesChanged } from '../store/slices/preferencesSlice';
+import { appearanceKey } from '../store/preferences';
+import { isRtl, t } from '../i18n';
+import { setDirection } from '../services/direction';
+import { colors, currentTheme } from '../theme';
 
-const navTheme: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: colors.accent,
-    background: colors.bg,
-    card: colors.panel,
-    text: colors.textBright,
-    border: colors.border,
-  },
-};
+function navTheme(): Theme {
+  const base = currentTheme().mode === 'light' ? DefaultTheme : DarkTheme;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.accent,
+      background: colors.bg,
+      card: colors.panel,
+      text: colors.textBright,
+      border: colors.border,
+    },
+  };
+}
 
 const AppStack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
   const restored = useSelector((state: RootState) => state.settings.restored);
+  // A new theme or language remounts the screens, so every style and text is read again.
+  const appearance = useSelector((state: RootState) => appearanceKey(state.preferences));
   const dispatch = useDispatch();
 
   const [launchShown, setLaunchShown] = useState(false);
 
   useEffect(() => {
-    loadKeys().then((keys) => dispatch(keysLoaded(keys)));
+    // Preferences first: the screens are drawn in the saved theme and language.
+    Promise.all([loadPreferences(), loadKeys()]).then(([preferences, keys]) => {
+      applyPreferences(preferences);
+      // Normally already right: set by the language change that restarted the app.
+      setDirection(isRtl(preferences.language));
+      dispatch(preferencesChanged(preferences));
+      dispatch(keysLoaded(keys));
+    });
     const timer = setTimeout(() => setLaunchShown(true), LAUNCH_MIN_MS);
     return () => clearTimeout(timer);
   }, [dispatch]);
@@ -49,13 +68,13 @@ const AppNavigator: React.FC = () => {
   }, [restored, launchShown]);
 
   // Launch screen first: it stays for LAUNCH_MIN_MS (a tap skips that) and
-  // until the stored API keys are read.
+  // until the stored API keys and preferences are read.
   if (!restored || !launchShown) {
     return <LaunchScreen loading={launchShown} onSkip={() => setLaunchShown(true)} />;
   }
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer key={appearance} theme={navTheme()}>
       <AppStack.Navigator
         initialRouteName="Capture"
         screenOptions={{
@@ -64,8 +83,10 @@ const AppNavigator: React.FC = () => {
         }}
       >
         <AppStack.Screen name="Capture" component={CaptureScreen} options={{ headerShown: false }} />
-        <AppStack.Screen name="Info" component={InfoScreen} options={{ title: 'Results' }} />
-        <AppStack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
+        <AppStack.Screen name="Info" component={InfoScreen} options={{ title: t('nav.results') }} />
+        <AppStack.Screen name="Settings" component={SettingsScreen} options={{ title: t('nav.settings') }} />
+        <AppStack.Screen name="About" component={AboutScreen} options={{ title: t('nav.about') }} />
+        <AppStack.Screen name="Language" component={LanguageScreen} options={{ title: t('nav.language') }} />
         <AppStack.Screen
           name="Player"
           component={PlayerModal}
