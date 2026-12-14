@@ -57,6 +57,8 @@ Regenerate the icons and graphics with `python store/tools/make_icons.py`.
 
 ## Ratings questionnaires
 
+- **Ads:** Play Console › App content › Ads: **Yes**. App Store: nothing to
+  declare beyond App Privacy.
 - **Play content rating (IARC):** no violence, sexuality, language, drugs, gambling,
   or user-generated content; users cannot interact or share location. Expected
   rating: Everyone / PEGI 3.

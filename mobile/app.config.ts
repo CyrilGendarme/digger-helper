@@ -1,9 +1,12 @@
 /**
  * Expo app config: one codebase, three builds (APP_VARIANT, set per profile in eas.json).
  *
- *   development  Expo Go / dev client. API through the Expo dev server's proxy.
- *   preview      Installable test build (APK, iOS ad hoc). Needs an https EXPO_PUBLIC_API_URL.
- *   production   App Store / Play Store build. Needs an https EXPO_PUBLIC_API_URL.
+ *   development  Dev client (or Expo Go, without text reading).
+ *   preview      Installable test build (APK, iOS ad hoc).
+ *   production   App Store / Play Store build.
+ *
+ * The app is standalone: text reading (ML Kit), Discogs and YouTube all run on
+ * the phone. No server is needed.
  *
  * Each variant has its own app id, so the three can sit side by side on a phone.
  * See DEPLOY.md for the release steps.
@@ -27,6 +30,24 @@ const VARIANTS: Record<Variant, { idSuffix: string; name: string }> = {
   production: { idSuffix: '', name: 'Digger Helper' },
 };
 
+/**
+ * AdMob app ids (AdMob › Apps). Google's sample ids are fine for development and
+ * preview builds; production needs yours (eas env, see DEPLOY.md).
+ */
+const ADMOB_SAMPLE = {
+  android: 'ca-app-pub-3940256099942544~3347511713',
+  ios: 'ca-app-pub-3940256099942544~1458002511',
+};
+
+function admobAppIds(v: Variant): { android: string; ios: string } {
+  const android = process.env.ADMOB_ANDROID_APP_ID?.trim() || ADMOB_SAMPLE.android;
+  const ios = process.env.ADMOB_IOS_APP_ID?.trim() || ADMOB_SAMPLE.ios;
+  if (v === 'production' && (android === ADMOB_SAMPLE.android || ios === ADMOB_SAMPLE.ios)) {
+    console.warn('[app.config] production build with AdMob sample app ids: set ADMOB_ANDROID_APP_ID and ADMOB_IOS_APP_ID.');
+  }
+  return { android, ios };
+}
+
 const CAMERA_PERMISSION =
   'Digger Helper uses the camera to read the catalog number, title or artist printed on a record sleeve.';
 
@@ -36,26 +57,10 @@ function variant(): Variant {
   throw new Error(`APP_VARIANT must be development, preview or production (got "${value}").`);
 }
 
-/** Installed builds have no Expo dev server to proxy the API: they need its address. */
-function checkApiUrl(v: Variant): void {
-  if (v === 'development') return;
-  const url = process.env.EXPO_PUBLIC_API_URL?.trim() ?? '';
-  if (!url) {
-    throw new Error(
-      `EXPO_PUBLIC_API_URL is not set for the ${v} build. Set it on EAS: ` +
-        `eas env:create --environment ${v} --name EXPO_PUBLIC_API_URL --value https://your-backend/api/v1`,
-    );
-  }
-  // Release builds refuse plain http (Android cleartext policy, iOS App Transport Security).
-  if (!url.startsWith('https://')) {
-    throw new Error(`EXPO_PUBLIC_API_URL must use https:// for ${v} builds (got "${url}").`);
-  }
-}
-
 export default ({ config }: ConfigContext): ExpoConfig => {
   const v = variant();
-  checkApiUrl(v);
   const id = APP_ID + VARIANTS[v].idSuffix;
+  const admob = admobAppIds(v);
 
   return {
     ...config,
@@ -97,6 +102,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           cameraPermission: CAMERA_PERMISSION,
           microphonePermission: false,
           recordAudioAndroid: false,
+        },
+      ],
+      [
+        'react-native-google-mobile-ads',
+        {
+          androidAppId: admob.android,
+          iosAppId: admob.ios,
+          // Nothing is measured before the consent form has been answered.
+          delayAppMeasurementInit: true,
         },
       ],
       'expo-secure-store',

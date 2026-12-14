@@ -7,35 +7,21 @@ Application Services): it builds in the cloud, so no Mac is needed for iOS.
 
 `app.config.ts` makes three variants of the app, chosen by the EAS profile:
 
-| Profile | For | App id | API |
-|---|---|---|---|
-| `development` | Daily work (Expo Go, or a dev client build) | `…diggerhelper.dev` | Through the Expo dev server's proxy, as today |
-| `preview` | Installable test builds (Android APK, iOS ad hoc) | `…diggerhelper.preview` | `EXPO_PUBLIC_API_URL`, https |
-| `production` | The stores | `…diggerhelper` | `EXPO_PUBLIC_API_URL`, https |
+| Profile | For | App id |
+|---|---|---|
+| `development` | Daily work: a dev client build with scanning | `…diggerhelper.dev` |
+| `preview` | Installable test builds (Android APK, iOS ad hoc) | `…diggerhelper.preview` |
+| `production` | The stores | `…diggerhelper` |
 
 Each has its own app id, so all three can be installed on one phone.
 
-**The backend address is built into the app.** Store and preview builds have no
-Expo dev server to forward API calls, so they call `EXPO_PUBLIC_API_URL`
-directly, and changing it later needs a new build. The build stops with an
-error if it is missing or not https.
+**The app is standalone.** Text reading (ML Kit), Discogs and YouTube run on the
+phone; there is no server to host. Each user enters their own Discogs token
+(and optionally a YouTube API key) in the app's Settings.
 
 ## One-time setup
 
-### 1. Put the backend online, over HTTPS, at a stable address
-
-Something like `https://api.your-domain/api/v1`, reachable from any network.
-Options, from simplest:
-- `deploy/linux` on a VPS, behind a reverse proxy that handles HTTPS
-  (e.g. Caddy) and your own domain.
-- A Cloudflare **named** tunnel to the machine running the backend.
-  (The quick tunnel of `API_MODE=cloudflare` changes address on every restart:
-  fine for testing, not for a published app.)
-
-On that backend, set a real `DISCOGS_TOKEN`, a 10-character `APP_PASSCODE` and a
-random `SECRET_KEY`.
-
-### 2. Accounts
+### 1. Accounts
 
 | Account | Cost | Needed for |
 |---|---|---|
@@ -47,13 +33,13 @@ New **personal** Google Play accounts must run a closed test (at least 12
 testers for 14 days, at the time of writing) before they can publish to
 production. Check the current rule when you create the account.
 
-### 3. Choose the app id, for good
+### 2. Choose the app id, for good
 
 `APP_ID` in `app.config.ts` (now `io.github.cyrilgendarme.diggerhelper`) becomes
 the Android package and iOS bundle id. Neither store lets you change it after the
 first upload.
 
-### 4. Link the project to EAS
+### 3. Link the project to EAS
 
 ```bash
 npm install -g eas-cli
@@ -64,17 +50,40 @@ eas init                 # prints the project id
 
 Paste the project id into `EAS_PROJECT_ID` in `app.config.ts` and commit it.
 
-Then store the backend address on EAS (it is not secret, but it differs per
-build):
+No API keys go on EAS: release builds ignore `EXPO_PUBLIC_DISCOGS_TOKEN` (it is
+read only in development bundles), and each user pastes their own token in Settings.
 
-```bash
-eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://api.your-domain/api/v1 --visibility plaintext
-eas env:create --environment preview    --name EXPO_PUBLIC_API_URL --value https://api.your-domain/api/v1 --visibility plaintext
-```
+### 4. Ads (AdMob)
+
+The banner on the camera screen comes from `@mps/mobile-ads`, in the
+`multiplatform-payment-systems` submodule (`mobile/vendor/`). Development and
+preview builds show Google's test ads; production shows yours:
+
+1. In [AdMob](https://admob.google.com), add one app per platform (link them to
+   the store listings once published) and a **banner** ad unit in each.
+2. AdMob › Privacy & messaging: create the **GDPR** consent message (EU, UK,
+   Switzerland) for both apps. The app shows it at first launch.
+3. Put the ids on EAS for the production build:
+   ```bash
+   eas env:create --environment production --name ADMOB_ANDROID_APP_ID --value ca-app-pub-…~… --visibility plaintext
+   eas env:create --environment production --name ADMOB_IOS_APP_ID --value ca-app-pub-…~… --visibility plaintext
+   eas env:create --environment production --name EXPO_PUBLIC_ADMOB_BANNER_ANDROID --value ca-app-pub-…/… --visibility plaintext
+   eas env:create --environment production --name EXPO_PUBLIC_ADMOB_BANNER_IOS --value ca-app-pub-…/… --visibility plaintext
+   ```
+   Without the app ids the build uses Google's sample ids (with a warning);
+   without the unit ids, production shows no ads.
+4. Publish an `app-ads.txt` on the developer website set in the store listings
+   (AdMob › Apps › app-ads.txt shows the line to add).
+
+The submodule must be checked out before building (`scripts/setup.sh` does it;
+or `git submodule update --init`): EAS uploads it from your working copy. In
+GitHub Actions the checkout fetches it: that repository is private, so add a
+`SUBMODULE_TOKEN` secret (a fine-grained token with read access to
+`multiplatform-payment-systems` and `digger-helper` contents).
 
 ### 5. Create the apps in the stores
 
-- **App Store Connect** › Apps › New App, with the bundle id from step 3.
+- **App Store Connect** › Apps › New App, with the bundle id from step 2.
 - **Play Console** › Create app. Google only accepts automated uploads once a
   first build exists: upload the first `.aab` by hand (download it from the EAS
   build page) to the internal testing track.
@@ -98,12 +107,12 @@ Everything to fill in is in [`store/`](store/):
 - `listing.md`: names, descriptions, keywords, category, rating answers.
 - `privacy-policy.md`: publish it at a public URL; both stores ask for it.
 - `privacy-forms.md`: answers for Play's Data safety and Apple's App Privacy.
-- `review-notes.md`: the passcode and test steps for the reviewers.
+- `review-notes.md`: a reviewer Discogs token and test steps for the reviewers.
 - `screenshots/`: sizes and suggested shots.
 - `play-icon-512.png` and `play-feature-graphic.png`: Play Console graphics.
 
-Items marked **[to fill]** need your decision (contact email, hosting, log
-retention, reviewer passcode).
+Items marked **[to fill]** need your decision (contact email, reviewer token);
+**[to confirm]** items need checking against Google's ML Kit data disclosure.
 
 ## Test builds
 
@@ -116,8 +125,8 @@ EAS prints a link and QR code to install them. iOS ad hoc builds only install on
 registered iPhones: register them first with `eas device:create`.
 
 `npm run build:dev` makes a development build (a custom Expo Go with this app's
-native code), for debugging native features. Expo Go keeps working for everyday
-development.
+native code, ML Kit included): install it once, then `npx expo start --dev-client`.
+Expo Go still runs the app, without text reading.
 
 ## Releasing a version
 
@@ -141,19 +150,17 @@ without rebuilding.
 
 ## Before each submission
 
-- [ ] The production backend is online, with a valid `DISCOGS_TOKEN`.
-- [ ] The reviewer passcode in `review-notes.md` works on it.
+- [ ] A fresh reviewer Discogs token is in `review-notes.md` (revoke it after the review).
+- [ ] The production AdMob ids are set on EAS, and a production build shows a real banner (not "Test Ad").
 - [ ] Tested on a preview or TestFlight build: scan, Title + artist, results, player.
 - [ ] `privacy-policy.md` and `privacy-forms.md` still match what the app does.
 
 ## Things the stores may question
 
-- **Passcode screen:** reviewers need the passcode (step 7). An app that only a
-  closed group can use may be refused a public App Store listing; TestFlight and
-  Play closed testing have no such issue, and suit a personal tool.
-- **Third-party content:** the app searches YouTube, SoundCloud, Discogs and
-  Bandcamp. Embedding YouTube and SoundCloud players is allowed; scraping
-  YouTube or Bandcamp pages may go against their terms. Using the official APIs
-  where they exist (YouTube Data API key, Discogs token) is safer.
+- **Bring your own token:** Discogs needs each user's own token. The app still
+  scans and offers search links without one, so the reviewer can use it as is.
+- **Third-party content:** the app uses only official APIs (Discogs, YouTube
+  Data API) and plain links to SoundCloud and Bandcamp search pages; it scrapes
+  nothing. Embedding YouTube and SoundCloud players is allowed.
 - **Over-the-air updates** are not set up: every change, even JavaScript only,
   needs a new store build. `expo-updates` (EAS Update) can be added later.

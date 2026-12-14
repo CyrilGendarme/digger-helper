@@ -8,6 +8,8 @@ export interface MediaLink {
   duration?: string;
   channel?: string;
   price?: string;
+  /** A link to the platform's search page (opens in the browser, not the player). */
+  search?: boolean;
 }
 
 export interface MediaSearchResponse {

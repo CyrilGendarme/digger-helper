@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import CaptureScreen from '../screens/CaptureScreen';
 import InfoScreen from '../screens/InfoScreen';
 import PlayerModal from '../screens/PlayerModal';
-import LoginScreen from '../screens/LoginScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 import LaunchScreen, { LAUNCH_MIN_MS } from '../screens/LaunchScreen';
 import AppHeader from '../components/AppHeader';
-import type { RootStackParamList, AuthStackParamList } from './types';
+import type { RootStackParamList } from './types';
 import type { RootState } from '../store';
-import { restoreSession } from '../services/api';
+import { initAds } from '@mps/mobile-ads';
+
+import { loadKeys } from '../services/settings';
+import { keysLoaded } from '../store/slices/settingsSlice';
 import { colors } from '../theme';
 
 const navTheme: Theme = {
@@ -27,51 +30,51 @@ const navTheme: Theme = {
 };
 
 const AppStack = createNativeStackNavigator<RootStackParamList>();
-const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 
 const AppNavigator: React.FC = () => {
-  const { isAuthenticated, restored } = useSelector((state: RootState) => state.auth);
+  const restored = useSelector((state: RootState) => state.settings.restored);
+  const dispatch = useDispatch();
 
   const [launchShown, setLaunchShown] = useState(false);
 
   useEffect(() => {
-    restoreSession();
+    loadKeys().then((keys) => dispatch(keysLoaded(keys)));
     const timer = setTimeout(() => setLaunchShown(true), LAUNCH_MIN_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [dispatch]);
+
+  // After the launch screen: the ad consent form (EU/UK) can show over the app.
+  useEffect(() => {
+    if (restored && launchShown) void initAds();
+  }, [restored, launchShown]);
 
   // Launch screen first: it stays for LAUNCH_MIN_MS (a tap skips that) and
-  // until the stored session is checked, so the passcode screen never flashes.
+  // until the stored API keys are read.
   if (!restored || !launchShown) {
     return <LaunchScreen loading={launchShown} onSkip={() => setLaunchShown(true)} />;
   }
 
   return (
     <NavigationContainer theme={navTheme}>
-      {isAuthenticated ? (
-        <AppStack.Navigator
-          initialRouteName="Capture"
-          screenOptions={{
-            header: (props) => <AppHeader {...props} />,
-            contentStyle: { backgroundColor: colors.bg },
+      <AppStack.Navigator
+        initialRouteName="Capture"
+        screenOptions={{
+          header: (props) => <AppHeader {...props} />,
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <AppStack.Screen name="Capture" component={CaptureScreen} options={{ headerShown: false }} />
+        <AppStack.Screen name="Info" component={InfoScreen} options={{ title: 'Results' }} />
+        <AppStack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
+        <AppStack.Screen
+          name="Player"
+          component={PlayerModal}
+          options={{
+            presentation: 'fullScreenModal',
+            headerShown: false,
           }}
-        >
-          <AppStack.Screen name="Capture" component={CaptureScreen} options={{ headerShown: false }} />
-          <AppStack.Screen name="Info" component={InfoScreen} options={{ title: 'Results' }} />
-          <AppStack.Screen
-            name="Player"
-            component={PlayerModal}
-            options={{
-              presentation: 'fullScreenModal',
-              headerShown: false,
-            }}
-          />
-        </AppStack.Navigator>
-      ) : (
-        <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-          <AuthStack.Screen name="Login" component={LoginScreen} />
-        </AuthStack.Navigator>
-      )}
+        />
+      </AppStack.Navigator>
     </NavigationContainer>
   );
 };

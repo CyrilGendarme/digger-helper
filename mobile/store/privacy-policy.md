@@ -5,32 +5,49 @@ _Effective date: **[to fill]** · Contact: **[to fill: email]**_
 Digger Helper helps you identify a vinyl record from a photo of its sleeve or
 label. This policy explains what the app does with your data.
 
-## What the app collects
+## Everything runs on your phone
+
+There is no Digger Helper server and no account. We (the developer) receive
+none of your data. The app shows ads from Google AdMob (see below).
 
 **Photos you take in the app.** When you tap the shutter, the app crops the
-photo to the scan frame and sends that crop to the Digger Helper server, which
-reads the text in it. The image is processed in memory and is not stored.
+photo to the scan frame and reads the text in it on your phone (Google ML Kit
+text recognition, which works offline). The photo is not uploaded and not kept
+after it has been read.
 
-**The text read and your searches.** The text read from the photo, and any text
-you type, is used to search record databases and music platforms (Discogs,
-YouTube, SoundCloud and Bandcamp). The server keeps this text in its technical
-logs, for troubleshooting, for up to **[to fill: e.g. 30 days]**.
+**Your searches.** The text read from the photo, or typed, is sent from your
+phone to the services the app searches:
 
-**Sign-in.** The app is unlocked with a passcode. After unlocking, a sign-in
-token is kept on your device, in its secure storage, until it expires.
+- Discogs (api.discogs.com), to find the release;
+- YouTube (Google's YouTube Data API), if you added a YouTube API key.
 
-The app does not collect your name, email address, contacts, location or
-advertising identifiers. It contains no advertising and no analytics or
-tracking tools.
+Links to search YouTube, SoundCloud and Bandcamp open those sites in your
+browser, under their own privacy policies. Videos and tracks you play in the
+app are served by YouTube or SoundCloud under their own privacy policies.
 
-## Who receives the data
+**API keys.** The Discogs token and YouTube API key you enter in Settings are
+kept in your phone's secure storage and sent only to Discogs and Google
+respectively.
 
-- The Digger Helper server, hosted by **[to fill: hosting provider, country]**.
-- Discogs, YouTube, SoundCloud and Bandcamp receive the search text (not your
-  photos) when the server searches them. Videos and tracks you play in the app
-  are served by YouTube or SoundCloud under their own privacy policies.
+**Diagnostics from Google ML Kit.** ML Kit may send Google technical
+information about the device and the text-recognition model's performance
+**[to confirm against https://developers.google.com/ml-kit/android-data-disclosure]**.
 
-The data is not sold or shared for advertising.
+## Advertising
+
+The camera screen shows a banner ad served by Google AdMob. To serve and measure
+ads, Google receives information such as your device's advertising identifier,
+IP address (approximate location), device and app information, and how you
+interact with the ads, under Google's own policy:
+https://policies.google.com/technologies/partner-sites.
+
+In the EU, the UK and Switzerland, the app asks for your consent before any of
+this (Google's consent form, shown at the first launch). You can change your
+choice at any time in Settings › Ad privacy choices. Without consent, Google
+may still show non-personalised ads. You can also reset or delete your
+advertising identifier in your phone's settings.
+
+The app has no analytics or tracking tools of its own.
 
 ## Camera permission
 
@@ -40,8 +57,8 @@ for. The app does not use the microphone.
 ## Your choices
 
 You can revoke the camera permission in your device settings at any time;
-searching by typing still works. To have log entries deleted, contact us at the
-address above.
+searching by typing still works. Ad consent can be changed in Settings › Ad
+privacy choices. Deleting the app removes the stored keys.
 
 ## Children
 

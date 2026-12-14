@@ -1,111 +1,24 @@
 {
-  // Terminal > Run Task. The "Setup" tasks are also run before each launch
-  // configuration. The "Deploy" tasks wrap deploy/linux and docker-compose.yml.
+  // Terminal > Run Task. "Setup" also runs before each launch configuration.
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Setup: backend",
+      "label": "Setup",
+      "detail": "npm dependencies, mobile/.env with your development keys",
       "type": "shell",
-      "command": "${workspaceFolder}/scripts/setup.sh backend",
+      "command": "${workspaceFolder}/scripts/setup.sh",
       "problemMatcher": [],
       "presentation": { "reveal": "silent", "panel": "shared" }
     },
     {
-      "label": "Setup: backend (dev)",
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/setup.sh backend --dev",
-      "problemMatcher": [],
-      "presentation": { "reveal": "silent", "panel": "shared" }
-    },
-    {
-      "label": "Setup: mobile",
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/setup.sh mobile",
-      "problemMatcher": [],
-      "presentation": { "reveal": "silent", "panel": "shared" }
-    },
-    {
-      "label": "Run: backend + app, one terminal (scripts/dev.sh)",
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/dev.sh ${input:expoHost}",
-      "isBackground": true,
-      "problemMatcher": [],
-      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true }
-    },
-    {
-      "label": "Test: all",
-      "dependsOrder": "sequence",
-      "dependsOn": ["Test: backend", "Test: mobile"],
-      "group": { "kind": "test", "isDefault": true },
-      "problemMatcher": []
-    },
-    {
-      "label": "Test: backend",
-      "type": "shell",
-      "command": ".venv/bin/python -m pytest -q && .venv/bin/python -m ruff check . && .venv/bin/python -m mypy .",
-      "options": { "cwd": "${workspaceFolder}/backend" },
-      "dependsOn": "Setup: backend (dev)",
-      "problemMatcher": []
-    },
-    {
-      "label": "Test: mobile",
+      "label": "Test",
+      "detail": "Type check and Jest",
       "type": "shell",
       "command": "npx tsc --noEmit && npm test",
       "options": { "cwd": "${workspaceFolder}/mobile" },
-      "dependsOn": "Setup: mobile",
+      "dependsOn": "Setup",
+      "group": { "kind": "test", "isDefault": true },
       "problemMatcher": ["$tsc"]
-    },
-    {
-      "label": "Deploy: install as Linux services (systemd)",
-      "detail": "Backend + Expo start at boot and restart on failure. Uses sudo.",
-      "type": "shell",
-      "command": "${workspaceFolder}/deploy/linux/install.sh --expo-host ${input:expoHost}",
-      "problemMatcher": [],
-      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true }
-    },
-    {
-      "label": "Deploy: status and Expo Go link",
-      "type": "shell",
-      "command": "digger-helper status; digger-helper url",
-      "problemMatcher": [],
-      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true }
-    },
-    {
-      "label": "Deploy: update (git pull + restart services)",
-      "type": "shell",
-      "command": "digger-helper update",
-      "problemMatcher": [],
-      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true }
-    },
-    {
-      "label": "Deploy: logs",
-      "type": "shell",
-      "command": "digger-helper logs",
-      "isBackground": true,
-      "problemMatcher": [],
-      "presentation": { "reveal": "always", "panel": "dedicated" }
-    },
-    {
-      "label": "Deploy: backend in Docker",
-      "detail": "docker compose up --build (reads backend/.env)",
-      "type": "shell",
-      "command": "docker compose up --build",
-      "dependsOn": "Setup: backend",
-      "isBackground": true,
-      "problemMatcher": [],
-      "presentation": { "reveal": "always", "panel": "dedicated" }
-    }
-  ],
-  "inputs": [
-    {
-      "id": "expoHost",
-      "type": "pickString",
-      "description": "How does the phone reach Expo?",
-      "options": [
-        { "label": "tunnel: phone anywhere", "value": "tunnel" },
-        { "label": "lan: phone on the same Wi-Fi", "value": "lan" }
-      ],
-      "default": "tunnel"
     }
   ]
 }

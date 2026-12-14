@@ -27,11 +27,20 @@
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/vendor/"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/vendor/multiplatform-payment-systems/apps/"
     ]
   },
   "dependencies": {
     "@expo/ngrok": "4.1.0",
     "@expo/vector-icons": "^15.0.3",
+    "@infinitered/react-native-mlkit-text-recognition": "^5.0.1",
+    "@mps/mobile-ads": "file:vendor/multiplatform-payment-systems/packages/mobile-ads",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.9.26",
     "@reduxjs/toolkit": "^2.3.0",
@@ -39,7 +48,6 @@
     "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
-    "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-image-manipulator": "~58.0.16",
     "expo-secure-store": "~58.0.4",
@@ -47,6 +55,7 @@
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-google-mobile-ads": "^17.6.0",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-webview": "14.0.1",

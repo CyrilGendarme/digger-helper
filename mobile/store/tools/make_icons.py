@@ -1,7 +1,7 @@
 """Digger Helper icons: a vinyl record inside scan-frame corners (app colours).
 
 Regenerate from mobile/:  python store/tools/make_icons.py assets/images
-Needs Pillow (the backend venv has it). Writes the app icons into assets/images
+Needs Pillow (pip install pillow). Writes the app icons into assets/images
 and the Play Store icon and feature graphic into store/.
 """
 import glob

@@ -14,6 +14,8 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@mps/mobile-ads';
+
 import Button from '../../components/Button';
 import CameraOverlay from '../../components/CameraOverlay';
 import { FRAMES } from '../../components/CameraOverlay/styles';
@@ -22,6 +24,7 @@ import { scanAndSearch, scanArtistAndSearch, scanTitle, startManualSearch } from
 import { setMode, type ScanMode } from '../../store/slices/captureSlice';
 import type { RootStackParamList } from '../../navigation/types';
 import { cropToOverlayFrame } from '../../utils/cropToOverlayFrame';
+import { adUnits } from '../../services/ads';
 import { colors, spacing } from '../../theme';
 import styles from './styles';
 
@@ -49,6 +52,7 @@ const CaptureScreen: React.FC = () => {
   // titleArtist mode: which of the two shots is next.
   const [step, setStep] = useState<'title' | 'artist'>('title');
   const mode = useSelector((state: RootState) => state.capture.mode);
+  const discogsConfigured = useSelector((state: RootState) => state.settings.discogsConfigured);
   const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
@@ -178,7 +182,20 @@ const CaptureScreen: React.FC = () => {
           enableTorch={torch}
         />
         <CameraOverlay title={prompt.title} hint={prompt.hint} frame={prompt.frame} step={prompt.step} />
+        <Pressable
+          style={[styles.settingsButton, { top: insets.top + spacing.sm }]}
+          onPress={() => navigation.navigate('Settings')}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+        >
+          <Ionicons name="settings-outline" size={22} color={colors.textBright} />
+          {!discogsConfigured && <View style={styles.settingsBadge} />}
+        </Pressable>
       </View>
+
+      {/* Below the camera, not over it: the preview (and so the crop) stays clear. */}
+      <AdBanner unitId={adUnits().banner} />
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + spacing.lg }]}>
         <View style={styles.modeSwitch} accessibilityRole="tablist">

@@ -24,8 +24,8 @@ describe('searchStatus', () => {
       message: 'No text found. Type the catalog number above.',
       tone: 'warning',
     });
-    expect(searchStatus({ ...base, query: '', readError: 'OCR request failed (502): Backend unreachable' })).toEqual({
-      message: 'OCR failed: OCR request failed (502): Backend unreachable · Type the catalog number above.',
+    expect(searchStatus({ ...base, query: '', readError: 'Text recognition failed' })).toEqual({
+      message: 'OCR failed: Text recognition failed · Type the catalog number above.',
       tone: 'danger',
     });
   });

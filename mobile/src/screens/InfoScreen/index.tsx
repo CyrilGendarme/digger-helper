@@ -98,7 +98,7 @@ const InfoScreen: React.FC = () => {
   }, [dispatch]);
 
   const handleLinkPress = (link: MediaLink) => {
-    if (link.platform === 'bandcamp') {
+    if (link.search || link.platform === 'bandcamp') {
       Linking.openURL(link.url);
       return;
     }

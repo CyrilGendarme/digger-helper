@@ -1,61 +1,68 @@
 {
-  // Run and debug (F5). Start with "Run: backend + app (tunnel)", then scan the
-  // QR code in the "Expo" terminal with Expo Go. The app sends its API calls
-  // through the Expo dev server, which forwards /api/* to the backend on :18765
-  // (mobile/metro.config.js), so the phone needs no backend address.
-  // First run installs everything (scripts/setup.sh) and creates backend/.env:
-  // set DISCOGS_TOKEN, APP_PASSCODE and SECRET_KEY there.
+  // Run and debug (F5).
+  // Scanning needs the development build (ML Kit is native code; Expo Go lacks it):
+  //   1. Once, and after adding a native library: one of the "Build: dev client"
+  //      entries. Cloud (EAS): install from the link it prints. Local: needs the
+  //      Android SDK and the phone on USB; it installs and starts the app itself.
+  //   2. Daily: "App: dev client", then open Digger Helper (dev) on the phone.
+  // "App: Expo Go" runs everything but scanning.
+  // Keys: in development the app uses yours from mobile/.env (copied from
+  // the root .env by the Setup task); the app's Settings override them.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Backend: API (debug)",
-      "type": "debugpy",
+      "name": "App: dev client (tunnel, phone anywhere)",
+      "type": "node-terminal",
       "request": "launch",
-      "module": "uvicorn",
-      "args": ["main:app", "--host", "127.0.0.1", "--port", "18765"],
-      "cwd": "${workspaceFolder}/backend",
-      "python": "${workspaceFolder}/backend/.venv/bin/python",
-      "justMyCode": true,
-      "preLaunchTask": "Setup: backend",
+      "command": "npx expo start --dev-client --tunnel --port 8081",
+      "cwd": "${workspaceFolder}/mobile",
+      "preLaunchTask": "Setup",
+      "presentation": { "group": "1-run", "order": 1 }
+    },
+    {
+      "name": "App: dev client (LAN, phone on same Wi-Fi)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npx expo start --dev-client --lan --port 8081",
+      "cwd": "${workspaceFolder}/mobile",
+      "preLaunchTask": "Setup",
       "presentation": { "group": "1-run", "order": 2 }
     },
     {
-      "name": "App: Expo (tunnel, phone anywhere)",
+      "name": "App: Expo Go (tunnel, no scanning)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npx expo start --tunnel --port 8081",
+      "command": "npx expo start --go --tunnel --port 8081",
       "cwd": "${workspaceFolder}/mobile",
-      "env": {
-        "DIGGER_BACKEND_URL": "http://127.0.0.1:18765",
-        "EXPO_PUBLIC_API_URL": ""
-      },
-      "preLaunchTask": "Setup: mobile",
+      "preLaunchTask": "Setup",
       "presentation": { "group": "1-run", "order": 3 }
     },
     {
-      "name": "App: Expo (LAN, phone on same Wi-Fi)",
+      "name": "Build: dev client, Android, local SDK (phone on USB)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npx expo start --lan --port 8081",
+      "command": "npx expo run:android",
       "cwd": "${workspaceFolder}/mobile",
-      "env": {
-        "DIGGER_BACKEND_URL": "http://127.0.0.1:18765",
-        "EXPO_PUBLIC_API_URL": ""
-      },
-      "preLaunchTask": "Setup: mobile",
+      "preLaunchTask": "Setup",
       "presentation": { "group": "1-run", "order": 4 }
     },
     {
-      "name": "Backend: tests (debug)",
-      "type": "debugpy",
+      "name": "Build: dev client, Android, in the cloud (EAS)",
+      "type": "node-terminal",
       "request": "launch",
-      "module": "pytest",
-      "args": ["-q"],
-      "cwd": "${workspaceFolder}/backend",
-      "python": "${workspaceFolder}/backend/.venv/bin/python",
-      "justMyCode": false,
-      "preLaunchTask": "Setup: backend (dev)",
-      "presentation": { "group": "2-test", "order": 1 }
+      "command": "npx eas-cli build --profile development --platform android",
+      "cwd": "${workspaceFolder}/mobile",
+      "preLaunchTask": "Setup",
+      "presentation": { "group": "1-run", "order": 5 }
+    },
+    {
+      "name": "Build: dev client, iPhone, in the cloud (EAS)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npx eas-cli build --profile development --platform ios",
+      "cwd": "${workspaceFolder}/mobile",
+      "preLaunchTask": "Setup",
+      "presentation": { "group": "1-run", "order": 6 }
     },
     {
       "name": "App: tests",
@@ -63,22 +70,8 @@
       "request": "launch",
       "command": "npm test",
       "cwd": "${workspaceFolder}/mobile",
-      "preLaunchTask": "Setup: mobile",
-      "presentation": { "group": "2-test", "order": 2 }
-    }
-  ],
-  "compounds": [
-    {
-      "name": "Run: backend + app (tunnel)",
-      "configurations": ["Backend: API (debug)", "App: Expo (tunnel, phone anywhere)"],
-      "stopAll": true,
-      "presentation": { "group": "0-main", "order": 1 }
-    },
-    {
-      "name": "Run: backend + app (LAN)",
-      "configurations": ["Backend: API (debug)", "App: Expo (LAN, phone on same Wi-Fi)"],
-      "stopAll": true,
-      "presentation": { "group": "0-main", "order": 2 }
+      "preLaunchTask": "Setup",
+      "presentation": { "group": "2-test", "order": 1 }
     }
   ]
 }

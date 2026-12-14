@@ -16,6 +16,24 @@ const styles = StyleSheet.create({
   },
 
   // ── Bottom controls (kit panel with the red rule on top) ──
+  settingsButton: {
+    position: 'absolute',
+    right: spacing.lg,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.scrim,
+  },
+  // Discogs token missing: the one setting searches need.
+  settingsBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 8,
+    height: 8,
+    backgroundColor: colors.accent,
+  },
   controls: {
     backgroundColor: colors.panel,
     borderTopWidth: 2,

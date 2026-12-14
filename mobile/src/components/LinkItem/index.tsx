@@ -13,8 +13,8 @@ interface Props {
 
 const LinkItem: React.FC<Props> = ({ item, onPress }) => {
   const platform = PLATFORM_META[item.platform];
-  // Bandcamp opens in the browser; YouTube / SoundCloud play in the in-app player.
-  const external = item.platform === 'bandcamp';
+  // Search pages and Bandcamp open in the browser; YouTube / SoundCloud play in the app.
+  const external = item.search || item.platform === 'bandcamp';
 
   return (
     <Pressable

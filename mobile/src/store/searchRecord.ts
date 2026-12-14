@@ -83,7 +83,7 @@ async function runMediaSearch(
  *
  * 1. Clear previous results, so nothing from an earlier record is shown meanwhile.
  * 2. Discogs: a catalog-number-shaped query is searched as a catalog number (the
- *    backend retries other spellings, then free text); anything else as free text.
+ *    search retries other spellings, then free text); anything else as free text.
  * 3. Media: artist + title of the first Discogs result, or the query itself.
  *
  * If a newer search starts before this one finishes, this one stops updating
@@ -148,7 +148,7 @@ export function selectDiscogsResult(resultId: number) {
 /**
  * Thunk: look an album up by its title and artist name.
  *
- * 1. Discogs, by artist and release title (the backend falls back to both as free text).
+ * 1. Discogs, by artist and release title (falling back to both as free text).
  * 2. Found: the media platforms, with the first release's artist and title, as for a
  *    catalog number.
  * 3. Not found (or Discogs failed): YouTube only, with the title and artist as given.

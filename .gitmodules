@@ -1,0 +1,3 @@
+[submodule "mobile/vendor/multiplatform-payment-systems"]
+	path = mobile/vendor/multiplatform-payment-systems
+	url = ../multiplatform-payment-systems.git

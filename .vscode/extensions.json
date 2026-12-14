@@ -1,9 +1,3 @@
 {
-  // Needed by .vscode/launch.json (debugpy) and helpful for the TypeScript app.
-  "recommendations": [
-    "ms-python.python",
-    "ms-python.debugpy",
-    "charliermarsh.ruff",
-    "expo.vscode-expo-tools"
-  ]
+  "recommendations": ["expo.vscode-expo-tools"]
 }

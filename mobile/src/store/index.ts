@@ -1,11 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import captureReducer from './slices/captureSlice';
 import recordReducer from './slices/recordSlice';
-import authReducer from './slices/authSlice';
+import settingsReducer from './slices/settingsSlice';
 
 export const store = configureStore({
   reducer: {
-    auth: authReducer,
+    settings: settingsReducer,
     capture: captureReducer,
     record: recordReducer,
   },
