@@ -86,7 +86,7 @@ GitHub Actions the checkout fetches it: that repository is private, so add a
 - **App Store Connect** › Apps › New App, with the bundle id from step 2.
 - **Play Console** › Create app. Google only accepts automated uploads once a
   first build exists: upload the first `.aab` by hand (download it from the EAS
-  build page) to the internal testing track.
+  build page). Later builds go to the production track automatically.
 
 ### 6. Signing and submission credentials
 
@@ -128,29 +128,75 @@ registered iPhones: register them first with `eas device:create`.
 native code, ML Kit included): install it once, then `npx expo start --dev-client`.
 Expo Go still runs the app, without text reading.
 
-## Releasing a version
+## The first release (by hand)
 
-1. Raise `version` in `app.config.ts` (e.g. `1.0.0` → `1.1.0`): it is the version
-   shown in the stores. Build numbers are raised automatically by EAS.
-2. Build and submit:
+1. Build and submit:
    ```bash
    cd mobile
    npm run release          # build both, then submit to both stores
    ```
    Or from GitHub: Actions › Mobile CI › Run workflow (needs the `EXPO_TOKEN`
    secret and a `store` environment, which can require an approval).
-3. Finish in the stores:
-   - **Google Play:** the build arrives as a draft on the internal testing track.
-     Test it, then promote it to closed testing or production in Play Console.
-   - **App Store:** the build arrives in TestFlight after processing. Test it,
-     then attach it to the version in App Store Connect and submit for review.
+2. Finish in the stores:
+   - **Google Play:** the very first `.aab` must be uploaded by hand (step 5).
+     New personal accounts also need a closed test (12 testers, 14 days) before
+     production access.
+   - **App Store:** fill the version page in App Store Connect, attach the build
+     and submit it for review yourself, once.
 
 `npm run submit:android` or `npm run submit:ios` resubmits the latest build
 without rebuilding.
 
+## Automatic updates: every push on main
+
+Once the app is live in both stores, every push on `main` that touches `mobile/`
+reaches the installed apps. The app checks at launch and when it comes back to
+the front (at most every 30 minutes) and shows a banner:
+
+| Change pushed | What CI does | What users see |
+|---|---|---|
+| JavaScript, assets (most changes) | `eas update` to the `production` channel | "An update is ready. Restart" |
+| Native code (new library, native config, Expo upgrade) | production build, submitted to both stores | "A new version is in the store. Update" |
+
+The choice is automatic: the [fingerprint](https://docs.expo.dev/versions/latest/sdk/fingerprint/)
+of the native code is compared with the existing builds
+([continuous-deploy-fingerprint](https://github.com/expo/expo-github-action/tree/main/continuous-deploy-fingerprint)).
+An over-the-air update only reaches builds with the same fingerprint (`runtimeVersion`
+policy `fingerprint` in `app.config.ts`), so it can never crash an older build.
+
+- **Google Play:** new builds go straight to the production track (`eas.json` ›
+  `submit` › `releaseStatus: completed`). Play still reviews them, usually within hours.
+  In the app, Play downloads the update in the background and installs it.
+- **App Store:** EAS uploads the build to App Store Connect; the
+  [iOS App Review](../.github/workflows/ios-review.yml) workflow (every 3 hours)
+  then creates the version, attaches the build, and submits it for review. It is
+  released automatically when Apple approves it. In the app, "Update" opens the App Store page.
+- **Store version:** CI sets `APP_VERSION` to `1.0.<run number>` on the EAS
+  `production` environment before each deploy, so each store build gets a new
+  version. It is not part of the fingerprint, so it never forces a build.
+
+**To turn it on** (GitHub › Settings › Secrets and variables › Actions):
+
+1. `EAS_PROJECT_ID` is filled in `app.config.ts` (step 3): over-the-air updates need it.
+2. Secrets: `EXPO_TOKEN` (expo.dev › Access tokens), `SUBMODULE_TOKEN` (step 4).
+3. Secrets for App Review, from an App Store Connect API key with the App Manager
+   role (Users and Access › Integrations): `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+   `ASC_PRIVATE_KEY` (the content of the `.p8` file).
+4. Variable `STORE_LIVE` = `true`, after the first release is live in both stores.
+   Until then, pushes only run the tests.
+5. Optional variable `IOS_BUNDLE_ID` if you changed `APP_ID`.
+
+Check the review step without changing anything: Actions › iOS App Review › Run
+workflow, with "Read only". The review script (`store/tools/ios-review.mjs`) has
+not yet run against a real App Store Connect account.
+
+What is never automatic: store listing changes, screenshots, privacy answers,
+and Apple's review itself. A rejected iOS version stays rejected until the next
+build is submitted, or until you answer Apple in App Store Connect.
+
 ## Before each submission
 
-- [ ] A fresh reviewer Discogs token is in `review-notes.md` (revoke it after the review).
+- [ ] A fresh reviewer Discogs token is in `review-notes.md` and in App Store Connect / Play Console review notes. With automatic updates every store build is reviewed: keep a long-lived reviewer token there.
 - [ ] The production AdMob ids are set on EAS, and a production build shows a real banner (not "Test Ad").
 - [ ] Tested on a preview or TestFlight build: scan, Title + artist, results, player.
 - [ ] `privacy-policy.md` and `privacy-forms.md` still match what the app does.

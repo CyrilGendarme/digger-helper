@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { store } from './src/store';
 import AppNavigator from './src/navigation';
+import UpdateBanner from './src/components/UpdateBanner';
 import { FONT_ASSETS } from './src/theme';
 
 // Keep the splash screen up until the kit fonts are ready, so text never
@@ -32,6 +33,7 @@ export default function App() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <AppNavigator />
+        <UpdateBanner />
       </SafeAreaProvider>
     </Provider>
   );

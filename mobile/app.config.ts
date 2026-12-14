@@ -67,8 +67,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: VARIANTS[v].name,
     slug: 'digger-helper',
     scheme: 'diggerhelper',
-    // Shown in the stores. Build numbers are kept by EAS (appVersionSource: remote).
-    version: '1.0.0',
+    // Shown in the stores. CI sets APP_VERSION (1.0.<run number>) for store builds;
+    // build numbers are kept by EAS (appVersionSource: remote).
+    version: process.env.APP_VERSION?.trim() || '1.0.0',
+    // Over-the-air updates reach only the builds whose native code they match:
+    // the fingerprint changes with native code, never with JavaScript or the version.
+    runtimeVersion: { policy: 'fingerprint' },
+    ...(EAS_PROJECT_ID ? { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } } : {}),
     orientation: 'portrait',
     userInterfaceStyle: 'dark',
     backgroundColor: '#111111',

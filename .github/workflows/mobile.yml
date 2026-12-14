@@ -52,12 +52,23 @@ jobs:
       - name: Run tests
         run: npm test
 
-  eas-build-preview:
-    name: EAS Build (preview) — iOS & Android
+  # Every push on main reaches the installed apps, once the app is in the stores
+  # (repository variable STORE_LIVE = true, see mobile/DEPLOY.md):
+  #   - JavaScript-only change: published over the air to the production channel;
+  #     the app offers "Restart" to apply it.
+  #   - native change (new fingerprint): a new production build, submitted to
+  #     Google Play (production track) and App Store Connect; the app then offers
+  #     "Update" from the store. iOS still needs App Review: ios-review.yml.
+  deploy:
+    name: Deploy (over the air or store build)
     runs-on: ubuntu-latest
-    # Only run on pushes to main (not on every PR to save EAS build minutes)
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.STORE_LIVE == 'true'
     needs: type-check-and-lint
+    concurrency:
+      group: mobile-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
@@ -82,11 +93,22 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Build Android (preview)
-        run: eas build --platform android --profile preview --non-interactive
+      # The store version of the next build. Builds run on EAS, which reads it
+      # from the production environment, not from this job. It is not part of
+      # the fingerprint, so it never forces a build by itself.
+      - name: Set the store version
+        run: >-
+          eas env:set production --name APP_VERSION --value "1.0.${{ github.run_number }}"
+          --visibility plaintext --non-interactive
 
-      - name: Build iOS (preview)
-        run: eas build --platform ios --profile preview --non-interactive
+      - name: Publish an update, or build and submit
+        uses: expo/expo-github-action/continuous-deploy-fingerprint@v9
+        with:
+          profile: production
+          branch: production
+          environment: production
+          auto-submit-builds: true
+          working-directory: mobile
 
   store-release:
     name: EAS Build (production) + submit to the stores

@@ -1,0 +1,44 @@
+name: iOS App Review
+
+# Sends the newest iOS build (uploaded by the Mobile CI deploy job) to App Review.
+# EAS Submit stops at App Store Connect; this does the last step.
+# It does nothing when there is no new build or a version is already in review.
+on:
+  schedule:
+    - cron: "17 */3 * * *" # every 3 hours
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Read only: print what would be done"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-review
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit the newest build for review
+    runs-on: ubuntu-latest
+    if: vars.STORE_LIVE == 'true'
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mobile/store/tools
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Submit for review
+        run: node mobile/store/tools/ios-review.mjs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
