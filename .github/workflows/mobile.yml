@@ -11,6 +11,14 @@ on:
     paths:
       - "mobile/**"
       - ".github/workflows/mobile.yml"
+  # Store release: Actions › Mobile CI › Run workflow.
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Platforms to build and submit to the stores"
+        type: choice
+        options: [all, android, ios]
+        default: all
 
 defaults:
   run:
@@ -27,7 +35,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
@@ -53,7 +61,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
@@ -71,3 +79,35 @@ jobs:
 
       - name: Build iOS (preview)
         run: eas build --platform ios --profile preview --non-interactive
+
+  store-release:
+    name: EAS Build (production) + submit to the stores
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    needs: type-check-and-lint
+    # Approval gate: create a "store" environment with required reviewers in the repo settings.
+    environment: store
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # Submission credentials live on EAS (eas credentials), not in the repo:
+      # the Play service account key and the App Store Connect API key.
+      - name: Build and submit
+        run: eas build --profile production --platform ${{ inputs.platform }} --auto-submit --non-interactive --no-wait

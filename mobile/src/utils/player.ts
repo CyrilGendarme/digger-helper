@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 import type { Platform } from '../types/search';
 
 /** Extract the YouTube video ID from any youtube.com or youtu.be URL. */
@@ -40,7 +42,9 @@ export function buildEmbedUrl(url: string, platform: Platform): string {
  * configuration error"); for an app without a website, YouTube asks for an
  * https URL made from the app's identifier.
  */
-export const PLAYER_REFERRER = 'https://com.diggerhelper.app';
+export const PLAYER_REFERRER = `https://${
+  Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier ?? 'io.github.cyrilgendarme.diggerhelper'
+}`;
 
 /** WebView source for the in-app player: the embed URL, identified for YouTube. */
 export function playerSource(url: string, platform: Platform): { uri: string; headers?: Record<string, string> } {

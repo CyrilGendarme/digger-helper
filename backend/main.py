@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import router
 from app.config import DEFAULT_APP_PASSCODE, DEFAULT_SECRET_KEY, settings
+from app.services.bandcamp_service import RUNS_DIR as BROWSER_RUNS_DIR
+from app.services.chrome_helpers import BrowserJanitor
 from app.services.discogs_service import has_credentials as discogs_has_credentials
 from app.services.ocr_service import warm_up as warm_up_ocr
 
@@ -47,7 +49,14 @@ if not discogs_has_credentials():
 async def lifespan(_app: FastAPI):
     # Model loading takes a few seconds: do it now, not during the first scan.
     threading.Thread(target=warm_up_ocr, name="ocr-warm-up", daemon=True).start()
-    yield
+    # Stops headless browsers a previous run left behind (crash, kill -9), then
+    # keeps checking every minute; on shutdown, stops this run's browsers.
+    janitor = BrowserJanitor(BROWSER_RUNS_DIR)
+    janitor.start()
+    try:
+        yield
+    finally:
+        janitor.stop()
 
 
 app = FastAPI(title=settings.app_title, debug=settings.debug, lifespan=lifespan)

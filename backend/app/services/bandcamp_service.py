@@ -10,7 +10,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from app.models.record import MediaLink, Platform
 
-from .chrome_helpers import reap_stale_runs, start_headless_chrome, stop_headless_chrome
+from .chrome_helpers import SLOT_WAIT_SECONDS, BrowserUnavailable, headless_chrome
 
 logger = logging.getLogger(__name__)
 
@@ -21,8 +21,6 @@ PRICE_LOOKUP_MIN_SECONDS = 4
 PROFILE_DIR = os.path.join(os.path.dirname(__file__), "selenium_chrome_profile")
 # One fresh profile folder per search (git-ignored with the profile dir).
 RUNS_DIR = os.path.join(PROFILE_DIR, "runs")
-# A search never runs this long: older folders belong to a backend that stopped mid-search.
-STALE_RUN_SECONDS = 300
 
 
 def get_bandcamp_info(driver, name="", artist="", record_ref="") -> list[dict[str, str]]:
@@ -163,12 +161,9 @@ def add_bandcamp_record_price(
     return bandcamp_info
 
 
-def _start_driver():
-    """Start headless Chrome in a fresh profile folder; returns (driver, folder)."""
-    reap_stale_runs(RUNS_DIR, STALE_RUN_SECONDS)
-    driver, run_dir = start_headless_chrome(width=1280, height=800, runs_dir=RUNS_DIR)
-    logger.debug("Bandcamp browser ready | profile=%s", run_dir)
-    return driver, run_dir
+def _browser(slot_wait_seconds: float = SLOT_WAIT_SECONDS):
+    """Headless Chrome in a fresh profile folder, stopped when the `with` block exits."""
+    return headless_chrome(1280, 800, RUNS_DIR, slot_wait_seconds=slot_wait_seconds)
 
 
 def search_bandcamp(
@@ -180,51 +175,21 @@ def search_bandcamp(
     Spins up a headless Chrome, scrapes Bandcamp search results, filters them,
     looks up digital prices for the top `limit` albums and returns MediaLinks.
     With `budget_seconds`, price lookups that would overrun it are skipped so the
-    links still come back in time (without a price).
+    links still come back in time (without a price). Never raises: any failure
+    returns [], and the browser is always stopped.
     """
     deadline = time.monotonic() + budget_seconds if budget_seconds is not None else None
     logger.info(
         "Bandcamp search | name=%r artist=%r record_ref=%r limit=%d", name, artist, record_ref, limit
     )
-    driver = None
-    run_dir = None
+    # Waiting for a free browser may use at most half the budget.
+    slot_wait = SLOT_WAIT_SECONDS if budget_seconds is None else min(SLOT_WAIT_SECONDS, budget_seconds / 2)
     try:
-        driver, run_dir = _start_driver()
-
-        raw = get_bandcamp_info(driver, name=name, artist=artist, record_ref=record_ref)
-        logger.info("Bandcamp scrape completed | raw_count=%d", len(raw))
-
-        # Bandcamp subhead is "by Artist Name" — strip the prefix so that
-        # clean_record_list_result's exact-match and the display title are clean.
-        for item in raw:
-            a = item.get("artist", "")
-            if a.lower().startswith("by "):
-                item["artist"] = a[3:].strip()
-
-        results = clean_record_list_result(raw, name=name, artist=artist)
-        logger.info("Bandcamp filtered results | count=%d", len(results))
-
-        # Price lookup loads one page per item — apply only to the slice we return.
-        sliced = results[:limit]
-        add_bandcamp_record_price(driver, sliced, deadline=deadline)
-
-        links: list[MediaLink] = []
-        for item in sliced:
-            title = item.get("title", "")
-            artist_val = item.get("artist", "")
-            links.append(
-                MediaLink(
-                    platform=Platform.bandcamp,
-                    title=f"{title} — {artist_val}" if artist_val else title,
-                    url=item["href"],
-                    channel=artist_val or None,
-                    price=item.get("price") or None,
-                )
-            )
-
-        logger.info("Bandcamp search | found %d results", len(links))
-        return links
-
+        with _browser(slot_wait) as driver:
+            return _scrape(driver, name, artist, record_ref, limit, deadline)
+    except BrowserUnavailable as exc:
+        logger.warning("Bandcamp search skipped: %s", exc)
+        return []
     except Exception:
         logger.exception(
             "Bandcamp search failed | name=%r artist=%r record_ref=%r limit=%d",
@@ -235,8 +200,38 @@ def search_bandcamp(
         )
         return []
 
-    finally:
-        # Quit and stop anything still running from this search: a browser left
-        # behind holds memory and file watchers until the machine restarts.
-        if run_dir:
-            stop_headless_chrome(driver, run_dir)
+
+def _scrape(driver, name, artist, record_ref, limit, deadline) -> list[MediaLink]:
+    raw = get_bandcamp_info(driver, name=name, artist=artist, record_ref=record_ref)
+    logger.info("Bandcamp scrape completed | raw_count=%d", len(raw))
+
+    # Bandcamp subhead is "by Artist Name" — strip the prefix so that
+    # clean_record_list_result's exact-match and the display title are clean.
+    for item in raw:
+        a = item.get("artist", "")
+        if a.lower().startswith("by "):
+            item["artist"] = a[3:].strip()
+
+    results = clean_record_list_result(raw, name=name, artist=artist)
+    logger.info("Bandcamp filtered results | count=%d", len(results))
+
+    # Price lookup loads one page per item — apply only to the slice we return.
+    sliced = results[:limit]
+    add_bandcamp_record_price(driver, sliced, deadline=deadline)
+
+    links: list[MediaLink] = []
+    for item in sliced:
+        title = item.get("title", "")
+        artist_val = item.get("artist", "")
+        links.append(
+            MediaLink(
+                platform=Platform.bandcamp,
+                title=f"{title} — {artist_val}" if artist_val else title,
+                url=item["href"],
+                channel=artist_val or None,
+                price=item.get("price") or None,
+            )
+        )
+
+    logger.info("Bandcamp search | found %d results", len(links))
+    return links

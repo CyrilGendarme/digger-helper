@@ -2,6 +2,7 @@
 Unit tests for bandcamp_service.
 Selenium driver is mocked — no browser is launched.
 """
+from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
 from app.services import bandcamp_service
@@ -10,6 +11,7 @@ from app.services.bandcamp_service import (
     clean_record_list_result,
     search_bandcamp,
 )
+from app.services.chrome_helpers import BrowserUnavailable
 
 # ── clean_record_list_result ──────────────────────────────────────────────────
 
@@ -76,6 +78,23 @@ def _raw_items(n=1):
         for i in range(n)
     ]
 
+def _fake_browser(driver=None, error=None):
+    """Stands in for headless_chrome()/_browser(): yields `driver`, quits it on exit."""
+    calls = []
+
+    @contextmanager
+    def fake(*args, **kwargs):
+        calls.append((args, kwargs))
+        if error is not None:
+            raise error
+        try:
+            yield driver
+        finally:
+            driver.quit()
+
+    fake.calls = calls
+    return fake
+
 
 class TestSearchBandcamp:
     def _patch_all(self, raw=None, price_fn=None):
@@ -85,8 +104,7 @@ class TestSearchBandcamp:
             price_fn = lambda d, items, **_: items  # noqa: E731  (no-op, price already set)
 
         return (
-            patch("app.services.bandcamp_service._start_driver",
-                  return_value=(MagicMock(), "no-such-run-dir")),
+            patch("app.services.bandcamp_service._browser", _fake_browser(MagicMock())),
             patch("app.services.bandcamp_service.get_bandcamp_info", return_value=raw),
             patch("app.services.bandcamp_service.add_bandcamp_record_price",
                   side_effect=price_fn),
@@ -127,8 +145,7 @@ class TestSearchBandcamp:
             captured.update(name=name, artist=artist, record_ref=record_ref)
             return []
 
-        with patch("app.services.bandcamp_service._start_driver",
-                   return_value=(MagicMock(), "no-such-run-dir")), \
+        with patch("app.services.bandcamp_service._browser", _fake_browser(MagicMock())), \
              patch("app.services.bandcamp_service.get_bandcamp_info",
                    side_effect=fake_info), \
              patch("app.services.bandcamp_service.add_bandcamp_record_price",
@@ -137,26 +154,19 @@ class TestSearchBandcamp:
 
         assert captured == {"name": "Mango", "artist": "Quantic", "record_ref": "TRU123"}
 
-    def test_browser_is_stopped_and_its_profile_cleaned_up(self):
-        mock_driver = MagicMock()
-        with patch("app.services.bandcamp_service._start_driver",
-                   return_value=(mock_driver, "/runs/run-1")), \
-             patch("app.services.bandcamp_service.get_bandcamp_info", return_value=[]), \
-             patch("app.services.bandcamp_service.stop_headless_chrome") as stop:
-            search_bandcamp("Mango", "Quantic")
-
-        stop.assert_called_once_with(mock_driver, "/runs/run-1")
-
-    def test_each_search_gets_a_fresh_profile_and_reaps_stale_ones(self):
-        with patch("app.services.bandcamp_service.start_headless_chrome",
-                   return_value=(MagicMock(), "/runs/run-1")) as start, \
-             patch("app.services.bandcamp_service.reap_stale_runs") as reap, \
-             patch("app.services.bandcamp_service.stop_headless_chrome"), \
+    def test_search_runs_inside_a_guarded_browser_session(self):
+        """search_bandcamp uses headless_chrome() on RUNS_DIR, which always stops it."""
+        with patch("app.services.bandcamp_service.headless_chrome",
+                   _fake_browser(MagicMock())) as hc, \
              patch("app.services.bandcamp_service.get_bandcamp_info", return_value=[]):
-            search_bandcamp("Mango")
+            search_bandcamp("Mango", budget_seconds=18)
 
-        assert start.call_args.kwargs["runs_dir"] == bandcamp_service.RUNS_DIR
-        reap.assert_called_once_with(bandcamp_service.RUNS_DIR, bandcamp_service.STALE_RUN_SECONDS)
+        assert hc.calls == [((1280, 800, bandcamp_service.RUNS_DIR), {"slot_wait_seconds": 9.0})]
+
+    def test_no_free_browser_returns_empty(self):
+        with patch("app.services.bandcamp_service._browser",
+                   _fake_browser(error=BrowserUnavailable("2 browsers already running"))):
+            assert search_bandcamp("Mango") == []
 
     def test_by_prefix_stripped_from_artist(self):
         """Bandcamp subhead starts with 'by' — it must be stripped before building links."""
@@ -178,8 +188,7 @@ class TestSearchBandcamp:
 
     def test_driver_quit_on_success(self):
         mock_driver = MagicMock()
-        with patch("app.services.bandcamp_service._start_driver",
-                   return_value=(mock_driver, "no-such-run-dir")), \
+        with patch("app.services.bandcamp_service._browser", _fake_browser(mock_driver)), \
              patch("app.services.bandcamp_service.get_bandcamp_info", return_value=[]), \
              patch("app.services.bandcamp_service.add_bandcamp_record_price",
                    side_effect=lambda d, items, **_: items):
@@ -190,8 +199,7 @@ class TestSearchBandcamp:
     def test_driver_quit_on_exception(self):
         """quit() must be called in the finally block even when scraping fails."""
         mock_driver = MagicMock()
-        with patch("app.services.bandcamp_service._start_driver",
-                   return_value=(mock_driver, "no-such-run-dir")), \
+        with patch("app.services.bandcamp_service._browser", _fake_browser(mock_driver)), \
              patch("app.services.bandcamp_service.get_bandcamp_info",
                    side_effect=Exception("scrape failed")):
             links = search_bandcamp("test")
@@ -200,8 +208,7 @@ class TestSearchBandcamp:
         mock_driver.quit.assert_called_once()
 
     def test_exception_during_driver_creation_returns_empty(self):
-        with patch("app.services.bandcamp_service._start_driver",
-                   side_effect=Exception("Chrome not found")):
+        with patch("app.services.bandcamp_service._browser", _fake_browser(error=Exception("Chrome not found"))):
             links = search_bandcamp("test")
 
         assert links == []
@@ -262,8 +269,7 @@ class TestAddBandcampRecordPrice:
             captured["deadline"] = deadline
             return items
 
-        with patch("app.services.bandcamp_service._start_driver",
-                   return_value=(MagicMock(), "no-such-run-dir")), \
+        with patch("app.services.bandcamp_service._browser", _fake_browser(MagicMock())), \
              patch("app.services.bandcamp_service.get_bandcamp_info", return_value=_raw_items(1)), \
              patch("app.services.bandcamp_service.add_bandcamp_record_price",
                    side_effect=fake_price), \

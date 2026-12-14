@@ -19,7 +19,7 @@ describe('buildEmbedUrl', () => {
   it('builds a YouTube embed URL', () => {
     expect(buildEmbedUrl('https://youtu.be/dQw4w9WgXcQ', 'youtube')).toBe(
       'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0&fs=1' +
-        '&origin=https%3A%2F%2Fcom.diggerhelper.app',
+        `&origin=${encodeURIComponent(PLAYER_REFERRER)}`,
     );
   });
 
@@ -70,6 +70,7 @@ describe('isPlayerUrlAllowed', () => {
 
 describe('playerSource', () => {
   it('identifies the app to YouTube (else: "Error 153")', () => {
+    expect(PLAYER_REFERRER).toMatch(/^https:\/\/[a-z0-9.]+$/);
     const source = playerSource('https://youtu.be/dQw4w9WgXcQ', 'youtube');
     expect(source.uri).toContain('/embed/dQw4w9WgXcQ');
     expect(source.headers).toEqual({ Referer: PLAYER_REFERRER });

@@ -73,9 +73,10 @@ fi
 
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' ||
   die "Python 3.11+ is required (found $(python3 --version 2>&1))"
-command -v node >/dev/null || die "Node.js 20+ is required (https://nodejs.org)"
-node -e 'process.exit(+process.versions.node.split(".")[0] < 20)' ||
-  die "Node.js 20+ is required (found $(node --version))"
+# Expo SDK 58 / React Native 0.88 need Node.js 22.13 or newer.
+command -v node >/dev/null || die "Node.js 22.13+ is required (https://nodejs.org)"
+node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)' ||
+  die "Node.js 22.13+ is required (found $(node --version))"
 NODE_BIN="$(dirname "$(command -v node)")"
 echo "python $(python3 --version | cut -d' ' -f2), node $(node --version), tesseract $(command -v tesseract >/dev/null && tesseract --version 2>&1 | head -n1 | cut -d' ' -f2)"
 

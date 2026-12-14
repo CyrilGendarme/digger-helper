@@ -1,3 +1,4 @@
+import atexit
 import logging
 import os
 import shutil
@@ -6,8 +7,10 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
-from typing import Literal, Optional, overload
+from contextlib import contextmanager
+from typing import Iterator, Literal, Optional, overload
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -23,17 +26,47 @@ logger = logging.getLogger(__name__)
 # that outlives it. Without an explicit folder, chromedriver also uses one in
 # /tmp, which snap Chromium cannot see: start-up then times out and leaves the
 # browser running.
+#
+# Safeguards, from the normal path to the worst case:
+#   1. headless_chrome() is a context manager: the browser is stopped on any
+#      exit, exception or not.
+#   2. Page loads and scripts time out, so a hung page cannot hold a session.
+#   3. At most MAX_SESSIONS browsers run at once; extra requests wait, then fail
+#      with BrowserUnavailable.
+#   4. Stopping escalates: quit, SIGTERM, SIGKILL, then systemd scope stop
+#      (snap). A browser that survives keeps its folder so the reaper retries.
+#   5. Each folder records its owner process. reap_stale_runs() stops sessions
+#      whose owner is gone (a crashed or killed backend), and browsers still
+#      running from a deleted folder. The backend runs it at start-up and every
+#      minute (BrowserJanitor).
+#   6. stop_all_sessions() runs on shutdown (FastAPI lifespan and atexit).
+
+OWNER_FILE = ".digger-owner"
+RUN_PREFIX = "run-"
+MAX_SESSIONS = 2
+SLOT_WAIT_SECONDS = 15.0
+PAGE_LOAD_TIMEOUT_SECONDS = 15
+SCRIPT_TIMEOUT_SECONDS = 15
+# No session lives this long (page loads time out): older folders are leftovers.
+STALE_RUN_SECONDS = 300.0
 
 
-def browser_pids_using(user_data_dir: str) -> list[int]:
-    """PIDs of this user's processes started with --user-data-dir=<user_data_dir> (Linux)."""
-    flag = f"--user-data-dir={user_data_dir}".encode()
+class BrowserUnavailable(RuntimeError):
+    """No browser slot became free in time."""
+
+
+_lock = threading.Lock()
+_active: dict[str, Optional[webdriver.Chrome]] = {}
+_slots = threading.BoundedSemaphore(MAX_SESSIONS)
+
+
+def _own_cmdlines():
+    """(pid, raw cmdline) for this user's processes, this one excluded (Linux /proc)."""
     uid = os.getuid() if hasattr(os, "getuid") else None
-    pids = []
     try:
         entries = os.listdir("/proc")
     except OSError:
-        return []  # not Linux: nothing to find
+        return  # not Linux: nothing to find
     for entry in entries:
         if not entry.isdigit() or int(entry) == os.getpid():
             continue
@@ -41,19 +74,77 @@ def browser_pids_using(user_data_dir: str) -> list[int]:
             if uid is not None and os.stat(f"/proc/{entry}").st_uid != uid:
                 continue
             with open(f"/proc/{entry}/cmdline", "rb") as f:
-                cmdline = f.read()
+                yield int(entry), f.read()
         except OSError:
             continue  # exited meanwhile, or not ours
-        # Chrome rewrites its command line as one space-separated string, so the
-        # flag can end at a NUL, a space or the end (not at "/": run-a vs run-ab).
-        start = cmdline.find(flag)
-        while start != -1:
-            end = start + len(flag)
-            if (start == 0 or cmdline[start - 1:start] in (b"\0", b" ")) and cmdline[end:end + 1] in (b"", b"\0", b" "):
-                pids.append(int(entry))
-                break
-            start = cmdline.find(flag, end)
-    return pids
+
+
+def _flag_values(cmdline: bytes, prefix: bytes):
+    """Values of "<prefix>..." arguments. Chrome rewrites its command line as one
+    space-separated string, so a value ends at a NUL, a space or the end."""
+    start = cmdline.find(prefix)
+    while start != -1:
+        end = start + len(prefix)
+        if start == 0 or cmdline[start - 1:start] in (b"\0", b" "):
+            stop = end
+            while stop < len(cmdline) and cmdline[stop:stop + 1] not in (b"\0", b" "):
+                stop += 1
+            yield cmdline[end:stop]
+        start = cmdline.find(prefix, end)
+
+
+def browser_pids_using(user_data_dir: str) -> list[int]:
+    """PIDs of this user's processes started with --user-data-dir=<user_data_dir> (Linux)."""
+    target = user_data_dir.encode()
+    return [
+        pid for pid, cmdline in _own_cmdlines()
+        if any(v == target for v in _flag_values(cmdline, b"--user-data-dir="))
+    ]
+
+
+def _browser_run_dirs(runs_dir: str) -> set[str]:
+    """Session folders that running browsers use, whether or not the folder still exists."""
+    prefix = os.path.join(runs_dir, RUN_PREFIX).encode()
+    found = set()
+    for _pid, cmdline in _own_cmdlines():
+        for value in _flag_values(cmdline, b"--user-data-dir="):
+            if value.startswith(prefix) and b"/" not in value[len(prefix):]:
+                found.add(os.fsdecode(value))
+    return found
+
+
+def _process_token(pid: int) -> Optional[str]:
+    """"<pid>:<start time>": unlike a bare PID, never matches a later process."""
+    try:
+        with open(f"/proc/{pid}/stat", "rb") as f:
+            fields = f.read().rsplit(b")", 1)[1].split()
+        return f"{pid}:{fields[19].decode()}"
+    except (OSError, IndexError):
+        return None
+
+
+def _write_owner(run_dir: str, chromedriver_pid: Optional[int] = None) -> None:
+    lines = [f"backend {_process_token(os.getpid()) or os.getpid()}"]
+    if chromedriver_pid:
+        lines.append(f"chromedriver {_process_token(chromedriver_pid) or chromedriver_pid}")
+    try:
+        with open(os.path.join(run_dir, OWNER_FILE), "w") as f:
+            f.write("\n".join(lines) + "\n")
+    except OSError:
+        pass
+
+
+def _read_owner(run_dir: str) -> dict[str, str]:
+    try:
+        with open(os.path.join(run_dir, OWNER_FILE)) as f:
+            return dict(line.split(" ", 1) for line in f.read().splitlines() if " " in line)
+    except OSError:
+        return {}
+
+
+def _is_alive(token: str) -> bool:
+    pid = token.split(":", 1)[0]
+    return pid.isdigit() and _process_token(int(pid)) == token
 
 
 def _snap_scope(pid: int) -> Optional[str]:
@@ -90,6 +181,8 @@ def kill_browsers_using(user_data_dir: str, grace_seconds: float = 3.0) -> int:
     browser has its own systemd scope, so those are stopped through systemd.
     """
     pids = browser_pids_using(user_data_dir)
+    if not pids:
+        return 0
     for sig in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)):
         refused: set[str] = set()
         for pid in browser_pids_using(user_data_dir):
@@ -107,61 +200,178 @@ def kill_browsers_using(user_data_dir: str, grace_seconds: float = 3.0) -> int:
             time.sleep(0.1)
         if not browser_pids_using(user_data_dir):
             break
-    if pids:
-        logger.info("Stopped %d leftover browser process(es) | profile=%s", len(pids), user_data_dir)
+    logger.info("Stopped %d leftover browser process(es) | profile=%s", len(pids), user_data_dir)
     return len(pids)
+
+
+def _kill_token(token: str) -> None:
+    """Stop a process recorded as "<pid>:<start>" if it is still that process."""
+    if _is_alive(token):
+        try:
+            os.kill(int(token.split(":", 1)[0]), getattr(signal, "SIGKILL", signal.SIGTERM))
+        except OSError:
+            pass
 
 
 def start_headless_chrome(width: int, height: int, runs_dir: str) -> tuple[webdriver.Chrome, str]:
     """Start headless Chrome with a fresh profile folder in `runs_dir`.
 
-    Returns the driver and its folder; pass both to stop_headless_chrome. If
-    Chrome cannot start, whatever it left running is stopped before raising.
+    Returns the driver and its folder; pass both to stop_headless_chrome, or use
+    headless_chrome() which does it for you. If Chrome cannot start, whatever it
+    left running is stopped before raising.
     """
     os.makedirs(runs_dir, exist_ok=True)
-    run_dir = tempfile.mkdtemp(prefix="run-", dir=runs_dir)
+    with _lock:  # create and register together: the reaper never sees it unregistered
+        run_dir = tempfile.mkdtemp(prefix=RUN_PREFIX, dir=runs_dir)
+        _active[run_dir] = None
+    _write_owner(run_dir)
+    driver: Optional[webdriver.Chrome] = None
     try:
         for flag in ("--headless=new", "--headless"):
             try:
-                return webdriver.Chrome(options=_headless_options(flag, width, height, run_dir)), run_dir
+                driver = webdriver.Chrome(options=_headless_options(flag, width, height, run_dir))
+                break
             except Exception:
                 # A failed start can leave the browser running: stop it before
                 # retrying (some Linux builds need the legacy headless flag).
                 kill_browsers_using(run_dir)
                 if flag == "--headless":
                     raise
-        raise AssertionError("unreachable")
+        assert driver is not None
+        with _lock:
+            _active[run_dir] = driver
+        service_process = getattr(getattr(driver, "service", None), "process", None)
+        _write_owner(run_dir, getattr(service_process, "pid", None))
+        driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT_SECONDS)
+        driver.set_script_timeout(SCRIPT_TIMEOUT_SECONDS)
+        return driver, run_dir
     except BaseException:
-        shutil.rmtree(run_dir, ignore_errors=True)
+        stop_headless_chrome(driver, run_dir)
         raise
 
 
-def stop_headless_chrome(driver: Optional[webdriver.Chrome], run_dir: str) -> None:
-    """Quit the driver, stop anything still using its profile, delete the folder."""
-    if driver is not None:
-        try:
-            driver.quit()
-        except Exception:
-            pass
-    kill_browsers_using(run_dir)
-    shutil.rmtree(run_dir, ignore_errors=True)
+def stop_headless_chrome(driver: Optional[webdriver.Chrome], run_dir: str) -> bool:
+    """Quit the driver, stop anything still using its profile, delete the folder.
 
-
-def reap_stale_runs(runs_dir: str, older_than_seconds: float) -> None:
-    """Clean up sessions a stopped backend never closed (folders older than the limit)."""
+    Never raises. Returns False if a browser survived: its folder is then kept,
+    so the reaper finds it again.
+    """
     try:
-        names = os.listdir(runs_dir)
-    except OSError:
-        return
-    cutoff = time.time() - older_than_seconds
-    for name in names:
-        path = os.path.join(runs_dir, name)
+        if driver is not None:
+            try:
+                driver.quit()
+            except Exception:
+                logger.debug("driver.quit() failed | profile=%s", run_dir, exc_info=True)
+        chromedriver = _read_owner(run_dir).get("chromedriver")
+        if chromedriver:
+            _kill_token(chromedriver)
+        kill_browsers_using(run_dir)
+        if browser_pids_using(run_dir):
+            logger.error(
+                "Browser still running after kill, will retry | profile=%s pids=%s",
+                run_dir, browser_pids_using(run_dir),
+            )
+            return False
+        shutil.rmtree(run_dir, ignore_errors=True)
+        return True
+    except Exception:
+        logger.exception("Browser clean-up failed | profile=%s", run_dir)
+        return False
+    finally:
+        with _lock:
+            _active.pop(run_dir, None)
+
+
+@contextmanager
+def headless_chrome(
+    width: int, height: int, runs_dir: str, slot_wait_seconds: float = SLOT_WAIT_SECONDS
+) -> Iterator[webdriver.Chrome]:
+    """A headless browser that is always stopped when the block exits.
+
+    Raises BrowserUnavailable if MAX_SESSIONS browsers stay busy for
+    `slot_wait_seconds`.
+    """
+    if not _slots.acquire(timeout=max(slot_wait_seconds, 0)):
+        raise BrowserUnavailable(f"{MAX_SESSIONS} browsers already running")
+    try:
+        reap_stale_runs(runs_dir)
+        driver, run_dir = start_headless_chrome(width, height, runs_dir)
         try:
-            if not name.startswith("run-") or os.path.getmtime(path) > cutoff:
-                continue
+            yield driver
+        finally:
+            stop_headless_chrome(driver, run_dir)
+    finally:
+        _slots.release()
+
+
+def reap_stale_runs(runs_dir: str, older_than_seconds: float = STALE_RUN_SECONDS) -> int:
+    """Stop sessions nobody will close: their backend is gone, they are older than
+    the limit, or their folder was deleted with the browser still running.
+    Sessions open in this process are left alone. Returns how many were reaped."""
+    try:
+        candidates = {
+            os.path.join(runs_dir, n) for n in os.listdir(runs_dir) if n.startswith(RUN_PREFIX)
+        }
+    except OSError:
+        candidates = set()
+    candidates |= _browser_run_dirs(runs_dir)
+    with _lock:  # after listing: anything listed was already registered, if it is ours
+        candidates -= set(_active)
+    cutoff = time.time() - older_than_seconds
+    reaped = 0
+    for path in sorted(candidates):
+        try:
+            too_old = os.path.getmtime(path) < cutoff
         except OSError:
-            continue
-        stop_headless_chrome(None, path)
+            too_old = True  # folder gone, browser still running
+        backend = _read_owner(path).get("backend")
+        orphaned = backend is not None and not _is_alive(backend)
+        mine = backend is not None and backend == _process_token(os.getpid())
+        if too_old or orphaned or mine:
+            logger.warning("Reaping abandoned browser session | profile=%s", path)
+            stop_headless_chrome(None, path)
+            reaped += 1
+    return reaped
+
+
+def stop_all_sessions() -> None:
+    """Stop every browser this process started (shutdown)."""
+    with _lock:
+        sessions = list(_active.items())
+    for run_dir, driver in sessions:
+        stop_headless_chrome(driver, run_dir)
+
+
+atexit.register(stop_all_sessions)
+
+
+class BrowserJanitor:
+    """Reaps abandoned sessions at start-up, then every `interval_seconds`."""
+
+    def __init__(self, runs_dir: str, interval_seconds: float = 60.0):
+        self.runs_dir = runs_dir
+        self.interval_seconds = interval_seconds
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+
+    def _run(self) -> None:
+        while True:
+            try:
+                reap_stale_runs(self.runs_dir)
+            except Exception:
+                logger.exception("Browser janitor failed | runs=%s", self.runs_dir)
+            if self._stop.wait(self.interval_seconds):
+                return
+
+    def start(self) -> None:
+        self._thread = threading.Thread(target=self._run, name="browser-janitor", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+        stop_all_sessions()
 
 
 def is_port_open(port: int) -> bool:
