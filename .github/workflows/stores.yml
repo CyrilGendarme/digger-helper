@@ -1,0 +1,105 @@
+name: Store builds
+
+# Builds the app for the Android stores other than Google Play (Samsung Galaxy
+# Store, HUAWEI AppGallery, Xiaomi GetApps, vivo, Tencent MyApp, HONOR, ONE
+# store, PhonePe / Indus). Each store gets its own build, made to its rules
+# (mobile/store-compliance.json, rules in mobile/vendor/mobile-app-multiplatform-compliance).
+#
+# Three steps, each can be run on its own:
+#   1. Check   the store rules against the app (this workflow, always).
+#   2. Build   one APK per store on EAS (this workflow, "build" ticked).
+#   3. Upload  each APK in its store's console, by hand: the job summary lists
+#              the builds and every store's checklist. Google Play, the App Store
+#              and Aptoide (which copies the Play build) are handled by Mobile CI.
+on:
+  workflow_dispatch:
+    inputs:
+      stores:
+        description: "Stores, separated by spaces (empty: all of them)"
+        type: string
+        default: ""
+      build:
+        description: "Build on EAS (untick to only check and print the checklists)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: store-builds
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  stores:
+    name: Check, build, checklist
+    runs-on: ubuntu-latest
+    # Approval gate, as for the Play / App Store release (Mobile CI).
+    environment: store
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true # @mps/mobile-ads and the store rules (mobile/vendor)
+          # The submodule repos are private: a token that can read them (see mobile/DEPLOY.md).
+          token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Which stores
+        id: select
+        env:
+          STORES: ${{ inputs.stores }}
+        run: |
+          # Android stores with a build of their own (not Play, not Play copies).
+          all=$(npx store-compliance builds --json | node -e "
+            const b = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+            console.log(b.filter((x) => x.store !== 'play').map((x) => x.store).join(' '));
+          ")
+          selected="${STORES:-$all}"
+          for s in $selected; do
+            case " $all " in *" $s "*) ;; *) echo "::error::\"$s\" is not a store with its own build (choose from: $all)"; exit 1 ;; esac
+          done
+          echo "stores=$selected" >> "$GITHUB_OUTPUT"
+
+      # Step 1: nothing is built if a store's rules are not met.
+      - name: Store compliance check
+        run: npx store-compliance check ${{ steps.select.outputs.stores }}
+
+      - name: Setup EAS
+        if: inputs.build
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # Step 2: one build per store, queued on EAS (no waiting here: the build
+      # pages show progress and the APK to download).
+      - name: Build on EAS
+        if: inputs.build
+        run: |
+          echo "## Store builds" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Store | EAS profile | Build |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for s in ${{ steps.select.outputs.stores }}; do
+            out=$(eas build --profile "store-$s" --platform android --non-interactive --no-wait --json)
+            url=$(echo "$out" | node -e "const b = JSON.parse(require('fs').readFileSync(0, 'utf8')); const x = Array.isArray(b) ? b[0] : b; console.log(x.buildDetailsPageUrl ?? x.id ?? '')")
+            echo "| $s | store-$s | $url |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+      # Step 3: what is left to a person, per store.
+      - name: Checklist
+        if: always()
+        run: npx store-compliance checklist ${{ steps.select.outputs.stores }} >> "$GITHUB_STEP_SUMMARY"

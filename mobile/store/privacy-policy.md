@@ -49,6 +49,25 @@ advertising identifier in your phone's settings.
 
 The app has no analytics or tracking tools of its own.
 
+## Third-party SDKs in the app
+
+| SDK | Provider | Purpose | Data it receives |
+|---|---|---|---|
+| ML Kit text recognition | Google | Reads the text in your photo, on the phone | Technical information about the device and the model's performance **[to confirm against https://developers.google.com/ml-kit/android-data-disclosure]**; never the photo |
+| Mobile Ads SDK (AdMob) and User Messaging Platform | Google | Banner ad and the consent form | See "Advertising" above |
+
+Versions of the app distributed by HUAWEI AppGallery, HONOR App Market and Tencent MyApp
+contain no Google Mobile Ads SDK and show no ads.
+
+## Privacy notice at first launch
+
+Versions of the app distributed by Samsung Galaxy Store, HUAWEI AppGallery, Xiaomi GetApps,
+vivo V-Appstore, Tencent MyApp, HONOR App Market and ONE store show a summary of this policy
+at first launch. Nothing is sent and no SDK starts until you agree. If you disagree, the app
+does not continue, because finding a record needs your search text to be sent to Discogs. To
+withdraw your agreement, delete the app. These versions also have no over-the-air updates:
+they are updated only by the store you installed them from.
+
 ## Camera permission
 
 The camera is used only while the scan screen is open, to take the photo you ask

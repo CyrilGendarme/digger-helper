@@ -160,6 +160,22 @@ const vi: Texts = {
   'error.failed': '{service} gặp lỗi ({status}).',
   'error.readLabel': 'Không đọc được nhãn đĩa.',
   'error.ocrUnavailable': 'Cần ứng dụng đã cài đặt để đọc chữ (Expo Go không chạy được). Hãy nhập số catalog.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Quyền riêng tư của bạn',
+  'privacy.intro': 'Trước khi bắt đầu, đây là những gì Digger Helper làm với dữ liệu của bạn. Không có tài khoản và không có máy chủ Digger Helper.',
+  'privacy.camera': 'Máy ảnh: chỉ dùng khi bạn chụp ảnh bìa đĩa. Chữ được đọc ngay trên điện thoại; ảnh không được tải lên hay lưu lại.',
+  'privacy.searches': 'Tìm kiếm: chữ đọc được hoặc nhập vào được gửi đến Discogs, và đến YouTube nếu bạn thêm khóa YouTube, để tìm đĩa.',
+  'privacy.keys': 'Khóa: token Discogs và khóa YouTube bạn nhập được giữ trong bộ nhớ bảo mật của điện thoại.',
+  'privacy.sdks': 'Dịch vụ bên thứ ba: Google ML Kit đọc chữ ngay trên điện thoại; quảng cáo, khi có hiển thị, đến từ Google AdMob. Chính sách quyền riêng tư liệt kê những gì mỗi dịch vụ nhận được.',
+  'privacy.choice': 'Nhấn Đồng ý để chấp nhận chính sách quyền riêng tư và sử dụng ứng dụng. Bạn có thể rút lại sự đồng ý bằng cách xóa ứng dụng.',
+  'privacy.policyLink': 'Đọc chính sách quyền riêng tư',
+  'privacy.agree': 'Đồng ý',
+  'privacy.disagree': 'Không đồng ý',
+  'privacy.declinedTitle': 'Khi không có sự đồng ý của bạn',
+  'privacy.declinedBody': 'Digger Helper cần gửi chữ trong các lần tìm kiếm của bạn đến Discogs để tìm đĩa, nên không thể hoạt động nếu bạn không đồng ý. Chưa có gì được thu thập hay gửi đi. Bạn có thể quay lại đọc lại chính sách, hoặc thoát ứng dụng.',
+  'privacy.back': 'Quay lại',
+  'privacy.exit': 'Thoát ứng dụng',
 };
 
 export default vi;

@@ -160,6 +160,22 @@ const id: Texts = {
   'error.failed': '{service} gagal ({status}).',
   'error.readLabel': 'Tidak dapat membaca label.',
   'error.ocrUnavailable': 'Pembacaan teks memerlukan aplikasi yang terinstal (Expo Go tidak bisa menjalankannya). Ketik nomor katalognya.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Privasi Anda',
+  'privacy.intro': 'Sebelum mulai, berikut yang dilakukan Digger Helper dengan data Anda. Tidak ada akun dan tidak ada server Digger Helper.',
+  'privacy.camera': 'Kamera: hanya digunakan saat Anda memotret sampul. Teks dibaca di ponsel Anda; foto tidak diunggah maupun disimpan.',
+  'privacy.searches': 'Penelusuran: teks yang dibaca atau diketik dikirim ke Discogs, dan ke YouTube jika Anda menambahkan kunci YouTube, untuk menemukan piringan hitamnya.',
+  'privacy.keys': 'Kunci: token Discogs dan kunci YouTube yang Anda masukkan tetap berada di penyimpanan aman ponsel Anda.',
+  'privacy.sdks': 'Layanan pihak ketiga: Google ML Kit membaca teks di ponsel; iklan, jika ditampilkan, berasal dari Google AdMob. Kebijakan privasi mencantumkan apa yang diterima masing-masing layanan.',
+  'privacy.choice': 'Ketuk Setuju untuk menerima kebijakan privasi dan menggunakan aplikasi. Anda dapat menarik persetujuan dengan menghapus aplikasi.',
+  'privacy.policyLink': 'Baca kebijakan privasi',
+  'privacy.agree': 'Setuju',
+  'privacy.disagree': 'Tidak setuju',
+  'privacy.declinedTitle': 'Tanpa persetujuan Anda',
+  'privacy.declinedBody': 'Digger Helper perlu mengirim teks penelusuran Anda ke Discogs untuk menemukan piringan hitam, sehingga tidak dapat berfungsi tanpa persetujuan Anda. Tidak ada yang dikumpulkan atau dikirim. Anda dapat kembali dan membaca kebijakan lagi, atau keluar dari aplikasi.',
+  'privacy.back': 'Kembali',
+  'privacy.exit': 'Keluar dari aplikasi',
 };
 
 export default id;

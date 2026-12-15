@@ -163,6 +163,22 @@ const ca: Texts = {
   'error.failed': 'Error de {service} ({status}).',
   'error.readLabel': 'No s’ha pogut llegir l’etiqueta.',
   'error.ocrUnavailable': 'Per llegir text cal l’app instal·lada (Expo Go no pot fer-ho). Escriu la referència.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'La teva privadesa',
+  'privacy.intro': 'Abans de començar, això és el que fa Digger Helper amb les teves dades. No hi ha cap compte ni cap servidor de Digger Helper.',
+  'privacy.camera': 'Càmera: només s’utilitza quan fas una foto d’una funda. El text es llegeix al teu telèfon; la foto no es puja ni es conserva.',
+  'privacy.searches': 'Cerques: el text llegit o escrit s’envia a Discogs, i a YouTube si afegeixes una clau de YouTube, per trobar el disc.',
+  'privacy.keys': 'Claus: el testimoni de Discogs i la clau de YouTube que introdueixes es queden a l’emmagatzematge segur del teu telèfon.',
+  'privacy.sdks': 'Serveis de tercers: Google ML Kit llegeix el text al telèfon; els anuncis, quan n’hi ha, provenen de Google AdMob. La política de privadesa detalla què rep cadascun.',
+  'privacy.choice': 'Toca Accepta per acceptar la política de privadesa i fer servir l’app. Pots retirar el consentiment suprimint l’app.',
+  'privacy.policyLink': 'Llegeix la política de privadesa',
+  'privacy.agree': 'Accepta',
+  'privacy.disagree': 'Rebutja',
+  'privacy.declinedTitle': 'Sense el teu consentiment',
+  'privacy.declinedBody': 'Digger Helper ha d’enviar el text de les teves cerques a Discogs per trobar un disc, així que no pot funcionar sense el teu consentiment. No s’ha recollit ni enviat res. Pots tornar enrere i tornar a llegir la política, o sortir de l’app.',
+  'privacy.back': 'Enrere',
+  'privacy.exit': 'Surt de l’app',
 };
 
 export default ca;

@@ -1,3 +1,6 @@
 [submodule "mobile/vendor/multiplatform-payment-systems"]
 	path = mobile/vendor/multiplatform-payment-systems
 	url = git@github.com:CyrilGendarme/multiplatform-payment-systems.git
+[submodule "mobile/vendor/mobile-app-multiplatform-compliance"]
+	path = mobile/vendor/mobile-app-multiplatform-compliance
+	url = git@github.com:CyrilGendarme/mobile-app-multiplatform-compliance.git

@@ -26,9 +26,11 @@ set_env_value() {
   fi
 }
 
-# The ads package (@mps/mobile-ads) comes from the multiplatform-payment-systems submodule.
-if [[ ! -f "$ROOT_DIR/mobile/vendor/multiplatform-payment-systems/packages/mobile-ads/package.json" ]]; then
-  echo "[setup] fetching the submodule"
+# Submodules: the ads package (@mps/mobile-ads, multiplatform-payment-systems)
+# and the store rules (mobile-app-multiplatform-compliance).
+if [[ ! -f "$ROOT_DIR/mobile/vendor/multiplatform-payment-systems/packages/mobile-ads/package.json" \
+   || ! -f "$ROOT_DIR/mobile/vendor/mobile-app-multiplatform-compliance/package.json" ]]; then
+  echo "[setup] fetching the submodules"
   git -C "$ROOT_DIR" submodule update --init
 fi
 

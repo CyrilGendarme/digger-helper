@@ -40,6 +40,86 @@
         "buildType": "app-bundle"
       },
       "channel": "production"
+    },
+    "store-galaxy": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "galaxy"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-galaxy"
+    },
+    "store-huawei": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "huawei"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-huawei"
+    },
+    "store-xiaomi": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "xiaomi"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-xiaomi"
+    },
+    "store-vivo": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "vivo"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-vivo"
+    },
+    "store-tencent": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "tencent"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-tencent"
+    },
+    "store-honor": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "honor"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-honor"
+    },
+    "store-onestore": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "onestore"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-onestore"
+    },
+    "store-indus": {
+      "extends": "production",
+      "env": {
+        "APP_STORE": "indus"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "production-indus"
     }
   },
   "submit": {

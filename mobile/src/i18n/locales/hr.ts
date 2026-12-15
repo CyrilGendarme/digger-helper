@@ -163,6 +163,22 @@ const hr: Texts = {
   'error.failed': '{service}: pogreška ({status}).',
   'error.readLabel': 'Čitanje etikete nije uspjelo.',
   'error.ocrUnavailable': 'Za čitanje teksta potrebna je instalirana aplikacija (Expo Go to ne podržava). Upišite broj ručno.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Vaša privatnost',
+  'privacy.intro': 'Prije nego što počnete, evo što Digger Helper radi s vašim podacima. Nema računa ni poslužitelja Digger Helper.',
+  'privacy.camera': 'Kamera: koristi se samo kad fotografirate omot. Tekst se čita na vašem telefonu; fotografija se ne prenosi i ne čuva.',
+  'privacy.searches': 'Pretraživanja: pročitani ili upisani tekst šalje se Discogsu, a YouTubeu ako dodate YouTube ključ, kako bi se pronašla ploča.',
+  'privacy.keys': 'Ključevi: Discogs token i YouTube ključ koje unesete ostaju u sigurnoj pohrani vašeg telefona.',
+  'privacy.sdks': 'Usluge trećih strana: Google ML Kit čita tekst na telefonu; oglasi, gdje se prikazuju, dolaze od Google AdMoba. Pravila o privatnosti navode što svaka od njih prima.',
+  'privacy.choice': 'Dodirnite Prihvaćam da biste prihvatili pravila o privatnosti i koristili aplikaciju. Privolu možete povući brisanjem aplikacije.',
+  'privacy.policyLink': 'Pročitajte pravila o privatnosti',
+  'privacy.agree': 'Prihvaćam',
+  'privacy.disagree': 'Ne prihvaćam',
+  'privacy.declinedTitle': 'Bez vašeg pristanka',
+  'privacy.declinedBody': 'Digger Helper mora slati tekst vaših pretraživanja Discogsu kako bi pronašao ploču, pa ne može raditi bez vašeg pristanka. Ništa nije prikupljeno ni poslano. Možete se vratiti i ponovno pročitati pravila ili napustiti aplikaciju.',
+  'privacy.back': 'Natrag',
+  'privacy.exit': 'Napusti aplikaciju',
 };
 
 export default hr;

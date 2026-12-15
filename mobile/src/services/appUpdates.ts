@@ -7,16 +7,20 @@
  *    (Play's in-app update, downloaded and installed by Play) or in the App
  *    Store (its page opens over the app).
  *
- * Both do nothing in development and in Expo Go.
+ * Both do nothing in development and in Expo Go, and only run where the build's
+ * store allows them (store catalogue: mobile-app-multiplatform-compliance).
+ * Other Android stores update the app themselves: no prompt, no link to Play.
  */
 import { requireOptionalNativeModule } from 'expo';
 import * as Updates from 'expo-updates';
+import { Platform } from 'react-native';
+import { storeAllows } from 'mobile-app-multiplatform-compliance';
 
 export type PendingUpdate = 'ota' | 'store' | null;
 
 /** A new over-the-air update, downloaded and ready to apply with a restart. */
 export async function fetchOtaUpdate(): Promise<boolean> {
-  if (__DEV__ || !Updates.isEnabled) return false;
+  if (__DEV__ || !storeAllows('otaUpdates') || !Updates.isEnabled) return false;
   const check = await Updates.checkForUpdateAsync();
   if (!check.isAvailable) return false;
   const fetched = await Updates.fetchUpdateAsync();
@@ -30,8 +34,14 @@ export function applyOtaUpdate(): Promise<void> {
 
 type InAppUpdates = typeof import('expo-in-app-updates');
 
+/** Play's in-app updates on Android (Play builds only), the App Store page on iOS. */
+function storeUpdatesAllowed(os: string = Platform.OS): boolean {
+  return os === 'ios' || storeAllows('playInAppUpdates');
+}
+
 function inAppUpdates(): InAppUpdates | null {
-  if (__DEV__ || !requireOptionalNativeModule('ExpoInAppUpdates')) return null;
+  // Left out of the native build for stores other than Play: check before requiring it.
+  if (__DEV__ || !storeUpdatesAllowed() || !requireOptionalNativeModule('ExpoInAppUpdates')) return null;
   return require('expo-in-app-updates') as InAppUpdates;
 }
 

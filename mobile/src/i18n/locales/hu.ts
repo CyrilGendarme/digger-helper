@@ -160,6 +160,22 @@ const hu: Texts = {
   'error.failed': '{service}: hiba ({status}).',
   'error.readLabel': 'Nem sikerült leolvasni a címkét.',
   'error.ocrUnavailable': 'A szövegolvasáshoz a telepített app kell (az Expo Go nem tudja futtatni). Írja be kézzel a számot.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Az Ön adatvédelme',
+  'privacy.intro': 'Mielőtt elkezdené, ezt teszi a Digger Helper az adataival. Nincs fiók, és nincs Digger Helper-szerver.',
+  'privacy.camera': 'Kamera: csak akkor használja, amikor lefényképez egy lemezborítót. A szöveget a telefonja olvassa le; a fotót nem tölti fel és nem őrzi meg.',
+  'privacy.searches': 'Keresések: a leolvasott vagy beírt szöveget a lemez megtalálásához elküldi a Discogsnak, és ha megad YouTube-kulcsot, a YouTube-nak is.',
+  'privacy.keys': 'Kulcsok: a megadott Discogs-token és YouTube-kulcs a telefonja biztonságos tárhelyén marad.',
+  'privacy.sdks': 'Külső szolgáltatások: a Google ML Kit a telefonon olvassa le a szöveget; a hirdetések, ahol megjelennek, a Google AdMobtól származnak. Az adatvédelmi irányelvek felsorolják, hogy melyik szolgáltatás mit kap.',
+  'privacy.choice': 'Koppintson az Elfogadom gombra az adatvédelmi irányelvek elfogadásához és az app használatához. Hozzájárulását az app törlésével vonhatja vissza.',
+  'privacy.policyLink': 'Adatvédelmi irányelvek elolvasása',
+  'privacy.agree': 'Elfogadom',
+  'privacy.disagree': 'Nem fogadom el',
+  'privacy.declinedTitle': 'Hozzájárulása nélkül',
+  'privacy.declinedBody': 'A Digger Helpernek el kell küldenie a keresései szövegét a Discogsnak egy lemez megtalálásához, ezért hozzájárulása nélkül nem tud működni. Semmit sem gyűjtött vagy küldött el. Visszaléphet, és újra elolvashatja az irányelveket, vagy kiléphet az appból.',
+  'privacy.back': 'Vissza',
+  'privacy.exit': 'Kilépés az appból',
 };
 
 export default hu;

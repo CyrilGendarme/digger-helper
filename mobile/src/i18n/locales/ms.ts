@@ -160,6 +160,22 @@ const ms: Texts = {
   'error.failed': '{service} gagal ({status}).',
   'error.readLabel': 'Tidak dapat membaca label.',
   'error.ocrUnavailable': 'Pembacaan teks memerlukan apl yang dipasang (Expo Go tidak dapat menjalankannya). Taip nombor katalog.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Privasi anda',
+  'privacy.intro': 'Sebelum bermula, inilah yang dilakukan Digger Helper dengan data anda. Tiada akaun dan tiada pelayan Digger Helper.',
+  'privacy.camera': 'Kamera: digunakan hanya apabila anda mengambil foto sampul. Teks dibaca pada telefon anda; foto tidak dimuat naik atau disimpan.',
+  'privacy.searches': 'Carian: teks yang dibaca atau ditaip dihantar kepada Discogs, dan kepada YouTube jika anda menambah kunci YouTube, untuk mencari piring hitam itu.',
+  'privacy.keys': 'Kunci: token Discogs dan kunci YouTube yang anda masukkan kekal dalam storan selamat telefon anda.',
+  'privacy.sdks': 'Perkhidmatan pihak ketiga: Google ML Kit membaca teks pada telefon; iklan, jika dipaparkan, datang daripada Google AdMob. Dasar privasi menyenaraikan apa yang diterima oleh setiap satu.',
+  'privacy.choice': 'Ketik Setuju untuk menerima dasar privasi dan menggunakan apl. Anda boleh menarik balik persetujuan dengan memadamkan apl.',
+  'privacy.policyLink': 'Baca dasar privasi',
+  'privacy.agree': 'Setuju',
+  'privacy.disagree': 'Tidak setuju',
+  'privacy.declinedTitle': 'Tanpa persetujuan anda',
+  'privacy.declinedBody': 'Digger Helper perlu menghantar teks carian anda kepada Discogs untuk mencari piring hitam, jadi ia tidak dapat berfungsi tanpa persetujuan anda. Tiada apa-apa yang dikumpul atau dihantar. Anda boleh kembali dan membaca dasar itu sekali lagi, atau keluar daripada apl.',
+  'privacy.back': 'Kembali',
+  'privacy.exit': 'Keluar daripada apl',
 };
 
 export default ms;

@@ -160,6 +160,22 @@ const sw: Texts = {
   'error.failed': '{service} imeshindwa ({status}).',
   'error.readLabel': 'Imeshindwa kusoma lebo.',
   'error.ocrUnavailable': 'Kusoma maandishi kunahitaji programu iliyosakinishwa (Expo Go haiwezi kuiendesha). Andika nambari ya katalogi badala yake.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Faragha yako',
+  'privacy.intro': 'Kabla hujaanza, hivi ndivyo Digger Helper inavyoshughulikia data yako. Hakuna akaunti wala seva ya Digger Helper.',
+  'privacy.camera': 'Kamera: inatumika tu unapopiga picha ya jalada. Maandishi yanasomwa kwenye simu yako; picha haipakiwi wala haihifadhiwi.',
+  'privacy.searches': 'Utafutaji: maandishi yaliyosomwa au kuandikwa hutumwa kwa Discogs, na kwa YouTube ukiongeza ufunguo wa YouTube, ili kupata rekodi.',
+  'privacy.keys': 'Funguo: tokeni ya Discogs na ufunguo wa YouTube unaoweka hubaki katika hifadhi salama ya simu yako.',
+  'privacy.sdks': 'Huduma za wahusika wengine: Google ML Kit husoma maandishi kwenye simu; matangazo, yanapoonyeshwa, hutoka Google AdMob. Sera ya faragha inaorodhesha kile ambacho kila moja hupokea.',
+  'privacy.choice': 'Gusa Nakubali ili kukubali sera ya faragha na kutumia programu. Unaweza kuondoa idhini yako kwa kufuta programu.',
+  'privacy.policyLink': 'Soma sera ya faragha',
+  'privacy.agree': 'Nakubali',
+  'privacy.disagree': 'Sikubali',
+  'privacy.declinedTitle': 'Bila idhini yako',
+  'privacy.declinedBody': 'Digger Helper inahitaji kutuma maandishi ya utafutaji wako kwa Discogs ili kupata rekodi, kwa hivyo haiwezi kufanya kazi bila idhini yako. Hakuna kilichokusanywa wala kutumwa. Unaweza kurudi na kusoma sera tena, au kuondoka kwenye programu.',
+  'privacy.back': 'Rudi',
+  'privacy.exit': 'Ondoka kwenye programu',
 };
 
 export default sw;

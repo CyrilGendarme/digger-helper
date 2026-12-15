@@ -163,6 +163,22 @@ const pt: Texts = {
   'error.failed': 'Falha: {service} ({status}).',
   'error.readLabel': 'Não foi possível ler o selo.',
   'error.ocrUnavailable': 'A leitura de texto precisa do app instalado (o Expo Go não consegue). Digite a referência.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Sua privacidade',
+  'privacy.intro': 'Antes de começar, veja o que o Digger Helper faz com seus dados. Não há conta nem servidor do Digger Helper.',
+  'privacy.camera': 'Câmera: usada só quando você tira uma foto de uma capa. O texto é lido no seu celular; a foto não é enviada nem guardada.',
+  'privacy.searches': 'Buscas: o texto lido ou digitado é enviado ao Discogs, e ao YouTube se você adicionar uma chave do YouTube, para encontrar o disco.',
+  'privacy.keys': 'Chaves: o token do Discogs e a chave do YouTube que você informa ficam no armazenamento seguro do seu celular.',
+  'privacy.sdks': 'Serviços de terceiros: o Google ML Kit lê o texto no celular; os anúncios, quando exibidos, vêm do Google AdMob. A política de privacidade lista o que cada um recebe.',
+  'privacy.choice': 'Toque em Aceitar para aceitar a política de privacidade e usar o app. Você pode retirar seu consentimento excluindo o app.',
+  'privacy.policyLink': 'Ler a política de privacidade',
+  'privacy.agree': 'Aceitar',
+  'privacy.disagree': 'Recusar',
+  'privacy.declinedTitle': 'Sem o seu consentimento',
+  'privacy.declinedBody': 'O Digger Helper precisa enviar o texto das suas buscas ao Discogs para encontrar um disco, então não funciona sem o seu consentimento. Nada foi coletado nem enviado. Você pode voltar e ler a política de novo, ou sair do app.',
+  'privacy.back': 'Voltar',
+  'privacy.exit': 'Sair do app',
 };
 
 export default pt;

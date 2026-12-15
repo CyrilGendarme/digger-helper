@@ -10,10 +10,18 @@
  *
  * Each variant has its own app id, so the three can sit side by side on a phone.
  * See DEPLOY.md for the release steps.
+ *
+ * Android stores: APP_STORE (set per EAS profile `store-<id>`, see eas.json)
+ * picks the store a production Android build is for: play (default), galaxy,
+ * huawei, xiaomi, vivo, tencent, honor, onestore, indus. The rules per store live
+ * in mobile-app-multiplatform-compliance (vendor/); its plugin, last in the
+ * list below, applies them. The app's own store settings: store-compliance.json.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { allows } from 'mobile-app-multiplatform-compliance/core';
+import { loadAppConfig, storeFromEnv } from 'mobile-app-multiplatform-compliance/app-config';
 
 type Variant = 'development' | 'preview' | 'production';
 
@@ -72,6 +80,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const v = variant();
   const id = APP_ID + VARIANTS[v].idSuffix;
   const admob = admobAppIds(v);
+  // The Android store this build is for. AdMob's plugin is left out where the
+  // store does not allow AdMob (no Google Play services, or mainland China).
+  const store = storeFromEnv(loadAppConfig(__dirname));
+  const withAdmob = allows(store, 'admob');
 
   return {
     ...config,
@@ -106,7 +118,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
       permissions: ['android.permission.CAMERA'],
       // The camera library asks for the microphone by default; the app never records.
-      blockedPermissions: ['android.permission.RECORD_AUDIO'],
+      // Expo's template adds the others; the app uses none of them, and store
+      // reviews (Samsung, Huawei, the Chinese stores) ask for minimum permissions.
+      // The development client keeps SYSTEM_ALERT_WINDOW for its menu.
+      blockedPermissions: [
+        'android.permission.RECORD_AUDIO',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+        ...(v === 'development' ? [] : ['android.permission.SYSTEM_ALERT_WINDOW']),
+      ],
     },
     // Per-language system texts; the stores and Android 13+ list every language.
     locales: NATIVE_LOCALES,
@@ -122,15 +142,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           recordAudioAndroid: false,
         },
       ],
-      [
-        'react-native-google-mobile-ads',
-        {
-          androidAppId: admob.android,
-          iosAppId: admob.ios,
-          // Nothing is measured before the consent form has been answered.
-          delayAppMeasurementInit: true,
-        },
-      ],
+      ...(withAdmob
+        ? [
+            [
+              'react-native-google-mobile-ads',
+              {
+                androidAppId: admob.android,
+                iosAppId: admob.ios,
+                // Nothing is measured before the consent form has been answered.
+                delayAppMeasurementInit: true,
+              },
+            ] as [string, object],
+          ]
+        : []),
       ['expo-localization', { supportedLocales: LANGUAGE_TAGS }],
       'expo-secure-store',
       'expo-font',
@@ -143,6 +167,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           resizeMode: 'contain',
         },
       ],
+      // Last: it adjusts what the plugins above added, for the store of this build.
+      'mobile-app-multiplatform-compliance',
     ],
     extra: {
       appVariant: v,

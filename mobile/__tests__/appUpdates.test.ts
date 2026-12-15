@@ -10,7 +10,10 @@ jest.mock('expo-updates', () => ({
 jest.mock('expo-in-app-updates', () => ({ checkForUpdate: jest.fn(), startUpdate: jest.fn() }));
 jest.mock('expo', () => ({ requireOptionalNativeModule: jest.fn() }));
 
+import { Platform } from 'react-native';
 import { applyOtaUpdate, checkForUpdates, startStoreUpdate } from '../src/services/appUpdates';
+import { __setStoreForTests, type RuntimeProfile } from 'mobile-app-multiplatform-compliance';
+import { runtimeProfile } from 'mobile-app-multiplatform-compliance/core';
 
 type Mocked = Record<string, jest.Mock> & { isEnabled: boolean };
 const updates = jest.requireMock('expo-updates') as Mocked;
@@ -22,6 +25,7 @@ const dev = g.__DEV__;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  __setStoreForTests(store('play'));
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   g.__DEV__ = false;
   updates.isEnabled = true;
@@ -30,9 +34,16 @@ beforeEach(() => {
   inApp.checkForUpdate.mockResolvedValue({ updateAvailable: false });
 });
 
+afterEach(() => {
+  __setStoreForTests();
+  jest.restoreAllMocks();
+});
+
 afterAll(() => {
   g.__DEV__ = dev;
 });
+
+const store = (id: string): RuntimeProfile => runtimeProfile(id);
 
 test('a new over-the-air update is downloaded and proposed', async () => {
   updates.checkForUpdateAsync.mockResolvedValue({ isAvailable: true });
@@ -81,4 +92,14 @@ test('applying: restart for over the air, flexible store update otherwise', asyn
   expect(updates.reloadAsync).toHaveBeenCalled();
   await startStoreUpdate();
   expect(inApp.startUpdate).toHaveBeenCalledWith(false);
+});
+
+test('an Android store other than Play: no over-the-air update, no Play update, no prompt', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  __setStoreForTests(store('galaxy'));
+  updates.checkForUpdateAsync.mockResolvedValue({ isAvailable: true });
+  inApp.checkForUpdate.mockResolvedValue({ updateAvailable: true });
+  await expect(checkForUpdates()).resolves.toBeNull();
+  expect(updates.checkForUpdateAsync).not.toHaveBeenCalled();
+  expect(inApp.checkForUpdate).not.toHaveBeenCalled();
 });

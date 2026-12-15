@@ -160,6 +160,22 @@ const zhHant: Texts = {
   'error.failed': '{service} 發生錯誤（{status}）。',
   'error.readLabel': '無法讀取圈標。',
   'error.ocrUnavailable': '讀取文字需要安裝版 App（Expo Go 無法執行）。請直接輸入型錄編號。',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': '隱私說明',
+  'privacy.intro': '開始使用前，請了解 Digger Helper 如何處理您的資料。本應用程式沒有帳號，也沒有 Digger Helper 伺服器。',
+  'privacy.camera': '相機：僅在您拍攝唱片封套時使用。文字在您的手機上辨識，照片不會上傳或保存。',
+  'privacy.searches': '搜尋：辨識或輸入的文字會傳送至 Discogs（如您新增了 YouTube 金鑰，也會傳送至 YouTube），用於尋找唱片。',
+  'privacy.keys': '金鑰：您輸入的 Discogs 權杖和 YouTube 金鑰僅保存在手機的安全儲存空間中。',
+  'privacy.sdks': '第三方服務：Google ML Kit 在手機上辨識文字；如顯示廣告，廣告來自 Google AdMob。隱私權政策列明了每項服務接收的資訊。',
+  'privacy.choice': '點選「同意」即表示您接受隱私權政策並開始使用本應用程式。刪除本應用程式即可撤回同意。',
+  'privacy.policyLink': '閱讀隱私權政策',
+  'privacy.agree': '同意',
+  'privacy.disagree': '不同意',
+  'privacy.declinedTitle': '未獲得您的同意',
+  'privacy.declinedBody': 'Digger Helper 需要將您的搜尋文字傳送至 Discogs 才能尋找唱片，因此未經您同意無法使用。目前未收集或傳送任何資訊。您可以返回重新閱讀隱私權政策，或離開應用程式。',
+  'privacy.back': '返回',
+  'privacy.exit': '離開應用程式',
 };
 
 export default zhHant;

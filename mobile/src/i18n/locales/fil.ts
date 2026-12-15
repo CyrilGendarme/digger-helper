@@ -160,6 +160,22 @@ const fil: Texts = {
   'error.failed': 'Pumalya ang {service} ({status}).',
   'error.readLabel': 'Hindi mabasa ang label.',
   'error.ocrUnavailable': 'Kailangan ang naka-install na app para makabasa ng text (hindi ito kaya ng Expo Go). I-type na lang ang catalog number.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Ang iyong privacy',
+  'privacy.intro': 'Bago ka magsimula, narito ang ginagawa ng Digger Helper sa iyong data. Walang account at walang server ang Digger Helper.',
+  'privacy.camera': 'Camera: ginagamit lang kapag kumukuha ka ng litrato ng sleeve. Binabasa ang text sa iyong telepono; hindi ina-upload o itinatago ang litrato.',
+  'privacy.searches': 'Mga paghahanap: ipinapadala sa Discogs ang nabasa o na-type na text, at sa YouTube kung magdadagdag ka ng YouTube key, para mahanap ang plaka.',
+  'privacy.keys': 'Mga key: nananatili sa secure storage ng iyong telepono ang Discogs token at YouTube key na inilagay mo.',
+  'privacy.sdks': 'Mga serbisyo ng third party: binabasa ng Google ML Kit ang text sa telepono; ang mga ad, kapag ipinapakita, ay mula sa Google AdMob. Nakalista sa patakaran sa privacy kung ano ang natatanggap ng bawat isa.',
+  'privacy.choice': 'I-tap ang Sang-ayon para tanggapin ang patakaran sa privacy at gamitin ang app. Maaari mong bawiin ang pahintulot sa pamamagitan ng pag-delete ng app.',
+  'privacy.policyLink': 'Basahin ang patakaran sa privacy',
+  'privacy.agree': 'Sang-ayon',
+  'privacy.disagree': 'Hindi sang-ayon',
+  'privacy.declinedTitle': 'Kung wala ang iyong pahintulot',
+  'privacy.declinedBody': 'Kailangang ipadala ng Digger Helper sa Discogs ang text ng iyong mga paghahanap para makahanap ng plaka, kaya hindi ito gagana nang wala ang iyong pahintulot. Walang nakolekta o naipadala. Maaari kang bumalik at basahin muli ang patakaran, o umalis sa app.',
+  'privacy.back': 'Bumalik',
+  'privacy.exit': 'Umalis sa app',
 };
 
 export default fil;

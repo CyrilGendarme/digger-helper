@@ -30,7 +30,8 @@ mobile/         the app: Expo / React Native, TypeScript, Redux Toolkit         
   src/ocr/      OCR ranking (parity-tested against the former Python server's)
   src/services/ Discogs, YouTube, ML Kit, settings, preferences, updates, ad units
   src/i18n/     texts: locales/en.ts (reference) and one file per language
-  vendor/       multiplatform-payment-systems (git submodule): @mps/mobile-ads
+  vendor/       git submodules: multiplatform-payment-systems (@mps/mobile-ads),
+                mobile-app-multiplatform-compliance (store rules)
   store/        store listing, privacy policy, review notes, graphics
   DEPLOY.md     full store release guide
 scripts/        setup.sh: dependencies, mobile/.env with your development keys
@@ -66,6 +67,12 @@ Cloud builds with [EAS](https://docs.expo.dev/eas/), no Mac needed. Full guide:
 
 `npm run build:dev`, `build:preview`, `release` (store build + submit), `submit:android` / `submit:ios`.
 
+**Other Android stores** (Samsung, Huawei, Xiaomi, vivo, Tencent, HONOR, ONE store, PhonePe /
+Indus; Aptoide copies Play): one APK per store, built to its rules by
+[mobile-app-multiplatform-compliance](https://github.com/CyrilGendarme/mobile-app-multiplatform-compliance)
+(submodule in `mobile/vendor/`). Check, build, then upload by hand: see
+[DEPLOY.md › Other Android stores](mobile/DEPLOY.md#other-android-stores).
+
 **Once:** Expo, Apple Developer and Play Console accounts; `eas init` (project id into
 `EAS_PROJECT_ID` in `app.config.ts`); `eas credentials`; fill [mobile/store/](mobile/store/);
 first release by hand (first Android `.aab` uploaded manually, first iOS version submitted for
@@ -81,8 +88,9 @@ review in App Store Connect).
 | Where | What |
 |---|---|
 | App › Settings | Discogs token ([get one](https://www.discogs.com/settings/developers)); optional YouTube Data API v3 key (100 searches a day free) |
-| EAS (production) | `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID`, `EXPO_PUBLIC_ADMOB_BANNER_IOS`; optional `EXPO_PUBLIC_MORE_APPS_ANDROID` / `_IOS` (your store developer page, default popuri.fm) |
-| GitHub secrets | `EXPO_TOKEN`, `SUBMODULE_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY` |
+| EAS (production) | `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_ANDROID`, `EXPO_PUBLIC_ADMOB_BANNER_IOS` |
+| `mobile/store-compliance.json` | Stores the app ships to, privacy policy URLs, developer ids per store ("More apps" link, default popuri.fm) |
+| GitHub secrets | `EXPO_TOKEN`, `SUBMODULE_TOKEN` (reads both submodules), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY` |
 | GitHub variable | `STORE_LIVE=true` once the app is live: turns on automatic updates |
 
 ## Languages

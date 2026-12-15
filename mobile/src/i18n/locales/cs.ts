@@ -166,6 +166,22 @@ const cs: Texts = {
   'error.failed': '{service}: chyba ({status}).',
   'error.readLabel': 'Etiketu se nepodařilo přečíst.',
   'error.ocrUnavailable': 'Čtení textu vyžaduje nainstalovanou aplikaci (v Expo Go nefunguje). Zadejte číslo ručně.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Vaše soukromí',
+  'privacy.intro': 'Než začnete, přečtěte si, co Digger Helper dělá s vašimi daty. Neexistuje žádný účet ani server Digger Helper.',
+  'privacy.camera': 'Fotoaparát: používá se jen tehdy, když fotografujete obal. Text se čte ve vašem telefonu; fotka se nenahrává ani neuchovává.',
+  'privacy.searches': 'Vyhledávání: přečtený nebo napsaný text se posílá na Discogs, a pokud přidáte klíč YouTube, i na YouTube, aby se deska našla.',
+  'privacy.keys': 'Klíče: token Discogs a klíč YouTube, které zadáte, zůstávají v zabezpečeném úložišti vašeho telefonu.',
+  'privacy.sdks': 'Služby třetích stran: Google ML Kit čte text v telefonu; reklamy, pokud se zobrazují, pocházejí z Google AdMob. Zásady ochrany soukromí uvádějí, co která služba dostává.',
+  'privacy.choice': 'Klepnutím na Souhlasím přijmete zásady ochrany soukromí a můžete aplikaci používat. Souhlas můžete odvolat smazáním aplikace.',
+  'privacy.policyLink': 'Přečíst zásady ochrany soukromí',
+  'privacy.agree': 'Souhlasím',
+  'privacy.disagree': 'Nesouhlasím',
+  'privacy.declinedTitle': 'Bez vašeho souhlasu',
+  'privacy.declinedBody': 'Digger Helper musí posílat text vašich vyhledávání na Discogs, aby našel desku, takže bez vašeho souhlasu fungovat nemůže. Nic nebylo shromážděno ani odesláno. Můžete se vrátit a zásady si přečíst znovu, nebo aplikaci opustit.',
+  'privacy.back': 'Zpět',
+  'privacy.exit': 'Opustit aplikaci',
 };
 
 export default cs;

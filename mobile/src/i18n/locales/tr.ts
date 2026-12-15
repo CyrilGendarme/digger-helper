@@ -160,6 +160,22 @@ const tr: Texts = {
   'error.failed': '{service} başarısız oldu ({status}).',
   'error.readLabel': 'Etiket okunamadı.',
   'error.ocrUnavailable': 'Metin okumak için yüklü uygulama gerekir (Expo Go bunu çalıştıramaz). Bunun yerine katalog numarasını yazın.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Gizliliğiniz',
+  'privacy.intro': 'Başlamadan önce, Digger Helper’ın verilerinizle ne yaptığını burada görebilirsiniz. Hesap yoktur ve Digger Helper sunucusu yoktur.',
+  'privacy.camera': 'Kamera: yalnızca bir plak kapağının fotoğrafını çektiğinizde kullanılır. Metin telefonunuzda okunur; fotoğraf yüklenmez ve saklanmaz.',
+  'privacy.searches': 'Aramalar: okunan veya yazılan metin, plağı bulmak için Discogs’a ve bir YouTube anahtarı eklerseniz YouTube’a gönderilir.',
+  'privacy.keys': 'Anahtarlar: girdiğiniz Discogs jetonu ve YouTube anahtarı telefonunuzun güvenli depolama alanında kalır.',
+  'privacy.sdks': 'Üçüncü taraf hizmetler: Google ML Kit metni telefonda okur; reklamlar, gösterildiği yerlerde, Google AdMob’dan gelir. Gizlilik politikası her birinin ne aldığını listeler.',
+  'privacy.choice': 'Gizlilik politikasını kabul edip uygulamayı kullanmak için Kabul ediyorum’a dokunun. Uygulamayı silerek onayınızı geri çekebilirsiniz.',
+  'privacy.policyLink': 'Gizlilik politikasını okuyun',
+  'privacy.agree': 'Kabul ediyorum',
+  'privacy.disagree': 'Kabul etmiyorum',
+  'privacy.declinedTitle': 'Onayınız olmadan',
+  'privacy.declinedBody': 'Digger Helper’ın bir plağı bulmak için aramalarınızın metnini Discogs’a göndermesi gerekir; bu nedenle onayınız olmadan çalışamaz. Hiçbir şey toplanmadı veya gönderilmedi. Geri dönüp politikayı yeniden okuyabilir ya da uygulamadan çıkabilirsiniz.',
+  'privacy.back': 'Geri',
+  'privacy.exit': 'Uygulamadan çık',
 };
 
 export default tr;

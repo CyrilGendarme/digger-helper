@@ -1,14 +1,12 @@
-import { Platform } from 'react-native';
+import { currentStore } from 'mobile-app-multiplatform-compliance';
 
 export const POPURI_URL = 'https://www.popuri.fm';
 
 /**
- * "More apps": the developer page in this phone's store, from
- * EXPO_PUBLIC_MORE_APPS_ANDROID / EXPO_PUBLIC_MORE_APPS_IOS (set on EAS), else popuri.fm.
+ * "More apps": the developer page in the store this build is for
+ * (store-compliance.json › listing › <store> › developer), else popuri.fm.
+ * Never another store's page: several stores forbid steering users elsewhere.
  */
-export function moreAppsUrl(os: string = Platform.OS): string {
-  const url = os === 'ios'
-    ? process.env.EXPO_PUBLIC_MORE_APPS_IOS
-    : process.env.EXPO_PUBLIC_MORE_APPS_ANDROID;
-  return url?.trim() || POPURI_URL;
+export function moreAppsUrl(): string {
+  return currentStore().links.developer ?? POPURI_URL;
 }

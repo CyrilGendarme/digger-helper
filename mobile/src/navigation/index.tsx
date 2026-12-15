@@ -11,12 +11,14 @@ import AboutScreen from '../screens/AboutScreen';
 import LanguageScreen from '../screens/LanguageScreen';
 import ScanKeyScreen from '../screens/ScanKeyScreen';
 import LaunchScreen, { LAUNCH_MIN_MS } from '../screens/LaunchScreen';
+import PrivacyConsentScreen from '../screens/PrivacyConsentScreen';
 import AppHeader from '../components/AppHeader';
 import type { RootStackParamList } from './types';
 import type { RootState } from '../store';
 import { initAds } from '@mps/mobile-ads';
 
 import { loadKeys } from '../services/settings';
+import { giveConsent, hasConsent } from '../services/privacyConsent';
 import { applyPreferences, loadPreferences } from '../services/preferences';
 import { keysLoaded } from '../store/slices/settingsSlice';
 import { preferencesChanged } from '../store/slices/preferencesSlice';
@@ -49,8 +51,11 @@ const AppNavigator: React.FC = () => {
   const dispatch = useDispatch();
 
   const [launchShown, setLaunchShown] = useState(false);
+  // Privacy consent, in the stores that require it before use (null: not read yet).
+  const [consent, setConsent] = useState<boolean | null>(null);
 
   useEffect(() => {
+    hasConsent().then(setConsent);
     // Preferences first: the screens are drawn in the saved theme and language.
     Promise.all([loadPreferences(), loadKeys()]).then(([preferences, keys]) => {
       applyPreferences(preferences);
@@ -63,15 +68,27 @@ const AppNavigator: React.FC = () => {
     return () => clearTimeout(timer);
   }, [dispatch]);
 
-  // After the launch screen: the ad consent form (EU/UK) can show over the app.
+  // After the launch screen and the privacy consent (where the store requires
+  // it): the ad consent form (EU/UK) can show over the app. No SDK starts before.
   useEffect(() => {
-    if (restored && launchShown) void initAds();
-  }, [restored, launchShown]);
+    if (restored && launchShown && consent) void initAds();
+  }, [restored, launchShown, consent]);
 
   // Launch screen first: it stays for LAUNCH_MIN_MS (a tap skips that) and
-  // until the stored API keys and preferences are read.
-  if (!restored || !launchShown) {
+  // until the stored API keys, preferences and consent are read.
+  if (!restored || !launchShown || consent === null) {
     return <LaunchScreen loading={launchShown} onSkip={() => setLaunchShown(true)} />;
+  }
+
+  if (!consent) {
+    return (
+      <PrivacyConsentScreen
+        onAccept={() => {
+          giveConsent().catch((e) => console.warn('[privacy] save', e));
+          setConsent(true);
+        }}
+      />
+    );
   }
 
   return (

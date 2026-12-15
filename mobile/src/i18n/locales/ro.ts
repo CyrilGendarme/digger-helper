@@ -163,6 +163,22 @@ const ro: Texts = {
   'error.failed': '{service}: eroare ({status}).',
   'error.readLabel': 'Eticheta nu a putut fi citită.',
   'error.ocrUnavailable': 'Citirea textului necesită aplicația instalată (Expo Go nu o poate face). Introduceți numărul manual.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Confidențialitatea dvs.',
+  'privacy.intro': 'Înainte să începeți, iată ce face Digger Helper cu datele dvs. Nu există cont și nici server Digger Helper.',
+  'privacy.camera': 'Camera: folosită doar când fotografiați o copertă. Textul este citit pe telefonul dvs.; fotografia nu este încărcată și nici păstrată.',
+  'privacy.searches': 'Căutări: textul citit sau tastat este trimis către Discogs, și către YouTube dacă adăugați o cheie YouTube, pentru a găsi discul.',
+  'privacy.keys': 'Chei: tokenul Discogs și cheia YouTube pe care le introduceți rămân în spațiul de stocare securizat al telefonului dvs.',
+  'privacy.sdks': 'Servicii terțe: Google ML Kit citește textul pe telefon; reclamele, acolo unde apar, provin de la Google AdMob. Politica de confidențialitate arată ce primește fiecare.',
+  'privacy.choice': 'Atingeți Accept pentru a accepta politica de confidențialitate și a folosi aplicația. Vă puteți retrage acordul ștergând aplicația.',
+  'privacy.policyLink': 'Citiți politica de confidențialitate',
+  'privacy.agree': 'Accept',
+  'privacy.disagree': 'Refuz',
+  'privacy.declinedTitle': 'Fără acordul dvs.',
+  'privacy.declinedBody': 'Digger Helper trebuie să trimită textul căutărilor dvs. către Discogs pentru a găsi un disc, deci nu poate funcționa fără acordul dvs. Nu s-a colectat și nu s-a trimis nimic. Puteți reveni și reciti politica sau puteți ieși din aplicație.',
+  'privacy.back': 'Înapoi',
+  'privacy.exit': 'Ieșiți din aplicație',
 };
 
 export default ro;

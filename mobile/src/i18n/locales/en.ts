@@ -165,6 +165,22 @@ const en = {
   'error.failed': '{service} failed ({status}).',
   'error.readLabel': 'Could not read the label.',
   'error.ocrUnavailable': 'Reading text needs the installed app (Expo Go cannot run it). Type the reference instead.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Your privacy',
+  'privacy.intro': 'Before you start, here is what Digger Helper does with your data. There is no account and no Digger Helper server.',
+  'privacy.camera': 'Camera: used only when you take a photo of a sleeve. The text is read on your phone; the photo is not uploaded or kept.',
+  'privacy.searches': 'Searches: the text read or typed is sent to Discogs, and to YouTube if you add a YouTube key, to find the record.',
+  'privacy.keys': 'Keys: the Discogs token and YouTube key you enter stay in your phone’s secure storage.',
+  'privacy.sdks': 'Third-party services: Google ML Kit reads text on the phone; ads, where shown, come from Google AdMob. The privacy policy lists what each one receives.',
+  'privacy.choice': 'Tap Agree to accept the privacy policy and use the app. You can withdraw by deleting the app.',
+  'privacy.policyLink': 'Read the privacy policy',
+  'privacy.agree': 'Agree',
+  'privacy.disagree': 'Disagree',
+  'privacy.declinedTitle': 'Without your agreement',
+  'privacy.declinedBody': 'Digger Helper needs to send the text of your searches to Discogs to find a record, so it cannot work without your agreement. Nothing has been collected or sent. You can go back and read the policy again, or leave the app.',
+  'privacy.back': 'Back',
+  'privacy.exit': 'Leave the app',
 } as const;
 
 export default en;

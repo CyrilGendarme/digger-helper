@@ -166,6 +166,22 @@ const pl: Texts = {
   'error.failed': '{service}: błąd ({status}).',
   'error.readLabel': 'Nie udało się odczytać etykiety.',
   'error.ocrUnavailable': 'Odczyt tekstu wymaga zainstalowanej aplikacji (Expo Go tego nie obsługuje). Wpisz numer ręcznie.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Twoja prywatność',
+  'privacy.intro': 'Zanim zaczniesz, zobacz, co Digger Helper robi z Twoimi danymi. Nie ma konta ani serwera Digger Helper.',
+  'privacy.camera': 'Aparat: używany tylko wtedy, gdy robisz zdjęcie okładki. Tekst jest odczytywany na Twoim telefonie; zdjęcie nie jest wysyłane ani przechowywane.',
+  'privacy.searches': 'Wyszukiwanie: odczytany lub wpisany tekst jest wysyłany do Discogs, a także do YouTube, jeśli dodasz klucz YouTube, aby znaleźć płytę.',
+  'privacy.keys': 'Klucze: wpisany token Discogs i klucz YouTube pozostają w bezpiecznej pamięci Twojego telefonu.',
+  'privacy.sdks': 'Usługi zewnętrzne: Google ML Kit odczytuje tekst na telefonie; reklamy, jeśli są wyświetlane, pochodzą z Google AdMob. Polityka prywatności wymienia, co otrzymuje każda z nich.',
+  'privacy.choice': 'Stuknij Zgadzam się, aby zaakceptować politykę prywatności i korzystać z aplikacji. Zgodę możesz wycofać, usuwając aplikację.',
+  'privacy.policyLink': 'Przeczytaj politykę prywatności',
+  'privacy.agree': 'Zgadzam się',
+  'privacy.disagree': 'Nie zgadzam się',
+  'privacy.declinedTitle': 'Bez Twojej zgody',
+  'privacy.declinedBody': 'Digger Helper musi wysyłać tekst Twoich wyszukiwań do Discogs, aby znaleźć płytę, więc nie może działać bez Twojej zgody. Nic nie zostało zebrane ani wysłane. Możesz wrócić i ponownie przeczytać politykę albo opuścić aplikację.',
+  'privacy.back': 'Wstecz',
+  'privacy.exit': 'Opuść aplikację',
 };
 
 export default pl;

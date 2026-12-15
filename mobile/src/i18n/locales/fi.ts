@@ -160,6 +160,22 @@ const fi: Texts = {
   'error.failed': '{service} epäonnistui ({status}).',
   'error.readLabel': 'Etikettiä ei voitu lukea.',
   'error.ocrUnavailable': 'Tekstin lukeminen vaatii asennetun sovelluksen (Expo Go ei pysty siihen). Kirjoita numero itse.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Yksityisyytesi',
+  'privacy.intro': 'Ennen kuin aloitat, näin Digger Helper käsittelee tietojasi. Tiliä ei ole, eikä Digger Helperillä ole palvelinta.',
+  'privacy.camera': 'Kamera: käytetään vain, kun otat kuvan levyn kannesta. Teksti luetaan puhelimessasi; kuvaa ei lähetetä eikä säilytetä.',
+  'privacy.searches': 'Haut: luettu tai kirjoitettu teksti lähetetään Discogsiin, ja YouTubeen, jos lisäät YouTube-avaimen, levyn löytämiseksi.',
+  'privacy.keys': 'Avaimet: antamasi Discogs-tunnus ja YouTube-avain pysyvät puhelimesi suojatussa tallennustilassa.',
+  'privacy.sdks': 'Kolmannen osapuolen palvelut: Google ML Kit lukee tekstiä puhelimessa; mainokset, jos niitä näytetään, tulevat Google AdMobista. Tietosuojakäytännössä kerrotaan, mitä kukin saa.',
+  'privacy.choice': 'Napauta Hyväksyn hyväksyäksesi tietosuojakäytännön ja käyttääksesi sovellusta. Voit perua suostumuksesi poistamalla sovelluksen.',
+  'privacy.policyLink': 'Lue tietosuojakäytäntö',
+  'privacy.agree': 'Hyväksyn',
+  'privacy.disagree': 'En hyväksy',
+  'privacy.declinedTitle': 'Ilman suostumustasi',
+  'privacy.declinedBody': 'Digger Helperin täytyy lähettää hakujesi teksti Discogsiin levyn löytämiseksi, joten se ei voi toimia ilman suostumustasi. Mitään ei ole kerätty eikä lähetetty. Voit palata ja lukea käytännön uudelleen tai poistua sovelluksesta.',
+  'privacy.back': 'Takaisin',
+  'privacy.exit': 'Poistu sovelluksesta',
 };
 
 export default fi;

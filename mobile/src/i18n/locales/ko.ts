@@ -160,6 +160,22 @@ const ko: Texts = {
   'error.failed': '{service} 오류({status}).',
   'error.readLabel': '레이블을 읽을 수 없습니다.',
   'error.ocrUnavailable': '텍스트 인식에는 설치된 앱이 필요합니다(Expo Go에서는 실행 불가). 카탈로그 번호를 직접 입력하세요.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': '개인정보 안내',
+  'privacy.intro': '시작하기 전에 Digger Helper가 데이터를 어떻게 처리하는지 알려 드립니다. 계정도 Digger Helper 서버도 없습니다.',
+  'privacy.camera': '카메라(필수 권한): 음반 슬리브를 촬영할 때만 사용합니다. 텍스트는 휴대폰에서 읽으며, 사진은 업로드하거나 보관하지 않습니다.',
+  'privacy.searches': '검색: 읽거나 입력한 텍스트는 음반을 찾기 위해 Discogs로, YouTube 키를 추가한 경우 YouTube로도 전송됩니다.',
+  'privacy.keys': '키: 입력한 Discogs 토큰과 YouTube 키는 휴대폰의 보안 저장소에만 보관됩니다.',
+  'privacy.sdks': '제3자 서비스: Google ML Kit가 휴대폰에서 텍스트를 읽고, 광고가 표시되는 경우 Google AdMob에서 제공합니다. 각 서비스가 받는 정보는 개인정보처리방침에 나와 있습니다.',
+  'privacy.choice': '동의를 누르면 개인정보처리방침에 동의하고 앱을 사용합니다. 앱을 삭제하면 동의를 철회할 수 있습니다.',
+  'privacy.policyLink': '개인정보처리방침 보기',
+  'privacy.agree': '동의',
+  'privacy.disagree': '동의 안 함',
+  'privacy.declinedTitle': '동의하지 않은 경우',
+  'privacy.declinedBody': 'Digger Helper는 음반을 찾기 위해 검색 텍스트를 Discogs로 보내야 하므로 동의 없이는 작동할 수 없습니다. 아직 아무것도 수집하거나 전송하지 않았습니다. 돌아가서 방침을 다시 읽거나 앱을 종료할 수 있습니다.',
+  'privacy.back': '돌아가기',
+  'privacy.exit': '앱 종료',
 };
 
 export default ko;

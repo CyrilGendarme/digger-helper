@@ -160,6 +160,22 @@ const da: Texts = {
   'error.failed': '{service} mislykkedes ({status}).',
   'error.readLabel': 'Kunne ikke læse labelen.',
   'error.ocrUnavailable': 'Tekstgenkendelse kræver den installerede app (Expo Go kan ikke). Skriv nummeret i stedet.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Dit privatliv',
+  'privacy.intro': 'Før du går i gang, kan du her se, hvad Digger Helper gør med dine data. Der er ingen konto og ingen Digger Helper-server.',
+  'privacy.camera': 'Kamera: bruges kun, når du tager et billede af et omslag. Teksten læses på din telefon; billedet bliver hverken uploadet eller gemt.',
+  'privacy.searches': 'Søgninger: den læste eller indtastede tekst sendes til Discogs, og til YouTube hvis du tilføjer en YouTube-nøgle, for at finde pladen.',
+  'privacy.keys': 'Nøgler: det Discogs-token og den YouTube-nøgle, du indtaster, bliver i telefonens sikre lager.',
+  'privacy.sdks': 'Tredjepartstjenester: Google ML Kit læser tekst på telefonen; annoncer kommer, hvor de vises, fra Google AdMob. Privatlivspolitikken oplyser, hvad hver af dem modtager.',
+  'privacy.choice': 'Tryk på Accepter for at acceptere privatlivspolitikken og bruge appen. Du kan trække dit samtykke tilbage ved at slette appen.',
+  'privacy.policyLink': 'Læs privatlivspolitikken',
+  'privacy.agree': 'Accepter',
+  'privacy.disagree': 'Afvis',
+  'privacy.declinedTitle': 'Uden dit samtykke',
+  'privacy.declinedBody': 'Digger Helper skal sende teksten fra dine søgninger til Discogs for at finde en plade, så appen kan ikke fungere uden dit samtykke. Intet er blevet indsamlet eller sendt. Du kan gå tilbage og læse politikken igen eller forlade appen.',
+  'privacy.back': 'Tilbage',
+  'privacy.exit': 'Forlad appen',
 };
 
 export default da;

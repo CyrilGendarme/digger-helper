@@ -163,6 +163,22 @@ const he: Texts = {
   'error.failed': '{service} נכשל ({status}).',
   'error.readLabel': 'לא ניתן לקרוא את התווית.',
   'error.ocrUnavailable': 'קריאת טקסט מחייבת את האפליקציה המותקנת (Expo Go לא יכול להריץ אותה). הקלידו את מספר הקטלוג במקום.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'הפרטיות שלך',
+  'privacy.intro': 'לפני שמתחילים, זה מה ש־Digger Helper עושה עם הנתונים שלך. אין חשבון ואין שרת של Digger Helper.',
+  'privacy.camera': 'מצלמה: משמשת רק כשמצלמים עטיפה. הטקסט נקרא בטלפון שלך; התמונה לא מועלית ולא נשמרת.',
+  'privacy.searches': 'חיפושים: הטקסט שנקרא או הוקלד נשלח ל־Discogs, ול־YouTube אם מוסיפים מפתח YouTube, כדי למצוא את התקליט.',
+  'privacy.keys': 'מפתחות: אסימון Discogs ומפתח YouTube שמזינים נשארים באחסון המאובטח של הטלפון שלך.',
+  'privacy.sdks': 'שירותי צד שלישי: Google ML Kit קורא טקסט בטלפון; מודעות, היכן שהן מוצגות, מגיעות מ־Google AdMob. מדיניות הפרטיות מפרטת מה כל אחד מהם מקבל.',
+  'privacy.choice': 'הקישו על אני מסכים כדי לקבל את מדיניות הפרטיות ולהשתמש באפליקציה. אפשר לבטל את ההסכמה על ידי מחיקת האפליקציה.',
+  'privacy.policyLink': 'קריאת מדיניות הפרטיות',
+  'privacy.agree': 'אני מסכים',
+  'privacy.disagree': 'אני לא מסכים',
+  'privacy.declinedTitle': 'ללא הסכמתך',
+  'privacy.declinedBody': 'Digger Helper צריכה לשלוח את טקסט החיפושים שלך ל־Discogs כדי למצוא תקליט, ולכן היא לא יכולה לפעול ללא הסכמתך. שום דבר לא נאסף או נשלח. אפשר לחזור ולקרוא שוב את המדיניות, או לצאת מהאפליקציה.',
+  'privacy.back': 'חזרה',
+  'privacy.exit': 'יציאה מהאפליקציה',
 };
 
 export default he;

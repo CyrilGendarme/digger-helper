@@ -172,6 +172,22 @@ const ar: Texts = {
   'error.failed': 'فشل {service} ({status}).',
   'error.readLabel': 'تعذّرت قراءة الملصق.',
   'error.ocrUnavailable': 'تتطلب قراءة النص التطبيق المثبّت (لا يمكن لـ Expo Go تشغيلها). اكتب رقم الكتالوج بدلًا من ذلك.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'خصوصيتك',
+  'privacy.intro': 'قبل أن تبدأ، إليك ما يفعله Digger Helper ببياناتك. لا يوجد حساب ولا خادم لـ Digger Helper.',
+  'privacy.camera': 'الكاميرا: تُستخدم فقط عندما تلتقط صورة لغلاف. يُقرأ النص على هاتفك، ولا تُرفَع الصورة ولا تُحفَظ.',
+  'privacy.searches': 'عمليات البحث: يُرسَل النص المقروء أو المكتوب إلى Discogs، وإلى YouTube إذا أضفت مفتاح YouTube، للعثور على الأسطوانة.',
+  'privacy.keys': 'المفاتيح: يبقى رمز Discogs ومفتاح YouTube اللذان تُدخلهما في مساحة التخزين الآمنة في هاتفك.',
+  'privacy.sdks': 'خدمات الجهات الخارجية: يقرأ Google ML Kit النص على الهاتف، والإعلانات، حيث تظهر، مصدرها Google AdMob. توضح سياسة الخصوصية ما تتلقاه كل خدمة منها.',
+  'privacy.choice': 'اضغط على موافق لقبول سياسة الخصوصية واستخدام التطبيق. يمكنك سحب موافقتك بحذف التطبيق.',
+  'privacy.policyLink': 'قراءة سياسة الخصوصية',
+  'privacy.agree': 'موافق',
+  'privacy.disagree': 'غير موافق',
+  'privacy.declinedTitle': 'من دون موافقتك',
+  'privacy.declinedBody': 'يحتاج Digger Helper إلى إرسال نص عمليات بحثك إلى Discogs للعثور على أسطوانة، لذا لا يمكنه العمل من دون موافقتك. لم يُجمَع أو يُرسَل أي شيء. يمكنك الرجوع وقراءة السياسة مرة أخرى، أو مغادرة التطبيق.',
+  'privacy.back': 'رجوع',
+  'privacy.exit': 'مغادرة التطبيق',
 };
 
 export default ar;

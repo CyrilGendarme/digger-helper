@@ -160,6 +160,22 @@ const zhHans: Texts = {
   'error.failed': '{service} 出错（{status}）。',
   'error.readLabel': '无法读取唱片标签。',
   'error.ocrUnavailable': '读取文字需要安装版应用（Expo Go 无法运行）。请直接输入目录编号。',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': '隐私说明',
+  'privacy.intro': '开始使用前，请了解 Digger Helper 如何处理您的数据。本应用没有账号，也没有 Digger Helper 服务器。',
+  'privacy.camera': '相机：仅在您拍摄唱片封套时使用。文字在您的手机上识别，照片不会上传或保存。',
+  'privacy.searches': '搜索：识别或输入的文字会发送至 Discogs（如您添加了 YouTube 密钥，也会发送至 YouTube），用于查找唱片。',
+  'privacy.keys': '密钥：您输入的 Discogs 令牌和 YouTube 密钥仅保存在手机的安全存储中。',
+  'privacy.sdks': '第三方服务：Google ML Kit 在手机上识别文字；如显示广告，广告来自 Google AdMob。隐私政策列明了每项服务接收的信息。',
+  'privacy.choice': '点击“同意”即表示您接受隐私政策并开始使用本应用。删除本应用即可撤回同意。',
+  'privacy.policyLink': '阅读隐私政策',
+  'privacy.agree': '同意',
+  'privacy.disagree': '不同意',
+  'privacy.declinedTitle': '未获得您的同意',
+  'privacy.declinedBody': 'Digger Helper 需要将您的搜索文字发送至 Discogs 才能查找唱片，因此未经您同意无法使用。目前未收集或发送任何信息。您可以返回重新阅读隐私政策，或退出应用。',
+  'privacy.back': '返回',
+  'privacy.exit': '退出应用',
 };
 
 export default zhHans;

@@ -160,6 +160,22 @@ const nl: Texts = {
   'error.failed': '{service} mislukt ({status}).',
   'error.readLabel': 'Kan het label niet lezen.',
   'error.ocrUnavailable': 'Tekst lezen vereist de geïnstalleerde app (Expo Go kan dat niet). Typ het nummer in.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Je privacy',
+  'privacy.intro': 'Voordat je begint: dit doet Digger Helper met je gegevens. Er is geen account en geen server van Digger Helper.',
+  'privacy.camera': 'Camera: alleen gebruikt als je een foto van een hoes maakt. De tekst wordt op je telefoon gelezen; de foto wordt niet geüpload of bewaard.',
+  'privacy.searches': 'Zoekopdrachten: de gelezen of getypte tekst wordt naar Discogs gestuurd, en naar YouTube als je een YouTube-sleutel toevoegt, om de plaat te vinden.',
+  'privacy.keys': 'Sleutels: het Discogs-token en de YouTube-sleutel die je invoert, blijven in de beveiligde opslag van je telefoon.',
+  'privacy.sdks': 'Diensten van derden: Google ML Kit leest tekst op de telefoon; advertenties, waar getoond, komen van Google AdMob. Het privacybeleid vermeldt wat elke dienst ontvangt.',
+  'privacy.choice': 'Tik op Akkoord om het privacybeleid te accepteren en de app te gebruiken. Je kunt je toestemming intrekken door de app te verwijderen.',
+  'privacy.policyLink': 'Lees het privacybeleid',
+  'privacy.agree': 'Akkoord',
+  'privacy.disagree': 'Niet akkoord',
+  'privacy.declinedTitle': 'Zonder je toestemming',
+  'privacy.declinedBody': 'Digger Helper moet de tekst van je zoekopdrachten naar Discogs sturen om een plaat te vinden, dus de app werkt niet zonder je toestemming. Er is niets verzameld of verstuurd. Je kunt teruggaan en het beleid opnieuw lezen, of de app verlaten.',
+  'privacy.back': 'Terug',
+  'privacy.exit': 'App verlaten',
 };
 
 export default nl;

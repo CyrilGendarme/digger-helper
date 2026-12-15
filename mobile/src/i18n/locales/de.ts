@@ -160,6 +160,22 @@ const de: Texts = {
   'error.failed': '{service} fehlgeschlagen ({status}).',
   'error.readLabel': 'Das Label konnte nicht gelesen werden.',
   'error.ocrUnavailable': 'Texterkennung braucht die installierte App (Expo Go kann das nicht). Gib die Nummer stattdessen ein.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Deine Privatsphäre',
+  'privacy.intro': 'Bevor du loslegst: Das macht Digger Helper mit deinen Daten. Es gibt kein Konto und keinen Server von Digger Helper.',
+  'privacy.camera': 'Kamera: wird nur genutzt, wenn du ein Cover fotografierst. Der Text wird auf deinem Telefon gelesen; das Foto wird weder hochgeladen noch gespeichert.',
+  'privacy.searches': 'Suchen: Der gelesene oder eingegebene Text wird an Discogs gesendet, und an YouTube, wenn du einen YouTube-Schlüssel hinzufügst, um die Platte zu finden.',
+  'privacy.keys': 'Schlüssel: Das Discogs-Token und der YouTube-Schlüssel, die du eingibst, bleiben im sicheren Speicher deines Telefons.',
+  'privacy.sdks': 'Dienste von Drittanbietern: Google ML Kit liest Text auf dem Telefon; Werbung kommt, wo sie angezeigt wird, von Google AdMob. Die Datenschutzerklärung führt auf, was jeder Dienst erhält.',
+  'privacy.choice': 'Tippe auf Zustimmen, um die Datenschutzerklärung zu akzeptieren und die App zu nutzen. Du kannst deine Zustimmung widerrufen, indem du die App löschst.',
+  'privacy.policyLink': 'Datenschutzerklärung lesen',
+  'privacy.agree': 'Zustimmen',
+  'privacy.disagree': 'Ablehnen',
+  'privacy.declinedTitle': 'Ohne deine Zustimmung',
+  'privacy.declinedBody': 'Digger Helper muss den Text deiner Suchen an Discogs senden, um eine Platte zu finden, und kann daher ohne deine Zustimmung nicht funktionieren. Es wurde nichts erfasst oder gesendet. Du kannst zurückgehen und die Datenschutzerklärung noch einmal lesen oder die App verlassen.',
+  'privacy.back': 'Zurück',
+  'privacy.exit': 'App verlassen',
 };
 
 export default de;

@@ -166,6 +166,22 @@ const sk: Texts = {
   'error.failed': '{service}: chyba ({status}).',
   'error.readLabel': 'Etiketu sa nepodarilo prečítať.',
   'error.ocrUnavailable': 'Čítanie textu vyžaduje nainštalovanú aplikáciu (v Expo Go nefunguje). Zadajte číslo ručne.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Vaše súkromie',
+  'privacy.intro': 'Skôr než začnete, pozrite si, čo Digger Helper robí s vašimi údajmi. Neexistuje žiadny účet ani server Digger Helper.',
+  'privacy.camera': 'Fotoaparát: používa sa len vtedy, keď fotografujete obal. Text sa číta vo vašom telefóne; fotka sa neodosiela ani neuchováva.',
+  'privacy.searches': 'Vyhľadávanie: prečítaný alebo napísaný text sa posiela na Discogs, a ak pridáte kľúč YouTube, aj na YouTube, aby sa platňa našla.',
+  'privacy.keys': 'Kľúče: token Discogs a kľúč YouTube, ktoré zadáte, zostávajú v zabezpečenom úložisku vášho telefónu.',
+  'privacy.sdks': 'Služby tretích strán: Google ML Kit číta text v telefóne; reklamy, ak sa zobrazujú, pochádzajú z Google AdMob. Pravidlá ochrany súkromia uvádzajú, čo ktorá služba dostáva.',
+  'privacy.choice': 'Ťuknutím na Súhlasím prijmete pravidlá ochrany súkromia a môžete používať aplikáciu. Súhlas môžete odvolať odstránením aplikácie.',
+  'privacy.policyLink': 'Prečítať pravidlá ochrany súkromia',
+  'privacy.agree': 'Súhlasím',
+  'privacy.disagree': 'Nesúhlasím',
+  'privacy.declinedTitle': 'Bez vášho súhlasu',
+  'privacy.declinedBody': 'Digger Helper musí posielať text vašich vyhľadávaní na Discogs, aby našiel platňu, takže bez vášho súhlasu nemôže fungovať. Nič nebolo zhromaždené ani odoslané. Môžete sa vrátiť a pravidlá si prečítať znova, alebo aplikáciu opustiť.',
+  'privacy.back': 'Späť',
+  'privacy.exit': 'Opustiť aplikáciu',
 };
 
 export default sk;

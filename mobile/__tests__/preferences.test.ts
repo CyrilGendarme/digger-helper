@@ -4,6 +4,7 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'xh' 
 import { applyPreferences, defaultPreferences, parsePreferences } from '../src/services/preferences';
 import { moreAppsUrl, POPURI_URL } from '../src/services/about';
 import { colors } from '../src/theme';
+import { __setStoreForTests } from 'mobile-app-multiplatform-compliance';
 import { getLanguage, setLanguage } from '../src/i18n';
 
 afterEach(() => {
@@ -30,11 +31,15 @@ test('applying preferences sets the palette and the language', () => {
   expect(getLanguage()).toBe('fr');
 });
 
-test('more apps: the store page when set, popuri.fm otherwise', () => {
-  const saved = { ...process.env };
-  delete process.env.EXPO_PUBLIC_MORE_APPS_IOS;
-  process.env.EXPO_PUBLIC_MORE_APPS_ANDROID = 'https://play.google.com/store/apps/dev?id=1';
-  expect(moreAppsUrl('android')).toBe('https://play.google.com/store/apps/dev?id=1');
-  expect(moreAppsUrl('ios')).toBe(POPURI_URL);
-  process.env = saved;
+test('more apps: the developer page in this build\'s store when set, popuri.fm otherwise', () => {
+  const profile = (developer: string | null) => ({
+    id: 'galaxy', name: 'Samsung Galaxy Store', features: {} as never,
+    privacy: { consentBeforeUse: true, permissionRationale: true, policyUrl: null },
+    links: { app: null, web: null, developer },
+  });
+  __setStoreForTests(profile('samsungapps://SellerDetail/abc'));
+  expect(moreAppsUrl()).toBe('samsungapps://SellerDetail/abc');
+  __setStoreForTests(profile(null));
+  expect(moreAppsUrl()).toBe(POPURI_URL);
+  __setStoreForTests();
 });

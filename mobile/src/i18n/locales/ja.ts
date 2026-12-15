@@ -160,6 +160,22 @@ const ja: Texts = {
   'error.failed': '{service} でエラーが発生しました（{status}）。',
   'error.readLabel': 'レーベル面を読み取れませんでした。',
   'error.ocrUnavailable': '文字の読み取りにはインストール版のアプリが必要です（Expo Go では使えません）。品番を入力してください。',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'プライバシーについて',
+  'privacy.intro': 'はじめに、Digger Helper がデータをどう扱うかをご確認ください。アカウントはなく、Digger Helper のサーバーもありません。',
+  'privacy.camera': 'カメラ：ジャケットを撮影するときだけ使用します。文字は端末上で読み取り、写真はアップロードも保存もしません。',
+  'privacy.searches': '検索：レコードを探すため、読み取った文字や入力した文字を Discogs に送信します。YouTube キーを追加した場合は YouTube にも送信します。',
+  'privacy.keys': 'キー：入力した Discogs トークンと YouTube キーは端末の安全なストレージに保存されたままです。',
+  'privacy.sdks': '外部サービス：Google ML Kit は端末上で文字を読み取ります。広告は、表示される場合、Google AdMob から配信されます。各サービスが受け取る情報はプライバシーポリシーに記載しています。',
+  'privacy.choice': '「同意する」をタップすると、プライバシーポリシーに同意してアプリを使用できます。同意を撤回するには、アプリを削除してください。',
+  'privacy.policyLink': 'プライバシーポリシーを読む',
+  'privacy.agree': '同意する',
+  'privacy.disagree': '同意しない',
+  'privacy.declinedTitle': '同意いただけない場合',
+  'privacy.declinedBody': 'Digger Helper はレコードを探すために検索の文字を Discogs に送信する必要があるため、同意なしでは動作できません。データは何も収集・送信されていません。戻ってポリシーをもう一度読むか、アプリを終了できます。',
+  'privacy.back': '戻る',
+  'privacy.exit': 'アプリを終了',
 };
 
 export default ja;

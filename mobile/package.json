@@ -17,7 +17,11 @@
     "submit:android": "eas submit --profile production --platform android --latest",
     "submit:ios": "eas submit --profile production --platform ios --latest",
     "release": "eas build --profile production --platform all --auto-submit",
-    "i18n:native": "node --no-warnings scripts/native-locales.mjs"
+    "i18n:native": "node --no-warnings scripts/native-locales.mjs",
+    "stores:check": "store-compliance check",
+    "stores:eas": "store-compliance eas",
+    "stores:checklist": "store-compliance checklist",
+    "stores:builds": "store-compliance builds"
   },
   "jest": {
     "preset": "jest-expo",
@@ -57,6 +61,7 @@
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-updates": "~58.0.23",
+    "mobile-app-multiplatform-compliance": "file:vendor/mobile-app-multiplatform-compliance",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-google-mobile-ads": "^17.6.0",

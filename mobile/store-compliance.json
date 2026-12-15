@@ -1,0 +1,14 @@
+{
+  "stores": ["play", "appstore", "galaxy", "huawei", "xiaomi", "vivo", "tencent", "honor", "aptoide", "onestore", "indus"],
+  "baseProfile": "production",
+  "listing": {
+    "play": { "developer": "" },
+    "appstore": { "app": "", "developer": "" },
+    "galaxy": { "developer": "" },
+    "onestore": { "app": "" }
+  },
+  "privacyPolicy": {
+    "default": "",
+    "tencent": ""
+  }
+}

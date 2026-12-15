@@ -163,6 +163,22 @@ const fr: Texts = {
   'error.failed': 'Échec de {service} ({status}).',
   'error.readLabel': 'Impossible de lire le label.',
   'error.ocrUnavailable': 'La lecture du texte nécessite l’app installée (Expo Go ne peut pas la faire). Saisissez la référence.',
+
+  // Privacy consent at first launch (stores that require it)
+  'privacy.title': 'Votre vie privée',
+  'privacy.intro': 'Avant de commencer, voici ce que Digger Helper fait de vos données. Il n’y a ni compte ni serveur Digger Helper.',
+  'privacy.camera': 'Appareil photo : utilisé uniquement quand vous photographiez une pochette. Le texte est lu sur votre téléphone ; la photo n’est ni envoyée ni conservée.',
+  'privacy.searches': 'Recherches : le texte lu ou saisi est envoyé à Discogs, et à YouTube si vous ajoutez une clé YouTube, pour trouver le disque.',
+  'privacy.keys': 'Clés : le jeton Discogs et la clé YouTube que vous saisissez restent dans le stockage sécurisé de votre téléphone.',
+  'privacy.sdks': 'Services tiers : Google ML Kit lit le texte sur le téléphone ; les publicités, quand il y en a, viennent de Google AdMob. La politique de confidentialité détaille ce que chacun reçoit.',
+  'privacy.choice': 'Touchez Accepter pour accepter la politique de confidentialité et utiliser l’application. Pour retirer votre accord, supprimez l’application.',
+  'privacy.policyLink': 'Lire la politique de confidentialité',
+  'privacy.agree': 'Accepter',
+  'privacy.disagree': 'Refuser',
+  'privacy.declinedTitle': 'Sans votre accord',
+  'privacy.declinedBody': 'Digger Helper doit envoyer le texte de vos recherches à Discogs pour trouver un disque : l’application ne peut pas fonctionner sans votre accord. Rien n’a été collecté ni envoyé. Vous pouvez revenir et relire la politique, ou quitter l’application.',
+  'privacy.back': 'Retour',
+  'privacy.exit': 'Quitter l’application',
 };
 
 export default fr;

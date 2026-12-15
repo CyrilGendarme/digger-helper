@@ -32,8 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true # @mps/mobile-ads (mobile/vendor)
-          # The submodule repo is private: a token that can read it (see mobile/DEPLOY.md).
+          submodules: true # @mps/mobile-ads and the store rules (mobile/vendor)
+          # The submodule repos are private: a token that can read them (see mobile/DEPLOY.md).
           token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
 
       - name: Set up Node.js
@@ -51,6 +51,14 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      # Store rules (mobile-app-multiplatform-compliance, in vendor/): the
+      # package's own tests, then each store build's config checked against them.
+      - name: Store compliance package tests
+        run: npm test --prefix vendor/mobile-app-multiplatform-compliance
+
+      - name: Store compliance check
+        run: npx store-compliance check
 
   # Every push on main reaches the installed apps, once the app is in the stores
   # (repository variable STORE_LIVE = true, see mobile/DEPLOY.md):
@@ -73,8 +81,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true # @mps/mobile-ads (mobile/vendor)
-          # The submodule repo is private: a token that can read it (see mobile/DEPLOY.md).
+          submodules: true # @mps/mobile-ads and the store rules (mobile/vendor)
+          # The submodule repos are private: a token that can read them (see mobile/DEPLOY.md).
           token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
 
       - name: Set up Node.js
@@ -121,8 +129,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true # @mps/mobile-ads (mobile/vendor)
-          # The submodule repo is private: a token that can read it (see mobile/DEPLOY.md).
+          submodules: true # @mps/mobile-ads and the store rules (mobile/vendor)
+          # The submodule repos are private: a token that can read them (see mobile/DEPLOY.md).
           token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
 
       - name: Set up Node.js

@@ -79,7 +79,8 @@ The submodule must be checked out before building (`scripts/setup.sh` does it;
 or `git submodule update --init`): EAS uploads it from your working copy. In
 GitHub Actions the checkout fetches it: that repository is private, so add a
 `SUBMODULE_TOKEN` secret (a fine-grained token with read access to
-`multiplatform-payment-systems` and `digger-helper` contents).
+`multiplatform-payment-systems`, `mobile-app-multiplatform-compliance` and
+`digger-helper` contents).
 
 ### 5. Create the apps in the stores
 
@@ -194,12 +195,60 @@ What is never automatic: store listing changes, screenshots, privacy answers,
 and Apple's review itself. A rejected iOS version stays rejected until the next
 build is submitted, or until you answer Apple in App Store Connect.
 
+## Other Android stores
+
+The app also ships to Samsung Galaxy Store, HUAWEI AppGallery, Xiaomi GetApps, vivo
+V-Appstore, Tencent MyApp, HONOR App Market, ONE store and PhonePe Appstore
+(formerly Indus Appstore). Aptoide copies the Google Play build by itself. Each store gets a
+build made to its rules. The rules and their sources are in the
+[`mobile-app-multiplatform-compliance`](vendor/mobile-app-multiplatform-compliance/README.md)
+submodule; this app's settings are in [`store-compliance.json`](store-compliance.json).
+
+| Store build | What changes from the Play build |
+|---|---|
+| All of them | APK, not AAB. No over-the-air updates and no Play in-app update: the store updates the app. "More apps" opens that store's developer page (or popuri.fm). Privacy notice at first launch (not PhonePe), before ads start |
+| Huawei, HONOR, Tencent | Also no AdMob: these phones have no Google Play services, and Google is blocked in mainland China |
+
+### Once
+
+1. Fill [`store-compliance.json`](store-compliance.json):
+   - the privacy policy URL (`privacyPolicy.default`, plus a Simplified Chinese page for
+     `tencent`);
+   - your developer ids per store, after the first releases.
+2. Publish the privacy policy with the "Privacy notice at first launch" section of
+   [`store/privacy-policy.md`](store/privacy-policy.md).
+3. Signing: every store build is signed with the same EAS key as the Play upload, so one
+   package and one key are registered everywhere (Android developer verification, Aptoide).
+   With Play App Signing, choose at the first Play upload whether Play may use that key as
+   the app signing key. If not, register both keys in developer verification.
+4. Accounts: `npm run stores:checklist` lists each store's documents and payments, with
+   their sources. Mainland China (Tencent, and the China channels of the others) needs a
+   Chinese entity: until then, leave mainland China out of the countries in each console.
+
+### Each release, in three steps
+
+1. **Check:** `npm run stores:check`. It evaluates each store's build config: native modules
+   left out, permissions, OTA off, target SDK. It runs in CI on every push.
+2. **Build:** Actions › Store builds › Run workflow, with all stores or a few. Locally:
+   `eas build --profile store-<id> --platform android` (`npm run stores:builds` lists the
+   profiles).
+3. **Upload** each APK from its EAS build page into the store's console, by hand. The workflow
+   summary has the build links and every store's checklist. Neither store review nor upload is
+   automated yet; Samsung and Huawei have publishing APIs if that becomes worth it.
+
+Stores without over-the-air updates get JavaScript changes only through a new build: run
+step 2 when a release is worth it, not on every push.
+
+`npm run stores:eas` rewrites the `store-*` profiles in `eas.json` after a store is added to
+`store-compliance.json`. `npm run stores:check` fails while they are out of date.
+
 ## Before each submission
 
 - [ ] A fresh reviewer Discogs token is in `review-notes.md` and in App Store Connect / Play Console review notes. With automatic updates every store build is reviewed: keep a long-lived reviewer token there.
 - [ ] The production AdMob ids are set on EAS, and a production build shows a real banner (not "Test Ad").
 - [ ] Tested on a preview or TestFlight build: scan, Title + artist, results, player.
 - [ ] `privacy-policy.md` and `privacy-forms.md` still match what the app does.
+- [ ] Other Android stores: `npm run stores:check` passes, and each store's `npm run stores:checklist <store>` items are done.
 
 ## Things the stores may question
 
