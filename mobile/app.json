@@ -14,7 +14,8 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Used to scan record sleeves for OCR."
-      }
+      },
+      "bundleIdentifier": "fm.popuri.diggerhelper"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,13 +23,22 @@
         "monochromeImage": "./assets/images/monochrome-icon.png",
         "backgroundColor": "#111111"
       },
-      "permissions": ["CAMERA", "RECORD_AUDIO"]
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO"
+      ],
+      "package": "fm.popuri.diggerhelper"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      ["expo-camera", { "cameraPermission": "Used to scan record sleeves for OCR." }]
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Used to scan record sleeves for OCR."
+        }
+      ]
     ],
     "extra": {}
   }
